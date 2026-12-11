@@ -1,0 +1,31 @@
+/* Kaieteur design tokens, shared by the website, mobile app and admin dashboard.
+   Derived from the supplied mockups (docs/05 §6). */
+@theme {
+  --color-forest-950: #04190f;
+  --color-forest-900: #06241a;
+  --color-forest-800: #0b3326;
+  --color-forest-700: #0d4335;
+  --color-forest-600: #1d5a47;
+  --color-forest-100: #e3ece6;
+  --color-sage-300: #a8bdb9;
+  --color-cream-50: #fbf8f2;
+  --color-cream-100: #f7f3ea;
+  --color-cream-200: #efe7d6;
+  --color-sand-200: #f1e6cc;
+  --color-gold-300: #ecd3a0;
+  --color-gold-400: #e3c48d;
+  --color-gold-500: #c9a15a;
+  --color-gold-600: #a8813e;
+  --color-ink-900: #1b1f1d;
+  --color-ink-700: #3d4440;
+  --color-ink-500: #6b726e;
+  --color-line: #e7e1d4;
+
+  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Allura", cursive;
+
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(6 36 26 / 0.05), 0 8px 24px -12px rgb(6 36 26 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(6 36 26 / 0.06), 0 18px 40px -18px rgb(6 36 26 / 0.35);
+}

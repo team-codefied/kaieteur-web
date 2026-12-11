@@ -1,0 +1,169 @@
+---
+import { ArrowRight, Users, Globe, MessageCircle, Heart, LayoutGrid, MapPin, Trees, Camera, Mountain, House, Sprout, Laptop, UtensilsCrossed, CalendarDays, Share2, Lightbulb, UserPlus, HandHeart } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import StatStrip from '../../components/StatStrip.astro';
+import Pagination from '../../components/Pagination.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import Carousel from '../../islands/Carousel.tsx';
+import { CommunityCard, EventCardDated } from '../../components/cards.tsx';
+import { getCommunities, getCommunityCategories, getEvents, getStats } from '../../lib/data.ts';
+import { compact, COMMUNITY_CATEGORIES } from '@kaieteur/shared';
+
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim().slice(0, 80);
+const categoryParam = params.get('category') ?? '';
+const category = (COMMUNITY_CATEGORIES as readonly string[]).includes(categoryParam) ? categoryParam : '';
+const page = Math.max(1, Number(params.get('page')) || 1);
+const viewAll = params.get('view') === 'all';
+const filtering = Boolean(q || category || viewAll);
+
+const [stats, cats, popular, trending, results, events] = await Promise.all([
+  getStats(),
+  getCommunityCategories(),
+  getCommunities({ featured: true, pageSize: 8 }),
+  getCommunities({ trending: true, pageSize: 5 }),
+  filtering ? getCommunities({ q, category, page, pageSize: 9 }) : Promise.resolve(null),
+  getEvents({ pageSize: 4, sort: 'date' }),
+]);
+const communityEvents = events.items.filter((e) => e.communityId).slice(0, 4);
+const shownEvents = communityEvents.length ? communityEvents : events.items;
+
+const icons: Record<string, any> = {
+  'Travel Destinations': MapPin, 'Nature & Outdoors': Trees, Photography: Camera, 'Hiking & Adventure': Mountain,
+  'Local Communities': House, 'Sustainable Travel': Sprout, 'Digital Nomads': Laptop, 'Food & Culture': UtensilsCrossed, 'Events & Meetups': CalendarDays,
+};
+const catHref = (c: string) => (c ? `/communities?category=${encodeURIComponent(c)}#find` : '/communities?view=all#find');
+---
+<BaseLayout title="Communities" description="Join like-minded travellers, nature lovers and local communities from around the world.">
+  <PageHero eyebrow="Our Communities" image="/media/hero-communities.webp" script={['Communities', 'Make', 'Journeys', 'Brighter']}>
+    <Fragment slot="title">People. Places.<br />Shared Passions.</Fragment>
+    <Fragment slot="text">
+      Join like-minded travellers, nature lovers and local communities from around the world. Discover new places, share experiences, get travel tips and be part of a global movement for a more connected and sustainable world.
+    </Fragment>
+    <SearchBar action="/communities" anchor="#find" label="Search communities" placeholder="Search communities, destinations or interests…" value={q} hidden={{ category }} />
+  </PageHero>
+
+  <div class="container-k -mt-2 pb-4 pt-6">
+    <StatStrip stats={[
+      { icon: Users, value: `${compact(stats.members)}+`, label: 'Active Members', sub: 'Nature lovers worldwide' },
+      { icon: Globe, value: `${stats.countries}+`, label: 'Countries', sub: 'A truly global community' },
+      { icon: MessageCircle, value: `${compact(stats.moments)}+`, label: 'Shared Moments', sub: 'Photos, stories and tips' },
+      { icon: Heart, value: `${compact(stats.communities)}+`, label: 'Communities', sub: 'Destinations, interests and more' },
+    ]} />
+  </div>
+
+  <section class="container-k grid gap-8 py-14 lg:grid-cols-[260px_1fr]" id="find">
+    <aside class="min-w-0 lg:sticky lg:top-28 lg:self-start">
+      <div class="card overflow-hidden">
+        <h2 class="bg-forest-900 px-5 py-4 text-xl text-white">Find Your Community</h2>
+        <nav aria-label="Community categories">
+          <ul class="scrollbar-none flex gap-2 overflow-x-auto p-3 lg:flex-col lg:gap-0.5 lg:overflow-visible">
+            {[{ category: '', count: cats.reduce((a, c) => a + c.count, 0) }, ...cats].map((c) => {
+              const Icon = c.category ? icons[c.category] ?? LayoutGrid : LayoutGrid;
+              const active = c.category ? c.category === category : viewAll || (!category && !q);
+              return (
+                <li class="shrink-0">
+                  <a href={catHref(c.category)} aria-current={active ? 'page' : undefined}
+                    class:list={['flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.85rem] transition', active ? 'bg-sand-200 font-semibold text-forest-900' : 'text-ink-700 hover:bg-cream-100']}>
+                    <Icon class="size-[18px] shrink-0" stroke-width={1.7} />
+                    <span class="flex-1 whitespace-nowrap">{c.category || 'All Communities'}</span>
+                    <span class="hidden text-xs text-ink-500 lg:inline">{c.count}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="min-w-0">
+      {results ? (
+        <>
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-3xl text-forest-900">{category || (q ? 'Search results' : 'All Communities')}</h2>
+              <p class="mt-1 text-sm text-ink-500" aria-live="polite">
+                {results.total} {results.total === 1 ? 'community' : 'communities'}{q && <> matching “{q}”</>}
+              </p>
+            </div>
+            <a href="/communities#find" class="text-sm font-medium text-forest-700 hover:underline">Clear filters</a>
+          </div>
+          {results.items.length ? (
+            <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {results.items.map((c) => <li><CommunityCard community={c} /></li>)}
+            </ul>
+          ) : (
+            <div class="mt-6"><EmptyState title="No communities found" text="Try a different keyword or browse all categories. New communities are added every week." resetHref="/communities#find" /></div>
+          )}
+          <Pagination page={results.page} pages={results.pages} anchor="#find" />
+        </>
+      ) : (
+        <>
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <h2 class="text-3xl text-forest-900">Popular Communities</h2>
+              <p class="mt-1 text-sm text-ink-500">Join the most active and growing communities on Kaieteur.</p>
+            </div>
+            <a href={catHref('')} class="hidden items-center gap-1 text-sm font-medium text-forest-900 hover:underline sm:flex">View All Communities <ArrowRight class="size-4" /></a>
+          </div>
+          <div class="mt-6">
+            <Carousel client:visible label="Popular communities" itemClass="[&>*]:w-[78%] sm:[&>*]:w-[46%] xl:[&>*]:w-[calc(25%-15px)] [&>*]:shrink-0">
+              {popular.items.map((c) => <div><CommunityCard community={c} /></div>)}
+            </Carousel>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+
+  {!filtering && (
+    <section class="container-k pb-16">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <h2 class="text-3xl text-forest-900">Trending Communities</h2>
+          <p class="mt-1 text-sm text-ink-500">Explore communities that are active right now.</p>
+        </div>
+      </div>
+      <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        {trending.items.map((c) => <li><CommunityCard community={c} variant="trending" /></li>)}
+      </ul>
+      <div class="mt-8 text-center">
+        <a href="/communities?view=all#find" class="btn-outline">Browse all {cats.reduce((a, c) => a + c.count, 0)} communities <ArrowRight class="size-4" /></a>
+      </div>
+    </section>
+  )}
+
+  <section class="relative overflow-hidden bg-forest-900">
+    <img src="/media/band-group-lookout.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-70 lg:left-[35%] lg:w-[65%]" />
+    <div class="absolute inset-0 bg-gradient-to-r from-forest-900 from-30% via-forest-900/70 to-transparent"></div>
+    <div class="container-k relative py-16">
+      <p class="eyebrow text-gold-400">Be part of something bigger</p>
+      <h2 class="mt-3 max-w-lg text-4xl leading-tight text-white sm:text-5xl">Build Connections That Matter</h2>
+      <p class="mt-4 max-w-lg leading-7 text-white/80">Join communities, share your journey, learn from others and make a positive impact on the places we all love.</p>
+      <a href="/download?from=communities" class="btn-gold mt-7">Join Kaieteur Today <ArrowRight class="size-4" /></a>
+      <ul class="mt-10 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 sm:grid-cols-5 lg:ml-auto">
+        {[[Share2, 'Share Experiences'], [Lightbulb, 'Get Travel Tips'], [UserPlus, 'Meet New People'], [CalendarDays, 'Attend Events'], [HandHeart, 'Support Local Communities']].map(([Icon, t]) => (
+          <li class="flex flex-col items-center gap-2 bg-forest-900/70 px-3 py-5 text-center text-[0.8rem] text-white backdrop-blur"><Icon class="size-6 text-gold-300" stroke-width={1.6} />{t as string}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-white py-16">
+    <div class="container-k">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <h2 class="text-3xl text-forest-900">Upcoming Community Events</h2>
+          <p class="mt-1 text-sm text-ink-500">Join exciting events and meet fellow community members.</p>
+        </div>
+        <a href="/trips-events" class="flex items-center gap-1 text-sm font-medium text-forest-900 hover:underline">View All Events <ArrowRight class="size-4" /></a>
+      </div>
+      <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {shownEvents.map((e) => <li><EventCardDated event={e} /></li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

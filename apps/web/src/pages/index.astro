@@ -1,0 +1,160 @@
+---
+import { ArrowRight, Compass, Users, Map, CalendarDays, Sparkles, Sprout, Globe, Camera, MapPin, Play, Star } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import StoreButtons from '../components/StoreButtons.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Pillars from '../components/Pillars.astro';
+import CheckList from '../components/CheckList.astro';
+import Carousel from '../islands/Carousel.tsx';
+import { EventCardDated } from '../components/cards.tsx';
+import { getEvents, getStats } from '../lib/data.ts';
+import { compact } from '@kaieteur/shared';
+
+const [stats, upcoming] = await Promise.all([getStats(), getEvents({ pageSize: 8, sort: 'popular' })]);
+
+const features = [
+  { title: 'Share Moments', text: 'Post photos, stories and experiences from your travels.', image: '/media/f-phone-waterfall.webp', href: '/features#share' },
+  { title: 'Join Communities', text: 'Be part of global and local nature-focused communities.', image: '/media/f-forest-group.webp', href: '/communities' },
+  { title: 'Plan Your Trips', text: 'Create itineraries and get recommendations.', image: '/media/e-lake-mountains.webp', href: '/features#trip-planner' },
+  { title: 'Discover Events', text: 'Find and join upcoming trips, meetups and activities.', image: '/media/f-campfire-event.webp', href: '/trips-events' },
+  { title: 'Meet New People', text: 'Connect with like-minded travellers and locals.', image: '/media/f-hikers-group.webp', href: '/features#people' },
+  { title: 'Make a Difference', text: 'Support sustainable travel and conservation initiatives.', image: '/media/f-seedling-hands.webp', href: '/about#mission' },
+];
+---
+<BaseLayout>
+  <PageHero eyebrow="A Global Nature Community" image="/media/hero-landing-visual.webp" imageAlt="The Kaieteur app on two phones in front of Kaieteur Falls" size="lg">
+    <Fragment slot="title">Connect<br />Beyond Borders</Fragment>
+    <Fragment slot="text">
+      Discover breathtaking destinations, meet like-minded people and be part of a global community that values nature, travel, culture and meaningful experiences.
+    </Fragment>
+    <StoreButtons />
+    <dl class="mt-9 grid max-w-md grid-cols-4 divide-x divide-line">
+      {[
+        [`${compact(stats.members)}+`, 'Nature Lovers'],
+        [`${stats.countries}+`, 'Countries'],
+        [`${compact(stats.moments)}+`, 'Moments Shared'],
+        [String(stats.appRating), 'App Rating'],
+      ].map(([v, l], i) => (
+        <div class="flex flex-col-reverse px-3 first:pl-0">
+          <dt class="mt-1 text-[0.7rem] text-ink-500">{l}</dt>
+          <dd class="flex items-center gap-1 font-display text-2xl text-forest-900">{v}{i === 3 && <Star class="size-4 fill-gold-500 text-gold-500" />}</dd>
+        </div>
+      ))}
+    </dl>
+  </PageHero>
+
+  <section class="container-k py-20">
+    <SectionHeading eyebrow="More than a travel app" title="A Community for a Brighter Tomorrow"
+      text="Kaieteur brings together travellers, nature enthusiasts and local communities to share experiences, discover hidden gems and help protect the natural world." />
+    <Pillars class="mt-12" items={[
+      { icon: Compass, title: 'Explore Destinations', href: '/trips-events' },
+      { icon: Users, title: 'Join Communities', href: '/communities' },
+      { icon: Map, title: 'Plan Your Trips', href: '/features#trip-planner' },
+      { icon: CalendarDays, title: 'Attend Events', href: '/trips-events' },
+      { icon: Sparkles, title: 'Meet New People', href: '/features#people' },
+      { icon: Sprout, title: 'Make a Positive Impact', href: '/about#mission' },
+    ]} />
+  </section>
+
+  <section class="container-k grid items-center gap-12 pb-24 lg:grid-cols-2">
+    <button type="button" data-video="" data-video-title="Explore. Connect. Protect." class="group relative block aspect-[16/11] overflow-hidden rounded-3xl text-left shadow-[var(--shadow-lift)]">
+      <img src="/media/story-rainforest-river.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+      <span class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></span>
+      <span class="absolute left-1/2 top-[42%] grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-gold-600 shadow-xl transition group-hover:scale-110">
+        <Play class="ml-1 size-8 fill-current" />
+      </span>
+      <span class="absolute inset-x-0 bottom-0 p-7 text-center text-white">
+        <span class="block font-display text-3xl sm:text-4xl">Explore. Connect. Protect.</span>
+        <span class="mt-2 block text-sm text-white/85">See how Kaieteur is bringing the world closer to nature, one journey at a time.</span>
+      </span>
+    </button>
+    <div>
+      <p class="eyebrow-gold">Explore the world</p>
+      <h2 class="mt-3 text-4xl leading-tight text-forest-900 sm:text-5xl">Real People<br />Extraordinary Places</h2>
+      <p class="mt-5 max-w-lg leading-7 text-ink-700">From iconic landmarks to hidden gems, Kaieteur helps you discover and share authentic travel experiences with a community that truly understands.</p>
+      <div class="mt-6"><CheckList items={['Discover breathtaking destinations', 'Get inspiration from real travellers', 'Share your own experiences and stories', 'Find off the beaten path locations']} /></div>
+      <a href="/trips-events" class="btn-primary mt-8">Explore Destinations <ArrowRight class="size-4" /></a>
+    </div>
+  </section>
+
+  <section class="bg-cream-50 py-20">
+    <div class="container-k">
+      <SectionHeading eyebrow="App features" title="Everything You Need in One Place"
+        text="Kaieteur is designed to make your travel and nature experiences more meaningful, connected and impactful." />
+      <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {features.map((f) => (
+          <li>
+            <a href={f.href} class="card card-hover group flex h-full flex-col overflow-hidden">
+              <span class="aspect-[4/3] overflow-hidden"><img src={f.image} alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105" /></span>
+              <span class="flex flex-col p-4">
+                <span class="font-semibold text-ink-900">{f.title}</span>
+                <span class="mt-1 text-[0.8rem] leading-5 text-ink-500">{f.text}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden" id="trip-planner">
+    <img src="/media/hero-about.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover" />
+    <div class="absolute inset-0 bg-gradient-to-r from-cream-100/20 via-cream-100/70 to-cream-100/95"></div>
+    <div class="container-k relative grid items-center gap-10 py-20 lg:grid-cols-2">
+      <img src="/media/trip-planner-visual.webp" alt="The Kaieteur trip planner showing a map with saved destinations" loading="lazy" class="mx-auto w-full max-w-[420px] rounded-3xl shadow-2xl" />
+      <div>
+        <p class="eyebrow text-forest-900">Plan. Explore. Experience.</p>
+        <h2 class="mt-3 text-4xl leading-tight text-forest-900 sm:text-5xl">Your Next Adventure Starts Here</h2>
+        <p class="mt-5 max-w-lg leading-7 text-ink-700">Discover new destinations, create personalised itineraries and get recommendations from a global community of travellers and experts.</p>
+        <div class="mt-6"><CheckList items={['Create custom trip itineraries', 'Save favourite destinations', 'Get recommendations from real travellers', 'Explore interactive maps']} /></div>
+        <a href="/download?from=trip-planner" class="btn-primary mt-8">Start Planning <ArrowRight class="size-4" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden bg-forest-900 py-20">
+    <div class="container-k">
+      <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <SectionHeading align="left" tone="dark" eyebrow="Upcoming experiences" title="Trips, Events & Meetups"
+          text="Join exciting trips, local meetups and global events. From guided tours to community clean-ups, there is always something happening on Kaieteur." />
+        <a href="/trips-events" class="btn-gold shrink-0">Explore All Events <ArrowRight class="size-4" /></a>
+      </div>
+      <div class="mt-10">
+        {upcoming.items.length ? (
+          <Carousel client:visible label="Upcoming trips and events">
+            {upcoming.items.map((e) => <EventCardDated event={e} />)}
+          </Carousel>
+        ) : (
+          <p class="rounded-2xl bg-white/10 p-8 text-center text-white/80">New trips and events are on their way. Check back soon!</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden bg-cream-50">
+    <img src="/media/band-river-valley.webp" alt="" loading="lazy" class="absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover lg:block hero-photo-mask" />
+    <div class="container-k relative grid gap-10 py-20 lg:grid-cols-[1fr_auto] lg:items-center">
+      <div class="max-w-lg">
+        <p class="eyebrow-gold">Be part of the movement</p>
+        <h2 class="mt-3 text-4xl leading-tight text-forest-900 sm:text-5xl">A More Connected, Sustainable World</h2>
+        <p class="mt-4 leading-7 text-ink-700">Join thousands of people who believe in the power of nature, travel and community to create a brighter tomorrow.</p>
+        <StoreButtons class="mt-7" />
+      </div>
+      <dl class="grid grid-cols-2 gap-4">
+        {[
+          [Users, `${compact(stats.members)}+`, 'Active Members'],
+          [Globe, `${stats.countries}+`, 'Countries'],
+          [Camera, `${compact(stats.moments)}+`, 'Shared Moments'],
+          [MapPin, `${compact(stats.destinations)}+`, 'Destinations'],
+        ].map(([Icon, v, l]) => (
+          <div class="flex min-w-[150px] flex-col items-center rounded-2xl bg-white/85 px-6 py-6 text-center shadow-[var(--shadow-card)] backdrop-blur">
+            <Icon class="size-8 text-forest-900" stroke-width={1.5} />
+            <dd class="mt-3 font-display text-3xl text-forest-900">{v as string}</dd>
+            <dt class="text-[0.78rem] text-ink-500">{l as string}</dt>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</BaseLayout>

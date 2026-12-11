@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@fontsource/dm-serif-display/400.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "../../../../packages/assets/styles/tokens.css";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-danger: #d92d20;
+  --color-warning: #f79009;
+  --color-success: #12b76a;
+  --color-info: #2e90fa;
+}
+
+@layer base {
+  html, body { height: 100%; }
+  body { @apply bg-cream-100 text-ink-900 font-sans antialiased; font-size: 14px; }
+  h1, h2, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 2px; border-radius: 6px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  [hidden] { display: none !important; }
+  table { border-collapse: collapse; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[0.84rem] font-medium whitespace-nowrap transition select-none disabled:opacity-55;
+}
+@utility btn-primary { @apply btn bg-forest-800 text-white hover:bg-forest-700; }
+@utility btn-outline { @apply btn border border-line bg-white text-ink-900 hover:border-forest-600/40 hover:bg-cream-50; }
+@utility btn-danger { @apply btn border border-red-200 bg-red-50 text-red-700 hover:bg-red-100; }
+@utility btn-ghost { @apply btn text-ink-700 hover:bg-cream-200/60; }
+@utility btn-sm { @apply px-2.5 py-1.5 text-xs; }
+
+@utility field {
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-[0.86rem] text-ink-900 outline-none transition placeholder:text-ink-500/70 focus:border-forest-600 focus:ring-2 focus:ring-forest-600/15 disabled:bg-cream-50 disabled:text-ink-500;
+  &[aria-invalid="true"] { @apply border-red-500 ring-2 ring-red-500/15; }
+}
+@utility field-error { @apply mt-1 text-xs text-red-600; }
+@utility label { @apply mb-1 block text-[0.82rem] font-medium text-ink-700; }
+@utility panel { @apply rounded-2xl border border-line/80 bg-white/95 shadow-[var(--shadow-card)]; }
+
+@utility tab {
+  @apply rounded-lg px-3 py-1.5 text-[0.84rem] font-medium text-ink-700 whitespace-nowrap transition hover:bg-cream-200/60;
+  &[aria-selected="true"] { @apply bg-forest-800 text-white hover:bg-forest-800; }
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+.skeleton { position: relative; overflow: hidden; background: var(--color-cream-200); border-radius: 0.5rem; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent); animation: shimmer 1.3s infinite; }
+
+/* The banner photo fades into the workspace on the left. */
+.banner-photo {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.65) 30%, #000 60%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.65) 30%, #000 60%);
+}

@@ -1,0 +1,49 @@
+---
+import { Leaf } from '@lucide/astro';
+import Logo from './Logo.astro';
+import BrandIcon from './BrandIcon.astro';
+import StoreButtons from './StoreButtons.astro';
+import { helpLinks, nav, site } from '../lib/config.ts';
+---
+<footer class="relative overflow-hidden bg-forest-900 text-white/85">
+  <div class="pointer-events-none absolute inset-0 opacity-[0.07] [background:radial-gradient(circle_at_15%_20%,#e3c48d,transparent_40%),radial-gradient(circle_at_85%_80%,#a8bdb9,transparent_35%)]"></div>
+  <div class="container-k relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr]">
+    <div>
+      <Logo variant="dark" />
+      <p class="mt-5 max-w-sm text-sm leading-7 text-white/75">
+        A global community of travellers, nature enthusiasts and local communities, connecting people and places for a more sustainable future.
+      </p>
+      <ul class="mt-6 flex gap-3" aria-label="Social media">
+        {site.social.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener" aria-label={s.label}
+              class="grid size-10 place-items-center rounded-full border border-white/20 text-white/80 transition hover:border-gold-400 hover:text-gold-300">
+              <BrandIcon name={s.icon as never} class="size-[18px]" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <nav aria-label="Quick links">
+      <h2 class="font-sans text-base font-semibold text-white">Quick Links</h2>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        {nav.map((l) => <li><a href={l.href} class="text-white/75 transition hover:text-gold-300">{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Help and support">
+      <h2 class="font-sans text-base font-semibold text-white">Help &amp; Support</h2>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        {helpLinks.map((l) => <li><a href={l.href} class="text-white/75 transition hover:text-gold-300">{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <h2 class="font-sans text-base font-semibold text-white">Download the App</h2>
+      <p class="mt-4 text-sm text-white/75">Available on iOS and Android</p>
+      <StoreButtons tone="black" class="mt-4 flex-col" size="sm" />
+    </div>
+  </div>
+  <div class="container-k relative flex flex-col gap-3 border-t border-white/15 py-6 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
+    <p>© {new Date().getFullYear()} Kaieteur El Dorado. All rights reserved.</p>
+    <p class="flex items-center gap-2"><Leaf class="size-4 text-gold-400" /> Nature Inspires a Brighter Tomorrow</p>
+  </div>
+</footer>

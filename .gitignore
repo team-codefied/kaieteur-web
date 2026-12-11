@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+*.log
+.env
+.env.*
+!.env.example
+apps/api/data/
+# Source mockups are large (550 MB) — kept locally, not in git
+Website Designs/
+Mobile Application Screens/
+Dashboard Screens/
+test-results/
+playwright-report/

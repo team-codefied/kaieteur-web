@@ -1,0 +1,152 @@
+---
+import { ArrowRight, Mountain, Users, CalendarCheck, Compass, FilePlus, UsersRound } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import Pillars from '../../components/Pillars.astro';
+import Pagination from '../../components/Pagination.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import EventFilters from '../../islands/EventFilters.tsx';
+import { EventCardCompact, EventCardFeatured } from '../../components/cards.tsx';
+import { getEventCountries, getEvents } from '../../lib/data.ts';
+import { EVENT_TYPES, validateDateRange } from '@kaieteur/shared';
+
+const CEILING = 500;
+const p = Astro.url.searchParams;
+const isDate = (s: string | null) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '');
+const typeIds = EVENT_TYPES.map((t) => t.id as string);
+const f = {
+  q: (p.get('q') ?? '').trim().slice(0, 80),
+  types: p.getAll('types').flatMap((t) => t.split(',')).filter((t) => typeIds.includes(t)),
+  countries: p.getAll('country').flatMap((c) => c.split(',')).filter(Boolean).slice(0, 20),
+  from: isDate(p.get('from')),
+  to: isDate(p.get('to')),
+  min: Math.max(0, Math.min(CEILING, Number(p.get('minPrice')) || 0)),
+  max: p.get('maxPrice') ? Math.max(0, Math.min(CEILING, Number(p.get('maxPrice')) || CEILING)) : CEILING,
+  sort: ['date', 'price-asc', 'price-desc', 'popular'].includes(p.get('sort') ?? '') ? p.get('sort')! : 'date',
+  page: Math.max(1, Number(p.get('page')) || 1),
+};
+const dateError = validateDateRange(f).to;
+if (dateError) f.to = '';
+const filtering = Boolean(f.q || f.types.length || f.countries.length || f.from || f.to || f.min > 0 || f.max < CEILING || p.has('sort') && f.sort !== 'date');
+
+const query = {
+  q: f.q, types: f.types, countries: f.countries, from: f.from || undefined, to: f.to || undefined,
+  minPrice: f.min > 0 ? f.min : undefined, maxPrice: f.max < CEILING ? f.max : undefined, sort: f.sort,
+};
+const [countries, featured, results] = await Promise.all([
+  getEventCountries(),
+  filtering ? Promise.resolve(null) : getEvents({ featured: true, pageSize: 5 }),
+  getEvents({ ...query, page: f.page, pageSize: filtering ? 9 : 8 }),
+]);
+
+const sortHref = (s: string) => {
+  const u = new URL(Astro.url);
+  u.searchParams.set('sort', s);
+  u.searchParams.delete('page');
+  return `${u.pathname}${u.search}#results`;
+};
+const typeLabel = (id: string) => EVENT_TYPES.find((t) => t.id === id)?.label ?? id;
+---
+<BaseLayout title="Trips & Events" description="Join or create unforgettable trips, events and meetups with travellers and local communities.">
+  <PageHero eyebrow="Trips & Events" image="/media/hero-trips.webp" script={['Explore', 'Together', 'Create', 'Memories']}>
+    <Fragment slot="title">Real Experiences.<br />Real Connections.</Fragment>
+    <Fragment slot="text">
+      Join or create unforgettable trips, events and meetups with travellers, local communities and like-minded people around the world. From guided tours to local experiences, there's always something happening on Kaieteur.
+    </Fragment>
+    <SearchBar action="/trips-events" anchor="#results" label="Search trips and events" placeholder="Search trips, events, destinations or keywords…" value={f.q} />
+  </PageHero>
+
+  <section class="border-y border-line bg-cream-50 py-10">
+    <div class="container-k">
+      <Pillars items={[
+        { icon: Mountain, title: 'Guided Trips', text: 'Join expert-led travel experiences', href: '/trips-events?types=guided-trip#results' },
+        { icon: Users, title: 'Local Events', text: 'Discover cultural events and meetups', href: '/trips-events?types=cultural#results' },
+        { icon: CalendarCheck, title: 'Community Meetups', text: 'Connect with like-minded travellers', href: '/trips-events?types=meetup#results' },
+        { icon: Compass, title: 'Unique Experiences', text: 'Find one-of-a-kind adventures', href: '/trips-events?types=nature&types=food&types=photography#results' },
+      ]} />
+    </div>
+  </section>
+
+  <section class="container-k grid gap-8 py-14 lg:grid-cols-[280px_1fr]" id="results">
+    <aside class="lg:sticky lg:top-28 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:pb-2 scrollbar-none">
+      <EventFilters client:visible countries={countries} priceCeiling={CEILING}
+        initial={{ types: f.types, countries: f.countries, from: f.from, to: f.to, min: f.min, max: f.max, q: f.q, sort: f.sort }} />
+    </aside>
+
+    <div class="min-w-0">
+      {featured && featured.items.length > 0 && (
+        <div class="mb-14">
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <h2 class="text-3xl text-forest-900">Featured Trips &amp; Events</h2>
+              <p class="mt-1 text-sm text-ink-500">Handpicked experiences you don't want to miss.</p>
+            </div>
+            <a href="/trips-events?sort=popular#results" class="btn-outline btn-sm hidden sm:inline-flex">View All Events <ArrowRight class="size-4" /></a>
+          </div>
+          <ul class="mt-6 grid gap-5 md:grid-cols-3">
+            {featured.items.map((e, i) => <li class:list={[i === 0 && 'md:col-span-2', 'flex']}><EventCardFeatured event={e} large={i === 0} /></li>)}
+          </ul>
+        </div>
+      )}
+
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-3xl text-forest-900">{filtering ? 'Matching Trips & Events' : 'Upcoming Events'}</h2>
+          <p class="mt-1 text-sm text-ink-500" aria-live="polite">
+            {filtering ? `${results.total} ${results.total === 1 ? 'result' : 'results'}${f.q ? ` for “${f.q}”` : ''}` : 'Discover what\'s happening next. Join early and be part of the community.'}
+          </p>
+        </div>
+        <nav aria-label="Sort" class="flex flex-wrap gap-2">
+          {[['date', 'Soonest'], ['popular', 'Popular'], ['price-asc', 'Price ↑'], ['price-desc', 'Price ↓']].map(([id, l]) => (
+            <a href={sortHref(id)} class="chip" aria-pressed={f.sort === id ? 'true' : 'false'}>{l}</a>
+          ))}
+        </nav>
+      </div>
+
+      {dateError && <p class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{dateError} The end date was ignored.</p>}
+
+      {filtering && (
+        <ul class="mt-4 flex flex-wrap gap-2" aria-label="Active filters">
+          {f.types.map((t) => <li class="rounded-full bg-sand-200 px-3 py-1 text-xs text-forest-900">{typeLabel(t)}</li>)}
+          {f.countries.map((c) => <li class="rounded-full bg-sand-200 px-3 py-1 text-xs text-forest-900">{c}</li>)}
+          {(f.from || f.to) && <li class="rounded-full bg-sand-200 px-3 py-1 text-xs text-forest-900">{f.from || '…'} → {f.to || '…'}</li>}
+          {(f.min > 0 || f.max < CEILING) && <li class="rounded-full bg-sand-200 px-3 py-1 text-xs text-forest-900">£{f.min} – £{f.max}{f.max >= CEILING ? '+' : ''}</li>}
+          <li><a href="/trips-events#results" class="rounded-full px-3 py-1 text-xs font-medium text-forest-700 underline">Clear all</a></li>
+        </ul>
+      )}
+
+      {results.items.length ? (
+        <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {results.items.map((e) => <li class="flex [&>*]:w-full"><EventCardCompact event={e} /></li>)}
+        </ul>
+      ) : (
+        <div class="mt-6"><EmptyState title="No trips or events found" text="Try widening the dates, choosing more destinations or raising the price range." resetHref="/trips-events#results" /></div>
+      )}
+      <Pagination page={results.page} pages={results.pages} anchor="#results" />
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden bg-forest-900">
+    <img src="/media/band-group-four.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-60" />
+    <div class="absolute inset-0 bg-gradient-to-r from-forest-900/95 via-forest-900/40 to-forest-900/95"></div>
+    <div class="container-k relative grid gap-10 py-16 md:grid-cols-2">
+      <div class="flex gap-5">
+        <span class="grid size-16 shrink-0 place-items-center rounded-2xl border border-white/30 text-white"><FilePlus class="size-7" /></span>
+        <div>
+          <h2 class="text-3xl leading-tight text-white sm:text-4xl">Create Your Own<br />Trip or Event</h2>
+          <p class="mt-3 max-w-sm text-white/80">Share your travel plans, organise a meetup or host a local experience for the community.</p>
+          <a href="/download?from=create-event" class="btn-gold mt-6">Create an Event <ArrowRight class="size-4" /></a>
+        </div>
+      </div>
+      <div class="flex gap-5 md:justify-end">
+        <span class="grid size-16 shrink-0 place-items-center rounded-2xl border border-white/30 text-white"><UsersRound class="size-7" /></span>
+        <div>
+          <h2 class="text-3xl leading-tight text-white sm:text-4xl">Join a Global<br />Community</h2>
+          <p class="mt-3 max-w-sm text-white/80">Meet like-minded people, explore new places and make memories that last a lifetime.</p>
+          <a href="/communities" class="btn-outline-light mt-6">Explore Communities <ArrowRight class="size-4" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

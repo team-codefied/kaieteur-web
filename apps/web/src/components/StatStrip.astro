@@ -1,0 +1,17 @@
+---
+interface Stat { icon: any; value: string; label: string; sub?: string }
+interface Props { stats: Stat[]; class?: string }
+const { stats, class: cls = '' } = Astro.props;
+---
+<div class:list={['card grid grid-cols-2 gap-y-6 px-4 py-6 lg:grid-cols-4 lg:px-6', cls]}>
+  {stats.map(({ icon: Icon, value, label, sub }) => (
+    <div class="flex items-center gap-4 px-2 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:border-line lg:px-6">
+      <span class="icon-circle size-14 shrink-0 lg:size-16"><Icon class="size-7" stroke-width={1.5} /></span>
+      <div>
+        <p class="font-display text-[1.9rem] leading-none text-forest-900">{value}</p>
+        <p class="mt-1.5 text-[0.85rem] font-medium text-ink-900">{label}</p>
+        {sub && <p class="text-[0.72rem] text-ink-500">{sub}</p>}
+      </div>
+    </div>
+  ))}
+</div>

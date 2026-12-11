@@ -1,0 +1,13 @@
+---
+import { Check } from '@lucide/astro';
+interface Props { items: string[]; tone?: 'light' | 'dark' }
+const { items, tone = 'light' } = Astro.props;
+---
+<ul class="space-y-3">
+  {items.map((i) => (
+    <li class:list={['flex items-center gap-3 text-[0.95rem]', tone === 'dark' ? 'text-white/90' : 'text-ink-700']}>
+      <span class="grid size-6 shrink-0 place-items-center rounded-full bg-gold-400 text-forest-900"><Check class="size-3.5" stroke-width={3} /></span>
+      {i}
+    </li>
+  ))}
+</ul>

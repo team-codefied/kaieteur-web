@@ -1,0 +1,162 @@
+---
+import { ArrowRight, Mountain, Users, Leaf, Camera, CalendarDays, Lightbulb, ChevronRight, LayoutGrid, Clock, Mail } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import Pillars from '../../components/Pillars.astro';
+import Pagination from '../../components/Pagination.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import NewsletterForm from '../../islands/NewsletterForm.tsx';
+import { ArticleCard } from '../../components/cards.tsx';
+import { getArticleCategories, getArticles, getFeaturedArticle, getPopularArticles } from '../../lib/data.ts';
+import { ARTICLE_CATEGORIES, formatDate } from '@kaieteur/shared';
+
+const p = Astro.url.searchParams;
+const q = (p.get('q') ?? '').trim().slice(0, 80);
+const catParam = p.get('category') ?? '';
+const category = (ARTICLE_CATEGORIES as readonly string[]).includes(catParam) ? catParam : '';
+const page = Math.max(1, Number(p.get('page')) || 1);
+const showFeatured = !q && !category && page === 1;
+
+const [featured, list, popular, categories] = await Promise.all([
+  showFeatured ? getFeaturedArticle() : Promise.resolve(null),
+  getArticles({ q, category, page, pageSize: 6, excludeFeatured: showFeatured }),
+  getPopularArticles(),
+  getArticleCategories(),
+]);
+const total = categories.reduce((a, c) => a + c.count, 0);
+const catIcon: Record<string, any> = { Destinations: Mountain, Community: Users, Sustainability: Leaf, Photography: Camera, Events: CalendarDays, 'Travel Tips': Lightbulb };
+const catHref = (c: string) => {
+  const u = new URLSearchParams();
+  if (c) u.set('category', c);
+  if (q) u.set('q', q);
+  const s = u.toString();
+  return `/blog${s ? `?${s}` : ''}#articles`;
+};
+---
+<BaseLayout title="Blog" description="Travel tips, destination guides, community stories and sustainability insights from the Kaieteur community.">
+  <PageHero eyebrow="Our Blog" image="/media/hero-blog.webp" script={['Explore', 'Learn', 'Get Inspired']}>
+    <Fragment slot="title">Stories That Inspire a Wilder, Brighter World</Fragment>
+    <Fragment slot="text">
+      Travel tips, destination guides, community stories, sustainability insights and more. Discover ideas, experiences and people making a positive impact around the globe.
+    </Fragment>
+    <SearchBar action="/blog" anchor="#articles" label="Search articles" placeholder="Search articles, destinations, topics…" value={q} hidden={{ category }} />
+  </PageHero>
+
+  <section class="border-y border-line bg-cream-50 py-10">
+    <div class="container-k">
+      <Pillars dense items={[
+        { icon: Mountain, title: 'Destinations', text: 'Guides & travel tips', href: catHref('Destinations') },
+        { icon: Users, title: 'Community', text: 'Stories & interviews', href: catHref('Community') },
+        { icon: Leaf, title: 'Sustainability', text: 'Nature & positive impact', href: catHref('Sustainability') },
+        { icon: Camera, title: 'Photography', text: 'Tips & inspiration', href: catHref('Photography') },
+        { icon: CalendarDays, title: 'Events', text: 'Meetups & experiences', href: catHref('Events') },
+        { icon: Lightbulb, title: 'Travel Tips', text: 'Ideas & how-to\'s', href: catHref('Travel Tips') },
+      ]} />
+    </div>
+  </section>
+
+  <section class="container-k grid gap-10 py-14 lg:grid-cols-[1fr_320px]" id="articles">
+    <div class="min-w-0">
+      <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div>
+          <h2 class="text-4xl text-forest-900">{q ? 'Search results' : category || 'Latest Articles'}</h2>
+          <p class="mt-1 text-sm text-ink-500" aria-live="polite">
+            {q || category ? `${list.total} ${list.total === 1 ? 'article' : 'articles'}${q ? ` matching “${q}”` : ''}` : 'Explore our latest stories, guides and insights from around the world.'}
+          </p>
+        </div>
+        <nav aria-label="Article categories" class="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <a href={catHref('')} class="chip shrink-0" aria-pressed={!category ? 'true' : 'false'}>All</a>
+          {ARTICLE_CATEGORIES.map((c) => <a href={catHref(c)} class="chip shrink-0" aria-pressed={category === c ? 'true' : 'false'}>{c === 'Travel Tips' ? 'Tips' : c}</a>)}
+        </nav>
+      </div>
+
+      {featured && (
+        <article class="group relative mt-8 overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]">
+          <img src={featured.image} alt="" class="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.02] md:aspect-[16/8]" />
+          <span class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></span>
+          <span class="absolute left-5 top-5 rounded-full bg-forest-900/90 px-3 py-1 text-xs font-medium text-white">Featured</span>
+          <div class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+            <p class="eyebrow text-gold-300">{featured.category}</p>
+            <h3 class="mt-2 max-w-xl text-3xl leading-tight sm:text-4xl">
+              <a href={`/blog/${featured.slug}`} class="after:absolute after:inset-0 after:content-['']">{featured.title}</a>
+            </h3>
+            <p class="mt-2 hidden max-w-lg text-sm text-white/85 sm:block">{featured.excerpt}</p>
+            <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-white/85">
+              <span class="flex items-center gap-2"><img src={featured.author.avatar} alt="" class="size-7 rounded-full object-cover" /> By {featured.author.name}</span>
+              <span class="flex items-center gap-1"><CalendarDays class="size-3.5" /> {formatDate(featured.publishedAt)}</span>
+              <span class="flex items-center gap-1"><Clock class="size-3.5" /> {featured.readMinutes} min read</span>
+            </div>
+          </div>
+        </article>
+      )}
+
+      {list.items.length ? (
+        <ul class="mt-8 grid gap-6 md:grid-cols-2">
+          {list.items.map((a) => <li><ArticleCard article={a} /></li>)}
+        </ul>
+      ) : (
+        <div class="mt-8"><EmptyState title="No articles found" text="Try another keyword or category. New stories are published every week." resetHref="/blog#articles" resetLabel="View all articles" /></div>
+      )}
+      <Pagination page={list.page} pages={list.pages} anchor="#articles" />
+    </div>
+
+    <aside class="space-y-6">
+      <div class="card p-6">
+        <h2 class="text-2xl text-forest-900">Popular Articles</h2>
+        <ul class="mt-4 divide-y divide-line">
+          {popular.map((a) => (
+            <li>
+              <a href={`/blog/${a.slug}`} class="group flex items-center gap-3 py-3">
+                <img src={a.image} alt="" loading="lazy" class="size-16 shrink-0 rounded-xl object-cover" />
+                <span class="min-w-0 flex-1">
+                  <span class="line-clamp-2 text-sm font-medium text-ink-900 group-hover:text-forest-700">{a.title}</span>
+                  <span class="mt-1 flex items-center gap-1 text-xs text-ink-500"><CalendarDays class="size-3" /> {formatDate(a.publishedAt)}</span>
+                </span>
+                <ChevronRight class="size-4 shrink-0 text-ink-500" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="text-2xl text-forest-900">Categories</h2>
+        <ul class="mt-4 space-y-1">
+          {[{ category: '', count: total }, ...categories].map((c) => {
+            const Icon = c.category ? catIcon[c.category] ?? LayoutGrid : LayoutGrid;
+            const active = c.category === category;
+            return (
+              <li>
+                <a href={catHref(c.category)} aria-current={active ? 'page' : undefined}
+                  class:list={['flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition', active ? 'bg-sand-200 font-semibold text-forest-900' : 'text-ink-700 hover:bg-cream-100']}>
+                  <Icon class="size-4" /> <span class="flex-1">{c.category || 'All Articles'}</span>
+                  <span class="text-xs text-ink-500">{c.count}</span> <ChevronRight class="size-4 text-ink-500" />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div class="card p-6" id="newsletter">
+        <h2 class="text-2xl text-forest-900">Newsletter</h2>
+        <div class="mt-3 flex items-start gap-3">
+          <Mail class="mt-0.5 size-6 shrink-0 text-forest-900" />
+          <div>
+            <p class="font-display text-lg text-forest-900">Stay Inspired</p>
+            <p class="text-sm text-ink-500">Get the latest travel stories, tips and events straight to your inbox.</p>
+          </div>
+        </div>
+        <div class="mt-4"><NewsletterForm client:visible source="blog-sidebar" /></div>
+      </div>
+    </aside>
+  </section>
+
+  <CtaBand eyebrow="Share your story" title="Be Part of Our Blog"
+    text="Have a travel story, experience or tip to share? We'd love to feature voices from our global community."
+    image="/media/band-group-four.webp" script={['Good', 'People', 'Brighter', 'Places']}>
+    <a href="/contact?subject=Story%20submission#contact-form" class="btn-gold">Submit Your Story <ArrowRight class="size-4" /></a>
+  </CtaBand>
+</BaseLayout>

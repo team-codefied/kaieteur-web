@@ -1,0 +1,21 @@
+{
+  "name": "kaieteur",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @kaieteur/api",
+    "dev:web": "npm run dev -w @kaieteur/web",
+    "dev:mobile": "npm run dev -w @kaieteur/mobile",
+    "dev:admin": "npm run dev -w @kaieteur/admin",
+    "build": "npm run build -w @kaieteur/web && npm run build -w @kaieteur/mobile && npm run build -w @kaieteur/admin",
+    "check": "tsc -p packages/shared --noEmit && tsc -p apps/api --noEmit && npm run check -w @kaieteur/web && npm run check -w @kaieteur/mobile && npm run check -w @kaieteur/admin",
+    "test": "npm test -w @kaieteur/shared && npm test -w @kaieteur/api"
+  }
+}

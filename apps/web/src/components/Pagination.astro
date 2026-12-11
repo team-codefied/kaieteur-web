@@ -1,0 +1,43 @@
+---
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+interface Props { page: number; pages: number; anchor?: string }
+const { page, pages, anchor = '' } = Astro.props;
+
+const href = (p: number) => {
+  const u = new URL(Astro.url);
+  if (p <= 1) u.searchParams.delete('page');
+  else u.searchParams.set('page', String(p));
+  return `${u.pathname}${u.search}${anchor}`;
+};
+// 1 … 4 5 6 … 12
+const nums: (number | '…')[] = [];
+for (let p = 1; p <= pages; p++) {
+  if (p === 1 || p === pages || Math.abs(p - page) <= 1 || (page <= 3 && p <= 4) || (page >= pages - 2 && p >= pages - 3)) nums.push(p);
+  else if (nums[nums.length - 1] !== '…') nums.push('…');
+}
+const base = 'grid size-10 place-items-center rounded-lg border text-sm transition';
+---
+{pages > 1 && (
+  <nav aria-label="Pagination" class="mt-10 flex justify-center">
+    <ul class="flex items-center gap-2">
+      <li>
+        {page > 1
+          ? <a href={href(page - 1)} class:list={[base, 'border-line bg-white hover:border-forest-700']} aria-label="Previous page" rel="prev"><ChevronLeft class="size-4" /></a>
+          : <span class:list={[base, 'border-line bg-white opacity-40']} aria-hidden="true"><ChevronLeft class="size-4" /></span>}
+      </li>
+      {nums.map((n) => (
+        <li>
+          {n === '…'
+            ? <span class="px-1 text-ink-500">…</span>
+            : <a href={href(n)} aria-current={n === page ? 'page' : undefined}
+                class:list={[base, n === page ? 'border-forest-900 bg-forest-900 text-white' : 'border-line bg-white hover:border-forest-700']}>{n}</a>}
+        </li>
+      ))}
+      <li>
+        {page < pages
+          ? <a href={href(page + 1)} class:list={[base, 'border-line bg-white hover:border-forest-700']} aria-label="Next page" rel="next"><ChevronRight class="size-4" /></a>
+          : <span class:list={[base, 'border-line bg-white opacity-40']} aria-hidden="true"><ChevronRight class="size-4" /></span>}
+      </li>
+    </ul>
+  </nav>
+)}

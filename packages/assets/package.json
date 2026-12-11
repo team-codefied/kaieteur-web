@@ -1,0 +1,6 @@
+{
+  "name": "@kaieteur/assets",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Shared static assets (public dir) for all Kaieteur apps. Photography is cropped from the supplied mockups as beta placeholders."
+}

@@ -1,0 +1,101 @@
+---
+import { ArrowLeft, CalendarDays, MapPin, Users, Ticket, Smartphone, Clock, Share2 } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { AvatarStack, FavButton, EventCardCompact } from '../../components/cards.tsx';
+import { getEvent, getEvents } from '../../lib/data.ts';
+import { EVENT_TYPES, formatDateRange, formatMoney } from '@kaieteur/shared';
+
+const data = await getEvent(Astro.params.slug ?? '');
+if (!data) return Astro.rewrite('/404');
+const { event: e, organizer, community } = data;
+const more = (await getEvents({ types: [e.type], pageSize: 5 })).items.filter((x) => x.id !== e.id).slice(0, 4);
+const past = new Date(e.endDate) < new Date();
+const spotsLeft = Math.max(0, e.capacity - e.goingCount);
+const time = new Date(e.startDate).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+---
+<BaseLayout title={e.title} description={e.summary} image={e.image}>
+  <section class="container-k pt-8">
+    <a href="/trips-events" class="inline-flex items-center gap-2 text-sm text-ink-500 hover:text-forest-900"><ArrowLeft class="size-4" /> All trips &amp; events</a>
+    <div class="relative mt-5 overflow-hidden rounded-3xl">
+      <img src={e.image} alt="" class="aspect-[16/7] w-full object-cover" />
+      <div class="absolute left-5 top-5 flex gap-2">
+        <span class="rounded-full bg-forest-900/90 px-3 py-1 text-xs font-medium text-white">{EVENT_TYPES.find((t) => t.id === e.type)?.label}</span>
+        {e.kind === 'trip' && <span class="rounded-full bg-gold-400 px-3 py-1 text-xs font-medium text-forest-900">Multi-day trip</span>}
+      </div>
+      <FavButton id={`event:${e.id}`} label={e.title} class="absolute right-5 top-5 size-11" />
+    </div>
+  </section>
+
+  <section class="container-k grid gap-10 py-10 lg:grid-cols-[1fr_360px]">
+    <div>
+      <h1 class="text-4xl leading-tight text-forest-900 sm:text-5xl">{e.title}</h1>
+      <p class="mt-3 text-lg text-ink-700">{e.summary}</p>
+      <ul class="mt-6 grid gap-3 text-sm text-ink-700 sm:grid-cols-2">
+        <li class="flex items-center gap-3"><span class="icon-circle size-10"><CalendarDays class="size-5" /></span>{formatDateRange(e.startDate, e.endDate)}</li>
+        <li class="flex items-center gap-3"><span class="icon-circle size-10"><Clock class="size-5" /></span>Starts {time} local time</li>
+        <li class="flex items-center gap-3"><span class="icon-circle size-10"><MapPin class="size-5" /></span>{e.online ? 'Online event' : `${e.location.name}${e.location.region ? `, ${e.location.region}` : ''}, ${e.location.country}`}</li>
+        <li class="flex items-center gap-3"><span class="icon-circle size-10"><Users class="size-5" /></span>{e.goingCount} going · {e.interestedCount} interested</li>
+      </ul>
+      <h2 class="mt-10 text-2xl text-forest-900">About this {e.kind}</h2>
+      <p class="mt-3 max-w-2xl leading-8 text-ink-700">{e.description}</p>
+      {organizer && (
+        <div class="card mt-8 flex items-center gap-4 p-5">
+          <img src={organizer.avatar || '/media/emblem-192.webp'} alt="" width="56" height="56" class="size-14 rounded-full object-cover" />
+          <div class="flex-1">
+            <p class="text-xs uppercase tracking-wider text-ink-500">Hosted by</p>
+            <p class="font-semibold text-ink-900">{organizer.name}</p>
+            <p class="text-sm text-ink-500">{organizer.bio}</p>
+          </div>
+        </div>
+      )}
+      {community && (
+        <p class="mt-4 text-sm text-ink-700">Part of the <a href={`/communities/${community.slug}`} class="font-medium text-forest-700 underline">{community.name}</a> community.</p>
+      )}
+    </div>
+
+    <aside class="lg:sticky lg:top-28 lg:self-start">
+      <div class="card p-6">
+        <p class="text-sm text-ink-500">Price per person</p>
+        <p class="font-display text-4xl text-forest-900">{formatMoney(e.price)}</p>
+        <div class="mt-4"><AvatarStack seed={e.id.length} extra={`${e.goingCount} going`} /></div>
+        {!past && <p class:list={['mt-3 text-sm', spotsLeft === 0 ? 'text-red-600' : spotsLeft < 5 ? 'text-amber-700' : 'text-ink-500']}>
+          {spotsLeft === 0 ? 'Fully booked: join the waitlist in the app.' : `${spotsLeft} of ${e.capacity} spots left`}
+        </p>}
+        {past ? (
+          <p class="mt-5 rounded-xl bg-cream-100 p-4 text-sm text-ink-700">This {e.kind} has ended. Browse upcoming experiences below.</p>
+        ) : (
+          <>
+            <a href={`/download?from=event&event=${encodeURIComponent(e.slug)}`} class="btn-primary mt-5 w-full"><Ticket class="size-4" /> {spotsLeft === 0 ? 'Join Waitlist' : 'Join in the App'}</a>
+            <p class="mt-2 text-center text-xs text-ink-500">Booking and RSVPs happen in the Kaieteur app.</p>
+          </>
+        )}
+        <button type="button" data-share={e.title} class="btn-outline mt-3 w-full"><Share2 class="size-4" /> Share</button>
+        <a href="/download" class="mt-3 flex items-center justify-center gap-2 text-sm text-forest-700 hover:underline"><Smartphone class="size-4" /> Get the app</a>
+      </div>
+    </aside>
+  </section>
+
+  {more.length > 0 && (
+    <section class="container-k pb-20">
+      <h2 class="text-3xl text-forest-900">You might also like</h2>
+      <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{more.map((m) => <li class="flex [&>*]:w-full"><EventCardCompact event={m} /></li>)}</ul>
+    </section>
+  )}
+</BaseLayout>
+<script>
+  import { toast } from '../../lib/toast.ts';
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const data = { title: b.dataset.share, url: location.href };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else {
+          await navigator.clipboard.writeText(location.href);
+          toast('Link copied to clipboard.');
+        }
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') toast('Could not share this page. Copy the address bar instead.', 'error');
+      }
+    }),
+  );
+</script>

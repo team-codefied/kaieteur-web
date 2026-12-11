@@ -1,0 +1,22 @@
+---
+// Dark forest-green band with a photograph on the right, as used above the footer.
+interface Props { eyebrow?: string; title: string; text: string; image: string; script?: string[]; class?: string }
+const { eyebrow, title, text, image, script, class: cls = '' } = Astro.props;
+---
+<section class:list={['relative overflow-hidden bg-forest-900', cls]}>
+  <img src={image} alt="" loading="lazy" class="absolute inset-0 size-full object-cover object-right opacity-90 lg:left-[30%] lg:w-[70%]" />
+  <div class="absolute inset-0 bg-gradient-to-r from-forest-900 from-25% via-forest-900/80 via-45% to-forest-900/10 lg:from-35%"></div>
+  <div class="container-k relative py-16 lg:py-20">
+    <div class="max-w-xl">
+      {eyebrow && <p class="eyebrow text-gold-400">{eyebrow}</p>}
+      <h2 class="mt-3 text-[2.1rem] leading-tight text-white sm:text-5xl">{title}</h2>
+      <p class="mt-4 max-w-lg leading-7 text-white/80">{text}</p>
+      <div class="mt-7"><slot /></div>
+    </div>
+    {script && (
+      <p class="script absolute bottom-10 right-8 hidden text-right text-[2.4rem] leading-[0.95] text-white/95 xl:block" aria-hidden="true">
+        {script.map((l) => <span class="block">{l}</span>)}
+      </p>
+    )}
+  </div>
+</section>

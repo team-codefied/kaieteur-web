@@ -1,0 +1,18 @@
+---
+import BaseLayout from './BaseLayout.astro';
+interface Props { title: string; eyebrow: string; intro?: string; draft?: boolean }
+const { title, eyebrow, intro, draft = false } = Astro.props;
+---
+<BaseLayout title={title} description={intro}>
+  <section class="border-b border-line bg-cream-50">
+    <div class="container-k max-w-3xl py-16">
+      <p class="eyebrow-gold">{eyebrow}</p>
+      <h1 class="mt-3 text-5xl text-forest-900">{title}</h1>
+      {intro && <p class="mt-4 text-lg leading-8 text-ink-700">{intro}</p>}
+      {draft && <p class="mt-5 inline-block rounded-xl bg-sand-200 px-4 py-2 text-xs text-forest-900">Beta draft: this text must be reviewed and approved by Kaieteur before launch.</p>}
+    </div>
+  </section>
+  <div class="prose-k container-k max-w-3xl py-12">
+    <slot />
+  </div>
+</BaseLayout>

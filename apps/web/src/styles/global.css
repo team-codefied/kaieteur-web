@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "@fontsource/dm-serif-display/400.css";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/allura/400.css";
+
+@import "../../../../packages/assets/styles/tokens.css";
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-cream-100 text-ink-900 font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: var(--color-gold-300); color: var(--color-forest-900); }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@utility container-k { margin-inline: auto; width: 100%; max-width: 1240px; padding-inline: 1.25rem; @media (width >= 40rem) { padding-inline: 2rem; } }
+@utility eyebrow { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.28em; }
+@utility eyebrow-gold { @apply eyebrow text-gold-600; }
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium whitespace-nowrap transition duration-200 select-none disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary { @apply btn bg-forest-900 text-white shadow-[0_6px_18px_-8px_rgb(6_36_26/0.6)] hover:bg-forest-700; }
+@utility btn-gold { @apply btn bg-gold-400 text-forest-900 hover:bg-gold-300; }
+@utility btn-outline { @apply btn border border-forest-900/25 text-forest-900 hover:border-forest-900 hover:bg-white; }
+@utility btn-outline-light { @apply btn border border-white/50 text-white hover:bg-white/10; }
+@utility btn-sm { @apply px-4 py-2 text-[0.8rem]; }
+
+@utility card { @apply rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]; }
+@utility card-hover { @apply transition duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]; }
+@utility icon-circle { @apply grid place-items-center rounded-full bg-sand-200 text-forest-900; }
+
+@utility field-label { @apply mb-1.5 block text-[0.8rem] font-medium text-ink-900; }
+@utility field {
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink-900 outline-none transition placeholder:text-ink-500/70 focus:border-forest-700 focus:ring-2 focus:ring-forest-700/15;
+  &[aria-invalid='true'] { @apply border-red-500 focus:ring-red-500/15; }
+}
+@utility field-error { @apply mt-1.5 text-xs text-red-600; }
+
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-[0.8rem] text-ink-700 transition hover:border-forest-700/40;
+  &[aria-pressed='true'], &[aria-selected='true'] { @apply border-forest-900 bg-forest-900 text-white; }
+}
+
+@utility script { font-family: var(--font-script); }
+@utility prose-k {
+  & h2 { @apply mt-10 mb-3 text-2xl text-forest-900; }
+  & p { @apply my-4 leading-8 text-ink-700; }
+  & ul { @apply my-4 list-disc space-y-2 pl-6 text-ink-700; }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Hero photo fades into cream on the left, as in the mockups. */
+.hero-photo-mask {
+  mask-image: linear-gradient(to right, transparent 0%, #000 28%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28%);
+}
+@media (max-width: 1023px) {
+  .hero-photo-mask {
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
+  }
+}
+
+.fade-in { animation: fade-in 0.5s ease both; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Dual-thumb price slider */
+.range-thumb::-webkit-slider-thumb {
+  pointer-events: auto; appearance: none; width: 20px; height: 20px; border-radius: 9999px;
+  background: #fff; border: 2px solid var(--color-forest-900); box-shadow: 0 1px 4px rgb(0 0 0 / 0.2); cursor: grab;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto; width: 18px; height: 18px; border-radius: 9999px;
+  background: #fff; border: 2px solid var(--color-forest-900); cursor: grab;
+}
+.range-thumb:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-gold-500); outline-offset: 2px; }

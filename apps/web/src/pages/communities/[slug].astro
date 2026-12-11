@@ -1,0 +1,69 @@
+---
+import { ArrowLeft, Users, FileText, Lock, Globe, Smartphone } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { EventCardDated } from '../../components/cards.tsx';
+import { getCommunity } from '../../lib/data.ts';
+import { compact, formatDate } from '@kaieteur/shared';
+
+const data = await getCommunity(Astro.params.slug ?? '');
+if (!data) return Astro.rewrite('/404');
+const { community: c, events, members } = data;
+---
+<BaseLayout title={c.name} description={c.description} image={c.image}>
+  <section class="relative isolate overflow-hidden bg-forest-900">
+    <img src={c.image} alt="" class="absolute inset-0 -z-10 size-full object-cover opacity-70" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-forest-950 via-forest-900/60 to-transparent"></div>
+    <div class="container-k pb-12 pt-10 text-white lg:pt-16">
+      <a href="/communities" class="inline-flex items-center gap-2 text-sm text-white/80 hover:text-white"><ArrowLeft class="size-4" /> All communities</a>
+      <p class="eyebrow mt-16 text-gold-300">{c.category}</p>
+      <h1 class="mt-3 text-5xl sm:text-6xl">{c.name}</h1>
+      <p class="mt-3 max-w-2xl text-lg text-white/85">{c.tagline}</p>
+      <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
+        <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 backdrop-blur"><Users class="size-4" /> {compact(c.memberCount)} members</span>
+        <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 backdrop-blur"><FileText class="size-4" /> {compact(c.postCount)} posts</span>
+        <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 backdrop-blur">{c.privacy === 'private' ? <Lock class="size-4" /> : <Globe class="size-4" />} {c.privacy === 'private' ? 'Private community' : 'Public community'}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-k grid gap-10 py-14 lg:grid-cols-[1fr_340px]">
+    <div>
+      <h2 class="text-3xl text-forest-900">About this community</h2>
+      <p class="mt-4 max-w-2xl leading-8 text-ink-700">{c.description}</p>
+      <p class="mt-3 text-sm text-ink-500">Created {formatDate(c.createdAt)}</p>
+
+      <h2 class="mt-12 text-3xl text-forest-900">Upcoming events</h2>
+      {events.length ? (
+        <ul class="mt-6 grid gap-5 sm:grid-cols-2">{events.map((e) => <li><EventCardDated event={e} /></li>)}</ul>
+      ) : (
+        <p class="mt-4 rounded-2xl bg-white p-6 text-sm text-ink-500">No upcoming events yet. Members can propose one from the app.</p>
+      )}
+    </div>
+    <aside class="space-y-6 lg:sticky lg:top-28 lg:self-start">
+      <div class="card p-6">
+        <h2 class="font-sans text-lg font-semibold text-ink-900">Join {c.name}</h2>
+        <p class="mt-2 text-sm text-ink-500">{c.privacy === 'private' ? 'This is a private community. Request to join in the app and an admin will review it.' : 'Post, chat and meet members in the Kaieteur app.'}</p>
+        <button type="button" data-join={c.id} data-join-name={c.name} aria-pressed="false"
+          class="group/join btn-primary mt-5 w-full aria-pressed:bg-forest-100 aria-pressed:text-forest-900 aria-pressed:shadow-none">
+          <span class="group-aria-pressed/join:hidden">{c.privacy === 'private' ? 'Request to Join' : 'Join Community'}</span>
+          <span class="hidden group-aria-pressed/join:inline">Interested ✓</span>
+        </button>
+        <a href="/download" class="btn-outline mt-3 w-full"><Smartphone class="size-4" /> Get the app</a>
+      </div>
+      <div class="card p-6">
+        <h2 class="font-sans text-lg font-semibold text-ink-900">Recent members</h2>
+        <ul class="mt-4 space-y-3">
+          {members.slice(0, 6).map((m) => (
+            <li class="flex items-center gap-3">
+              <img src={m.avatar || '/media/emblem-192.webp'} alt="" width="40" height="40" class="size-10 rounded-full object-cover" />
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-medium text-ink-900">{m.name}</span>
+                <span class="block truncate text-xs text-ink-500">@{m.username}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import BrandIcon from './BrandIcon.astro';
+import { storeHref } from '../lib/config.ts';
+interface Props { tone?: 'dark' | 'black'; class?: string; size?: 'md' | 'sm' }
+const { tone = 'dark', class: cls = '', size = 'md' } = Astro.props;
+const base = tone === 'black' ? 'bg-black border-white/25 hover:bg-neutral-900' : 'bg-forest-900 border-forest-900 hover:bg-forest-700';
+const pad = size === 'sm' ? 'px-4 py-2 min-w-[150px]' : 'px-5 py-2.5 min-w-[180px]';
+const stores = [
+  { id: 'apple' as const, small: 'Download on the', big: 'App Store', icon: 'apple' as const },
+  { id: 'google' as const, small: 'Get it on', big: 'Google Play', icon: 'google-play' as const },
+];
+---
+<div class:list={['flex flex-wrap gap-3', cls]}>
+  {stores.map((s) => {
+    const href = storeHref(s.id);
+    const external = href.startsWith('http');
+    return (
+      <a
+        href={href}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noopener' : undefined}
+        class:list={['inline-flex items-center gap-3 rounded-xl border text-white transition', base, pad]}
+        aria-label={`${s.small} ${s.big}`}
+      >
+        <BrandIcon name={s.icon} class="size-7 shrink-0" />
+        <span class="flex flex-col text-left leading-tight">
+          <span class="text-[0.62rem] uppercase tracking-wide opacity-80">{s.small}</span>
+          <span class="text-lg font-medium">{s.big}</span>
+        </span>
+      </a>
+    );
+  })}
+</div>

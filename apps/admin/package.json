@@ -1,0 +1,29 @@
+{
+  "name": "@kaieteur/admin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4323",
+    "build": "astro build",
+    "preview": "astro preview --port 4323",
+    "check": "astro check"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@astrojs/solid-js": "^8.0.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@kaieteur/assets": "^0.1.0",
+    "@kaieteur/shared": "^0.1.0",
+    "@lucide/solid": "^1.90.0",
+    "@solidjs/web": "^2.0.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.0",
+    "solid-js": "^2.0.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

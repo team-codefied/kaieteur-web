@@ -1,0 +1,43 @@
+---
+import { Smartphone, ArrowRight } from '@lucide/astro';
+import Logo from './Logo.astro';
+import MobileMenu from '../islands/MobileMenu.tsx';
+import { nav } from '../lib/config.ts';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header class="sticky top-0 z-50 border-b border-transparent bg-cream-100/85 backdrop-blur-md transition-[border-color,box-shadow] data-[scrolled=true]:border-line data-[scrolled=true]:shadow-[0_6px_24px_-18px_rgb(6_36_26/0.5)]" data-header>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
+  <div class="container-k flex h-20 items-center justify-between gap-6 lg:h-24">
+    <Logo />
+    <nav aria-label="Main" class="hidden xl:block">
+      <ul class="flex items-center gap-1 xl:gap-3">
+        {nav.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+              class:list={[
+                'relative whitespace-nowrap px-3 py-2 text-[0.88rem] transition hover:text-forest-700',
+                isActive(l.href) ? 'font-semibold text-forest-900 after:absolute after:inset-x-3 after:-bottom-1 after:h-[2px] after:rounded-full after:bg-gold-500' : 'text-ink-700',
+              ]}
+            >{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-3">
+      <a href="/download" class="btn-primary hidden sm:inline-flex">
+        <Smartphone class="size-4" /> Download App <ArrowRight class="size-4" />
+      </a>
+      <MobileMenu client:media="(max-width: 1279px)" links={nav.map((n) => ({ href: n.href, label: n.label }))} current={path} />
+    </div>
+  </div>
+</header>
+<script>
+  const h = document.querySelector<HTMLElement>('[data-header]');
+  const onScroll = () => h?.setAttribute('data-scrolled', String(window.scrollY > 8));
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>

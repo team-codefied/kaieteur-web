@@ -1,0 +1,123 @@
+---
+import { ArrowRight, MessageSquareText, Headphones, Handshake, ShieldCheck, Mail, Phone, MapPin, MessagesSquare, ChevronRight, Play, Plus, CircleHelp } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../islands/ContactForm.tsx';
+import { site } from '../lib/config.ts';
+import { FAQS } from '@kaieteur/shared/seed';
+
+const subject = Astro.url.searchParams.get('subject') ?? '';
+const rows = [
+  { icon: Mail, title: 'Email Us', text: 'Get in touch for general inquiries, support or partnerships.', value: site.contact.email, href: `mailto:${site.contact.email}` },
+  { icon: Phone, title: 'Call Us', text: 'Speak directly with our support team.', value: site.contact.phone, href: `tel:${site.contact.phone.replace(/\s/g, '')}` },
+  { icon: MapPin, title: 'Our Office', text: 'Visit us or send us mail at our headquarters.', value: site.contact.address, href: site.contact.mapsUrl, external: true },
+  { icon: MessagesSquare, title: 'Live Chat', text: 'Get instant help through our in-app or website chat.', value: site.contact.hours, href: '/download?from=live-chat' },
+  { icon: Handshake, title: 'Partnerships', text: 'For business, media or collaboration opportunities.', value: site.contact.partnerships, href: `mailto:${site.contact.partnerships}` },
+];
+---
+<BaseLayout title="Contact" description="Have a question, partnership idea or need support? We'd love to hear from you.">
+  <PageHero eyebrow="Contact Us" image="/media/hero-contact.webp" script={['Good', 'People', 'Brighter', 'Places']}>
+    <Fragment slot="title">Let's Explore New Possibilities Together.</Fragment>
+    <Fragment slot="text">
+      Have a question, partnership idea or need support? We'd love to hear from you. Our team is here to help and will get back to you as soon as possible.
+    </Fragment>
+    <ul class="grid max-w-xl grid-cols-2 gap-4">
+      {[[MessageSquareText, 'Quick Response', 'Usually within 24 hours'], [Headphones, 'Dedicated Support', 'For travellers & communities'], [Handshake, 'Partnerships', 'Collaboration & media'], [ShieldCheck, 'Safe & Secure', 'Your data is always protected']].map(([Icon, t, d]) => (
+        <li class="flex items-center gap-3">
+          <span class="icon-circle size-11 shrink-0"><Icon class="size-5" stroke-width={1.7} /></span>
+          <span><span class="block text-[0.8rem] font-semibold text-ink-900">{t as string}</span><span class="block text-[0.7rem] text-ink-500">{d as string}</span></span>
+        </li>
+      ))}
+    </ul>
+  </PageHero>
+
+  <section class="container-k grid gap-10 py-16 lg:grid-cols-2 [&>*]:min-w-0">
+    <div class="rounded-3xl bg-forest-900 p-6 sm:p-8" id="contact-form">
+      <h2 class="text-3xl text-white">Get In Touch</h2>
+      <p class="mb-6 mt-1 text-sm text-white/75">Fill in the form and we'll get back to you soon.</p>
+      <ContactForm client:load initialSubject={subject} />
+    </div>
+    <div>
+      <p class="eyebrow-gold">Other ways to reach us</p>
+      <h2 class="mt-3 text-4xl text-forest-900">We're Here for You</h2>
+      <p class="mt-2 text-ink-500">Choose the best way to get in touch with our team.</p>
+      <ul class="mt-6 space-y-3">
+        {rows.map(({ icon: Icon, title, text, value, href, external }) => (
+          <li>
+            <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}
+              class="card card-hover group flex items-center gap-4 p-4">
+              <span class="icon-circle size-14 shrink-0"><Icon class="size-6" stroke-width={1.6} /></span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-semibold text-ink-900">{title}</span>
+                <span class="block text-[0.8rem] text-ink-500">{text}</span>
+                <span class="mt-0.5 block break-words font-semibold text-ink-900">{value}</span>
+              </span>
+              <ChevronRight class="size-5 shrink-0 text-ink-500 transition group-hover:translate-x-0.5" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container-k grid gap-6 pb-16 lg:grid-cols-[1fr_1.5fr]" id="location">
+    <button type="button" data-video="" data-video-title="Our Location" class="group relative min-h-[300px] overflow-hidden rounded-3xl text-left shadow-[var(--shadow-card)]">
+      <img src="/media/contact-location.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+      <span class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></span>
+      <span class="absolute left-1/2 top-[42%] grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-forest-900 shadow-xl transition group-hover:scale-110"><Play class="ml-1 size-6 fill-current" /></span>
+      <span class="absolute bottom-0 left-0 p-7 text-white">
+        <span class="block font-display text-3xl">Our Location</span>
+        <span class="text-sm text-white/85">Right in the heart of a connected world.</span>
+      </span>
+    </button>
+    <div class="card overflow-hidden">
+      <a href={site.contact.mapsUrl} target="_blank" rel="noopener" class="group relative block" aria-label="Open our headquarters in Google Maps">
+        <img src="/media/contact-map.webp" alt="Map of central London showing Kaieteur HQ" loading="lazy" class="aspect-[16/6] w-full object-cover" />
+        <span class="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-forest-900 shadow transition group-hover:bg-forest-900 group-hover:text-white">Open in Google Maps ↗</span>
+      </a>
+      <div class="grid items-center gap-5 p-6 sm:grid-cols-[1fr_200px]">
+        <div>
+          <h3 class="font-sans text-lg font-semibold text-ink-900">Visit Our Headquarters</h3>
+          <p class="mt-1 text-sm text-ink-700">{site.contact.address}</p>
+          <p class="mt-2 text-sm leading-6 text-ink-500">Our office is in central London, easily accessible by public transport. We welcome visitors, partners and community members.</p>
+        </div>
+        <img src="/media/contact-office.webp" alt="Kaieteur office reception" loading="lazy" class="aspect-[16/10] w-full rounded-2xl object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <section class="container-k pb-20" id="faq">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow-gold">Frequently asked questions</p>
+        <h2 class="mt-3 text-4xl text-forest-900 sm:text-5xl">Quick Answers</h2>
+        <p class="mt-2 text-ink-500">Find answers to common questions or get in touch with our team directly.</p>
+      </div>
+      <a href="/faq" class="btn-outline">View All FAQs <ArrowRight class="size-4" /></a>
+    </div>
+    <div class="mt-8 grid gap-4 md:grid-cols-3">
+      {FAQS.slice(0, 3).map((f) => (
+        <details class="card group p-5 [&_summary::-webkit-details-marker]:hidden" name="faq">
+          <summary class="flex cursor-pointer list-none items-start gap-3">
+            <span class="icon-circle size-10 shrink-0"><CircleHelp class="size-5" /></span>
+            <span class="flex-1 pt-2 font-semibold text-ink-900">{f.q}</span>
+            <Plus class="mt-2 size-5 shrink-0 text-ink-500 transition group-open:rotate-45" />
+          </summary>
+          <p class="mt-3 pl-[52px] text-sm leading-6 text-ink-700">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden bg-forest-900">
+    <img src="/media/band-river-valley.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-50" />
+    <div class="absolute inset-0 bg-gradient-to-r from-forest-900 via-forest-900/70 to-forest-900/40"></div>
+    <div class="container-k relative flex flex-col items-start justify-between gap-6 py-14 md:flex-row md:items-center">
+      <div>
+        <h2 class="text-4xl text-white">Still Have Questions?</h2>
+        <p class="mt-2 max-w-lg text-white/80">Our team is always happy to help. Reach out and let's make your next adventure even more meaningful.</p>
+      </div>
+      <a href="#contact-form" class="btn-gold">Contact Our Team <ArrowRight class="size-4" /></a>
+    </div>
+  </section>
+</BaseLayout>

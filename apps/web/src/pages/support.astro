@@ -1,0 +1,20 @@
+---
+import { Smartphone, MessagesSquare, BookOpen, ShieldAlert } from '@lucide/astro';
+import ContentLayout from '../layouts/ContentLayout.astro';
+const items = [
+  { icon: BookOpen, title: 'FAQs', text: 'Answers to the most common questions.', href: '/faq' },
+  { icon: MessagesSquare, title: 'Contact support', text: 'Send us a message; we reply within 24 hours.', href: '/contact?subject=Support#contact-form' },
+  { icon: Smartphone, title: 'App help', text: 'Get the app and find help in More → Help Center.', href: '/download' },
+  { icon: ShieldAlert, title: 'Safety & reporting', text: 'How we keep the community safe.', href: '/guidelines' },
+];
+---
+<ContentLayout title="Support Centre" eyebrow="Help & Support" intro="We're here to help you explore with confidence.">
+  <ul class="not-prose grid gap-4 sm:grid-cols-2">
+    {items.map(({ icon: Icon, title, text, href }) => (
+      <li><a href={href} class="card card-hover flex h-full gap-4 p-5">
+        <span class="icon-circle size-12 shrink-0"><Icon class="size-5" /></span>
+        <span><span class="block font-semibold text-ink-900">{title}</span><span class="text-sm text-ink-500">{text}</span></span>
+      </a></li>
+    ))}
+  </ul>
+</ContentLayout>

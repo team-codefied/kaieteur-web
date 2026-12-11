@@ -1,0 +1,11 @@
+---
+import { SearchX } from '@lucide/astro';
+interface Props { title: string; text: string; resetHref?: string; resetLabel?: string }
+const { title, text, resetHref, resetLabel = 'Clear filters' } = Astro.props;
+---
+<div class="card flex flex-col items-center px-6 py-14 text-center">
+  <span class="icon-circle size-16"><SearchX class="size-7" stroke-width={1.6} /></span>
+  <h3 class="mt-4 text-2xl text-forest-900">{title}</h3>
+  <p class="mt-2 max-w-md text-sm text-ink-500">{text}</p>
+  {resetHref && <a href={resetHref} class="btn-outline mt-6">{resetLabel}</a>}
+</div>

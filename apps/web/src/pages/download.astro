@@ -1,0 +1,35 @@
+---
+import { Smartphone, BellRing } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NewsletterForm from '../islands/NewsletterForm.tsx';
+import { site } from '../lib/config.ts';
+
+const store = Astro.url.searchParams.get('store');
+const live = Boolean(site.appStoreUrl || site.playStoreUrl);
+---
+<BaseLayout title="Download the App" description="Get the Kaieteur app for iOS and Android.">
+  <section class="relative overflow-hidden">
+    <img src="/media/hero-landing-visual.webp" alt="" class="absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover lg:block hero-photo-mask" />
+    <div class="container-k relative py-20 lg:py-28">
+      <div class="max-w-xl">
+        <p class="eyebrow-gold">Kaieteur for iOS &amp; Android</p>
+        <h1 class="mt-3 text-5xl leading-tight text-forest-900 sm:text-6xl">Take Kaieteur With You</h1>
+        <p class="mt-5 text-lg leading-8 text-ink-700">Post moments, join communities, RSVP to events and plan trips, all from your phone.</p>
+        {live ? (
+          <div class="mt-8 flex flex-wrap gap-3">
+            {site.appStoreUrl && <a href={site.appStoreUrl} class="btn-primary"><Smartphone class="size-4" /> App Store</a>}
+            {site.playStoreUrl && <a href={site.playStoreUrl} class="btn-primary"><Smartphone class="size-4" /> Google Play</a>}
+          </div>
+        ) : (
+          <div class="card mt-8 p-6">
+            <p class="flex items-center gap-2 font-semibold text-ink-900"><BellRing class="size-5 text-gold-600" /> The app is in beta</p>
+            <p class="mt-2 text-sm text-ink-700">
+              {store === 'apple' ? 'The App Store listing' : store === 'google' ? 'The Google Play listing' : 'Our store listings'} will go live soon. Leave your email and we'll tell you the moment you can download it.
+            </p>
+            <div class="mt-4"><NewsletterForm client:load source="download-waitlist" /></div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
