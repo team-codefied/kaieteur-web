@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "@fontsource/dm-serif-display/400.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/source-serif-4/700.css";
 @import "@fontsource/poppins/400.css";
 @import "@fontsource/poppins/500.css";
 @import "@fontsource/poppins/600.css";
@@ -7,13 +8,17 @@
 
 @import "../../../../packages/assets/styles/tokens.css";
 
+@theme {
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+
 @layer base {
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     @apply bg-cream-100 text-ink-900 font-sans antialiased;
     text-rendering: optimizeLegibility;
   }
-  h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.012em; }
   :focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 3px; border-radius: 6px; }
   ::selection { background: var(--color-gold-300); color: var(--color-forest-900); }
   [hidden] { display: none !important; }
@@ -22,7 +27,7 @@
   }
 }
 
-@utility container-k { margin-inline: auto; width: 100%; max-width: 1240px; padding-inline: 1.25rem; @media (width >= 40rem) { padding-inline: 2rem; } }
+@utility container-k { margin-inline: auto; width: 100%; max-width: 1320px; padding-inline: 1.25rem; @media (width >= 40rem) { padding-inline: 2rem; } }
 @utility eyebrow { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.28em; }
 @utility eyebrow-gold { @apply eyebrow text-gold-600; }
 
@@ -88,3 +93,11 @@
   background: #fff; border: 2px solid var(--color-forest-900); cursor: grab;
 }
 .range-thumb:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-gold-500); outline-offset: 2px; }
+
+/* Soft left edge for the composed phone visuals, whose devices sit close to that edge. */
+@media (min-width: 1024px) {
+  .hero-phones-mask {
+    mask-image: linear-gradient(to right, transparent 0%, #000 11%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 11%);
+  }
+}

@@ -1,0 +1,7 @@
+---
+// Decorative foliage from the mockups. Purely ornamental; hidden on narrow screens where it would cover text.
+interface Props { side: 'left' | 'right'; class?: string }
+const { side, class: cls = '' } = Astro.props;
+---
+<img src={`/media/leaf-${side}.webp`} alt="" aria-hidden="true" loading="lazy"
+  class:list={['pointer-events-none absolute z-10 hidden select-none lg:block', side === 'left' ? 'left-0 w-[52px] min-[1440px]:w-[74px]' : 'right-0 w-[64px] min-[1440px]:w-[92px]', cls]} />

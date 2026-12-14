@@ -7,6 +7,7 @@ import Pillars from '../../components/Pillars.astro';
 import Pagination from '../../components/Pagination.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import Leaves from '../../components/Leaves.astro';
 import NewsletterForm from '../../islands/NewsletterForm.tsx';
 import { ArticleCard } from '../../components/cards.tsx';
 import { getArticleCategories, getArticles, getFeaturedArticle, getPopularArticles } from '../../lib/data.ts';
@@ -21,10 +22,13 @@ const showFeatured = !q && !category && page === 1;
 
 const [featured, list, popular, categories] = await Promise.all([
   showFeatured ? getFeaturedArticle() : Promise.resolve(null),
-  getArticles({ q, category, page, pageSize: 6, excludeFeatured: showFeatured }),
+  getArticles({ q, category, page, pageSize: 5, excludeFeatured: !q && !category }),
   getPopularArticles(),
   getArticleCategories(),
 ]);
+// Beside the featured story sits one article; the rest form the two-column grid below.
+const side = featured ? list.items[0] : undefined;
+const rest = side ? list.items.slice(1) : list.items;
 const total = categories.reduce((a, c) => a + c.count, 0);
 const catIcon: Record<string, any> = { Destinations: Mountain, Community: Users, Sustainability: Leaf, Photography: Camera, Events: CalendarDays, 'Travel Tips': Lightbulb };
 const catHref = (c: string) => {
@@ -36,17 +40,18 @@ const catHref = (c: string) => {
 };
 ---
 <BaseLayout title="Blog" description="Travel tips, destination guides, community stories and sustainability insights from the Kaieteur community.">
-  <PageHero eyebrow="Our Blog" image="/media/hero-blog.webp" script={['Explore', 'Learn', 'Get Inspired']}>
-    <Fragment slot="title">Stories That Inspire a Wilder, Brighter World</Fragment>
+  <PageHero eyebrow="Our Blog" image="/media/hero-blog.webp">
+    <Fragment slot="title">Stories That<br />Inspire a Wilder,<br />Brighter World</Fragment>
     <Fragment slot="text">
       Travel tips, destination guides, community stories, sustainability insights and more. Discover ideas, experiences and people making a positive impact around the globe.
     </Fragment>
     <SearchBar action="/blog" anchor="#articles" label="Search articles" placeholder="Search articles, destinations, topics…" value={q} hidden={{ category }} />
   </PageHero>
 
-  <section class="border-y border-line bg-cream-50 py-10">
+  <section class="relative border-y border-line bg-cream-50 py-9">
+    <Leaves side="right" class="top-0" />
     <div class="container-k">
-      <Pillars dense items={[
+      <Pillars items={[
         { icon: Mountain, title: 'Destinations', text: 'Guides & travel tips', href: catHref('Destinations') },
         { icon: Users, title: 'Community', text: 'Stories & interviews', href: catHref('Community') },
         { icon: Leaf, title: 'Sustainability', text: 'Nature & positive impact', href: catHref('Sustainability') },
@@ -57,24 +62,25 @@ const catHref = (c: string) => {
     </div>
   </section>
 
-  <section class="container-k grid gap-10 py-14 lg:grid-cols-[1fr_320px]" id="articles">
+  <section class="container-k grid gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_340px]" id="articles">
     <div class="min-w-0">
-      <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+      <div class="flex flex-col gap-4">
         <div>
           <h2 class="text-4xl text-forest-900">{q ? 'Search results' : category || 'Latest Articles'}</h2>
           <p class="mt-1 text-sm text-ink-500" aria-live="polite">
             {q || category ? `${list.total} ${list.total === 1 ? 'article' : 'articles'}${q ? ` matching “${q}”` : ''}` : 'Explore our latest stories, guides and insights from around the world.'}
           </p>
         </div>
-        <nav aria-label="Article categories" class="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <nav aria-label="Article categories" class="flex flex-wrap gap-2">
           <a href={catHref('')} class="chip shrink-0" aria-pressed={!category ? 'true' : 'false'}>All</a>
-          {ARTICLE_CATEGORIES.map((c) => <a href={catHref(c)} class="chip shrink-0" aria-pressed={category === c ? 'true' : 'false'}>{c === 'Travel Tips' ? 'Tips' : c}</a>)}
+          {ARTICLE_CATEGORIES.filter((c) => c !== 'Photography' || category === c).map((c) => <a href={catHref(c)} class="chip shrink-0" aria-pressed={category === c ? 'true' : 'false'}>{c === 'Travel Tips' ? 'Tips' : c}</a>)}
         </nav>
       </div>
 
       {featured && (
-        <article class="group relative mt-8 overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]">
-          <img src={featured.image} alt="" class="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.02] md:aspect-[16/8]" />
+        <div class:list={['mt-8 grid gap-6', side && 'xl:grid-cols-[1.75fr_1fr]']}>
+        <article class="group relative min-h-[420px] overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]">
+          <img src={featured.image} alt="" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.02]" />
           <span class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></span>
           <span class="absolute left-5 top-5 rounded-full bg-forest-900/90 px-3 py-1 text-xs font-medium text-white">Featured</span>
           <div class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
@@ -90,13 +96,15 @@ const catHref = (c: string) => {
             </div>
           </div>
         </article>
+        {side && <ArticleCard article={side} variant="tall" />}
+        </div>
       )}
 
-      {list.items.length ? (
+      {rest.length ? (
         <ul class="mt-8 grid gap-6 md:grid-cols-2">
-          {list.items.map((a) => <li><ArticleCard article={a} /></li>)}
+          {rest.map((a) => <li><ArticleCard article={a} /></li>)}
         </ul>
-      ) : (
+      ) : !side && (
         <div class="mt-8"><EmptyState title="No articles found" text="Try another keyword or category. New stories are published every week." resetHref="/blog#articles" resetLabel="View all articles" /></div>
       )}
       <Pagination page={list.page} pages={list.pages} anchor="#articles" />
@@ -156,7 +164,7 @@ const catHref = (c: string) => {
 
   <CtaBand eyebrow="Share your story" title="Be Part of Our Blog"
     text="Have a travel story, experience or tip to share? We'd love to feature voices from our global community."
-    image="/media/band-group-four.webp" script={['Good', 'People', 'Brighter', 'Places']}>
+    image="/media/band-blog.webp">
     <a href="/contact?subject=Story%20submission#contact-form" class="btn-gold">Submit Your Story <ArrowRight class="size-4" /></a>
   </CtaBand>
 </BaseLayout>

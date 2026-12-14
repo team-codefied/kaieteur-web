@@ -1,7 +1,7 @@
 // Card components shared by Astro pages (rendered to static HTML) and Solid islands.
 import { For, Show } from 'solid-js';
 import { ArrowRight, CalendarDays, Clock, Heart, MapPin, Users, ChevronRight } from '@lucide/solid';
-import { compact, dayMonth, formatDate, formatDateRange, formatMoney, type Article, type Community, type KEvent } from '@kaieteur/shared';
+import { EVENT_TYPES, compact, dayMonth, formatDate, formatDateRange, formatMoney, type Article, type Community, type KEvent } from '@kaieteur/shared';
 import { isFav } from '../lib/favourites.ts';
 
 const AVATARS = ['sophie', 'liam', 'amara', 'noah', 'isabella', 'lucas'].map((n) => `/media/av-${n}.webp`);
@@ -45,7 +45,7 @@ export function EventCardFeatured(props: { event: KEvent; large?: boolean }) {
   const e = () => props.event;
   return (
     <article class={`card card-hover group relative flex flex-col overflow-hidden ${props.large ? 'md:col-span-2' : ''}`}>
-      <div class={`relative overflow-hidden ${props.large ? 'aspect-[16/8]' : 'aspect-[16/10]'}`}>
+      <div class={`relative overflow-hidden ${props.large ? 'aspect-[2.3/1]' : 'aspect-[2/1]'}`}>
         <img src={e().image} alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-[1.03]" />
         <div class="absolute inset-x-0 top-0 flex items-start justify-between p-3.5">
           <Show when={e().badge} fallback={<span />}>
@@ -126,12 +126,36 @@ export function EventCardDated(props: { event: KEvent }) {
   );
 }
 
+/** Landing-page carousel card on the dark band. */
+export function EventCardDark(props: { event: KEvent }) {
+  const e = () => props.event;
+  const tag = () => e().badge ?? EVENT_TYPES.find((t) => t.id === e().type)?.label ?? 'Event';
+  return (
+    <article class="card card-hover group relative flex h-full flex-col overflow-hidden p-2">
+      <div class="relative aspect-[16/9] overflow-hidden rounded-[var(--radius-card)]">
+        <img src={e().image} alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+        <span class="absolute left-3 top-3 rounded-full bg-forest-900/90 px-3 py-1 text-xs font-medium text-white">{tag()}</span>
+      </div>
+      <div class="flex flex-1 flex-col px-3 pb-2 pt-4">
+        <h3 class="font-sans text-[1.02rem] font-semibold leading-snug text-ink-900">
+          <a href={`/trips-events/${e().slug}`} class="after:absolute after:inset-0 after:content-['']">{e().title}</a>
+        </h3>
+        <p class="mt-1 text-[0.88rem] text-ink-700">{e().online ? 'Online' : e().location.country}</p>
+        <div class="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 text-[0.8rem] text-ink-700">
+          <span class="flex items-center gap-1.5"><CalendarDays size={15} /> {formatDate(e().startDate)}</span>
+          <span class="flex items-center gap-1.5"><Users size={15} /> {e().goingCount} Going</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function CommunityCard(props: { community: Community; variant?: 'popular' | 'trending'; joined?: boolean }) {
   const c = () => props.community;
   const big = () => props.variant !== 'trending';
   return (
     <article class="card card-hover group flex h-full flex-col overflow-hidden">
-      <a href={`/communities/${c().slug}`} class="relative block aspect-[16/11] overflow-hidden" tabindex="-1" aria-hidden="true">
+      <a href={`/communities/${c().slug}`} class={`relative block overflow-hidden ${big() ? 'aspect-[16/10]' : 'aspect-[2/1]'}`} tabindex="-1" aria-hidden="true">
         <img src={c().image} alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-[1.04]" />
         <span class="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-forest-900/85 px-3 py-1 text-[0.72rem] font-medium text-white backdrop-blur">
           <Users size={13} /> {compact(c().memberCount)} Members

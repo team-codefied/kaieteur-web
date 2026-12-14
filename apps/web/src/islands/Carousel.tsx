@@ -32,7 +32,7 @@ export default function Carousel(props: { children?: JSX.Element; label: string;
         ref={track}
         onScroll={update}
         tabindex="0"
-        class={`scrollbar-none -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2 [&>*]:snap-start ${props.itemClass ?? '[&>*]:w-[78%] sm:[&>*]:w-[44%] lg:[&>*]:w-[calc(25%-15px)] [&>*]:shrink-0'}`}
+        class={`scrollbar-none -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2 [&_astro-slot>*]:shrink-0 [&_astro-slot>*]:snap-start ${props.itemClass ?? '[&_astro-slot>*]:w-[78%] sm:[&_astro-slot>*]:w-[44%] lg:[&_astro-slot>*]:w-[calc(25%-15px)]'}`}
       >
         {props.children}
       </div>

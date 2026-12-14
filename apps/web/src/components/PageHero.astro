@@ -1,40 +1,38 @@
 ---
 // Full-width hero: copy on cream at left, photograph fading in from the right (as in the mockups).
+// The hero art is cropped from the design frames, so its handwritten captions are part of the image.
+import Leaves from './Leaves.astro';
 interface Props {
   eyebrow: string;
   image: string;
   imageAlt?: string;
-  script?: string[];
-  /** Tall heroes (landing/features) give the visual more room. */
-  size?: 'md' | 'lg';
-  /** "cover" crops a photo; "contain" keeps a composed visual (phones) whole. */
-  fit?: 'cover' | 'contain';
+  /** "photo" crops to fill; "phones" is a composed device visual that must stay whole. */
+  variant?: 'photo' | 'phones';
+  /** Height of the hero from large screens up. */
+  height?: string;
+  /** Vertical placement of the art from large screens up. */
+  art?: string;
 }
-const { eyebrow, image, imageAlt = '', script, size = 'md', fit = 'cover' } = Astro.props;
+const { eyebrow, image, imageAlt = '', variant = 'photo', height = 'lg:min-h-[510px]', art = 'lg:inset-y-0' } = Astro.props;
+const phones = variant === 'phones';
 ---
-<section class="relative overflow-hidden bg-cream-100">
-  <div class="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(circle_at_1px_1px,rgb(168_129_62/0.18)_1px,transparent_0)] [background-size:22px_22px]"></div>
-  <div class:list={['relative lg:absolute lg:inset-y-0 lg:right-0', size === 'lg' ? 'lg:w-[52%] xl:w-[56%]' : 'lg:w-[58%] xl:w-[62%]', size === 'lg' ? 'h-[340px] sm:h-[420px] lg:h-auto' : 'h-[260px] sm:h-[340px] lg:h-auto']}>
+<section class:list={['relative flex flex-col overflow-hidden bg-cream-100 lg:justify-center', height]}>
+  <div class:list={['relative lg:absolute lg:right-0', art, phones ? 'h-[380px] sm:h-[520px] lg:h-auto lg:w-[50%]' : 'h-[260px] sm:h-[380px] lg:h-auto lg:w-[63%]']}>
     <img
       src={image}
       alt={imageAlt}
       fetchpriority="high"
-      class:list={['hero-photo-mask size-full', fit === 'contain' ? 'object-contain object-right-bottom' : 'object-cover object-center']}
+      class:list={['size-full object-cover', phones ? 'hero-phones-mask object-bottom' : 'hero-photo-mask object-right']}
     />
-    {script && (
-      <p class="script absolute bottom-8 right-8 hidden text-right text-[2.6rem] leading-[0.95] text-white drop-shadow-[0_2px_8px_rgb(0_0_0/0.45)] xl:block" aria-hidden="true">
-        {script.map((l) => <span class="block">{l}</span>)}
-        <span class="ml-auto mt-2 block h-[2px] w-24 rounded bg-gold-400"></span>
-      </p>
-    )}
   </div>
-  <div class:list={['container-k relative', size === 'lg' ? 'py-12 lg:py-28' : 'py-10 lg:py-24']}>
-    <div class="max-w-[560px] lg:max-w-[46%] xl:max-w-[520px]">
+  <Leaves side="left" class="top-4" />
+  <div class="container-k relative py-10 lg:py-14">
+    <div class="max-w-[560px] lg:max-w-[50%] xl:max-w-[650px] min-[1440px]:pl-4">
       <p class="eyebrow text-forest-900">{eyebrow}</p>
-      <h1 class="mt-4 text-[2.6rem] leading-[1.04] text-forest-900 sm:text-6xl lg:text-[4.1rem]">
+      <h1 class="mt-4 text-[2.6rem] font-bold leading-[1.06] text-forest-900 sm:text-6xl lg:text-[3.3rem] xl:text-[3.5rem]">
         <slot name="title" />
       </h1>
-      <div class="mt-5 text-[1.02rem] leading-7 text-ink-700">
+      <div class="mt-5 max-w-[540px] text-[1.02rem] leading-7 text-ink-700">
         <slot name="text" />
       </div>
       <div class="mt-7">

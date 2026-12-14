@@ -1,16 +1,16 @@
 ---
 interface Stat { icon: any; value: string; label: string; sub?: string }
-interface Props { stats: Stat[]; class?: string }
-const { stats, class: cls = '' } = Astro.props;
+interface Props { stats: Stat[]; class?: string; boxed?: boolean }
+const { stats, class: cls = '', boxed = true } = Astro.props;
 ---
-<div class:list={['card grid grid-cols-2 gap-y-6 px-4 py-6 lg:grid-cols-4 lg:px-6', cls]}>
+<div class:list={['grid grid-cols-1 gap-y-7 py-7 sm:grid-cols-2 lg:grid-cols-4', boxed && 'rounded-3xl border border-line bg-white/80 px-5 shadow-[var(--shadow-card)] lg:px-4', cls]}>
   {stats.map(({ icon: Icon, value, label, sub }) => (
-    <div class="flex items-center gap-4 px-2 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:border-line lg:px-6">
-      <span class="icon-circle size-14 shrink-0 lg:size-16"><Icon class="size-7" stroke-width={1.5} /></span>
-      <div>
-        <p class="font-display text-[1.9rem] leading-none text-forest-900">{value}</p>
-        <p class="mt-1.5 text-[0.85rem] font-medium text-ink-900">{label}</p>
-        {sub && <p class="text-[0.72rem] text-ink-500">{sub}</p>}
+    <div class="flex items-center gap-5 px-2 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:border-line lg:px-6">
+      <span class="icon-circle size-[76px] shrink-0 xl:size-[88px]"><Icon class="size-9 xl:size-10" stroke-width={1.4} /></span>
+      <div class="min-w-0">
+        <p class="text-[2rem] font-semibold leading-none text-forest-950">{value}</p>
+        <p class="mt-2 text-[0.98rem] font-medium text-ink-900">{label}</p>
+        {sub && <p class="text-[0.8rem] leading-5 text-ink-500">{sub}</p>}
       </div>
     </div>
   ))}

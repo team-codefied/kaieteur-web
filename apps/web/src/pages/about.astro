@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, Users, Globe, MapPin, Leaf, Play, Mountain, Sprout, Compass, Heart, Quote } from '@lucide/astro';
+import { ArrowRight, UsersRound, Users, Globe, MapPin, Leaf, Mountain, Sprout, Compass, Heart } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import StoreButtons from '../components/StoreButtons.astro';
@@ -7,13 +7,14 @@ import StatStrip from '../components/StatStrip.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Pillars from '../components/Pillars.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Leaves from '../components/Leaves.astro';
 import { getStats } from '../lib/data.ts';
 import { compact } from '@kaieteur/shared';
 
 const stats = await getStats();
 ---
 <BaseLayout title="About Us" description="Kaieteur is a global nature community that connects people, places and purpose.">
-  <PageHero eyebrow="About Kaieteur" image="/media/hero-about.webp" script={['Explore', 'Connect', 'Protect']}>
+  <PageHero eyebrow="About Kaieteur" image="/media/hero-about.webp">
     <Fragment slot="title">More Than<br />A Travel App</Fragment>
     <Fragment slot="text">
       Kaieteur is a global nature community that connects people, places and purpose. We bring together travellers, nature lovers and local communities to explore, share and protect the world's most extraordinary destinations.
@@ -21,74 +22,70 @@ const stats = await getStats();
     <StoreButtons />
   </PageHero>
 
-  <section class="container-k grid items-center gap-12 py-20 lg:grid-cols-2" id="story">
-    <div>
-      <p class="eyebrow-gold">Our Story</p>
-      <h2 class="mt-3 text-4xl leading-tight text-forest-900 sm:text-5xl">Inspired by Nature.<br />Driven by People.</h2>
-      <p class="mt-5 max-w-lg leading-7 text-ink-700">
-        Kaieteur was born from a simple belief: nature has the power to bring people together. What started as a passion for travel and exploration has grown into a global community where people can discover new places, share real experiences and make a positive impact on the world around them.
-      </p>
-      <p class="mt-4 max-w-lg leading-7 text-ink-700">
-        Our name comes from Kaieteur Falls in Guyana, one of the most powerful single-drop waterfalls on Earth and a reminder of how much wonder is still waiting to be discovered.
-      </p>
-      <a href="#mission" class="btn-primary mt-8">Our Journey <ArrowRight class="size-4" /></a>
+  <section class="relative py-16" id="story">
+    <Leaves side="right" class="top-2" />
+    <div class="container-k grid items-center gap-12 lg:grid-cols-2">
+      <div>
+        <p class="eyebrow text-forest-900">Our Story</p>
+        <h2 class="mt-3 text-4xl font-bold leading-tight text-forest-900 sm:text-5xl">Inspired by Nature.<br />Driven by People.</h2>
+        <p class="mt-5 max-w-xl leading-7 text-ink-700">
+          Kaieteur was born from a simple belief: nature has the power to bring people together. What started as a passion for travel and exploration has grown into a global community where people can discover new places, share real experiences and make a positive impact on the world around them.
+        </p>
+        <p class="mt-4 max-w-xl leading-7 text-ink-700">
+          Our name comes from Kaieteur Falls in Guyana, one of the most powerful single-drop waterfalls on Earth and a reminder of how much wonder is still waiting to be discovered.
+        </p>
+        <a href="#mission" class="btn-primary mt-8">Our Journey <ArrowRight class="size-4" /></a>
+      </div>
+      <button type="button" data-video="" data-video-title="Our Story in Motion" aria-label="Play video: Our Story in Motion"
+        class="group relative block aspect-[616/360] overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]">
+        <img src="/media/video-story.webp" alt="Our Story in Motion: see how Kaieteur is connecting people, places and a brighter tomorrow." loading="lazy" class="size-full object-cover transition duration-700 group-hover:scale-[1.02]" />
+      </button>
     </div>
-    <button type="button" data-video="" data-video-title="Our Story in Motion" class="group relative aspect-[16/10] overflow-hidden rounded-3xl text-left shadow-[var(--shadow-lift)]">
-      <img src="/media/b-jungle-waterfall.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
-      <span class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"></span>
-      <span class="absolute left-1/2 top-[40%] grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-gold-600 shadow-xl transition group-hover:scale-110"><Play class="ml-1 size-8 fill-current" /></span>
-      <span class="absolute inset-x-0 bottom-0 p-7 text-center text-white">
-        <span class="block font-display text-3xl">Our Story in Motion</span>
-        <span class="mt-1 block text-sm text-white/85">See how Kaieteur is connecting people, places and a brighter tomorrow.</span>
-      </span>
-    </button>
   </section>
 
   <div class="container-k">
     <StatStrip stats={[
-      { icon: Users, value: `${compact(stats.members)}+`, label: 'Nature Lovers', sub: 'Joined our community' },
-      { icon: Globe, value: `${stats.countries}+`, label: 'Countries', sub: 'Connected worldwide' },
-      { icon: MapPin, value: `${compact(stats.destinations)}+`, label: 'Destinations', sub: 'Explored & shared' },
-      { icon: Leaf, value: `${compact(stats.moments)}+`, label: 'Moments', sub: 'Shared by travellers' },
+      { icon: Users, value: `${compact(stats.members)}+`, label: 'Nature Lovers', sub: 'Joined Our Community' },
+      { icon: Globe, value: `${stats.countries}+`, label: 'Countries', sub: 'Connected Worldwide' },
+      { icon: MapPin, value: `${compact(stats.destinations)}+`, label: 'Destinations', sub: 'Explored & Shared' },
+      { icon: Leaf, value: `${compact(stats.moments)}+`, label: 'Moments', sub: 'Shared by Travellers' },
     ]} />
   </div>
 
-  <section class="container-k grid items-center gap-12 py-20 lg:grid-cols-2" id="mission">
-    <div>
-      <p class="eyebrow-gold">Our Mission</p>
-      <h2 class="mt-3 text-4xl leading-tight text-forest-900 sm:text-5xl">A More Connected,<br />Sustainable World</h2>
-      <p class="mt-5 max-w-lg leading-7 text-ink-700">
-        We aim to inspire a global community of travellers, nature enthusiasts and local communities to explore responsibly, support local cultures and help protect our planet's natural wonders for future generations.
-      </p>
-      <ul class="mt-8 grid gap-6 sm:grid-cols-3">
-        {[
-          [Compass, 'Inspire Exploration', 'Discover extraordinary places and unique experiences.'],
-          [Users, 'Support Communities', 'Empower local people and economies through travel.'],
-          [Leaf, 'Protect Nature', 'Promote sustainable travel and conservation efforts.'],
-        ].map(([Icon, t, d]) => (
-          <li>
-            <span class="icon-circle size-14"><Icon class="size-6" stroke-width={1.6} /></span>
-            <p class="mt-3 text-sm font-semibold text-ink-900">{t as string}</p>
-            <p class="mt-1 text-[0.8rem] leading-5 text-ink-500">{d as string}</p>
-          </li>
-        ))}
-      </ul>
+  <section class="relative py-16" id="mission">
+    <Leaves side="left" class="top-0" />
+    <div class="grid items-center gap-10 lg:grid-cols-[1fr_1fr]">
+      <div class="px-5 sm:px-8 lg:pl-[max(2rem,calc((100vw-1320px)/2+2rem))] lg:pr-0">
+        <p class="eyebrow text-forest-900">Our Mission</p>
+        <h2 class="mt-3 text-4xl font-bold leading-tight text-forest-900 sm:text-5xl">A More Connected,<br />Sustainable World</h2>
+        <p class="mt-5 max-w-xl leading-7 text-ink-700">
+          We aim to inspire a global community of travellers, nature enthusiasts and local communities to explore responsibly, support local cultures and help protect our planet's natural wonders for future generations.
+        </p>
+        <ul class="mt-8 grid gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-line">
+          {[
+            [Users, 'Inspire Exploration', 'Discover extraordinary places and unique experiences.'],
+            [UsersRound, 'Support Communities', 'Empower local people and economies through travel.'],
+            [Leaf, 'Protect Nature', 'Promote sustainable travel and conservation efforts.'],
+          ].map(([Icon, t, d]) => (
+            <li class="sm:px-4 sm:first:pl-0">
+              <span class="icon-circle size-[76px]"><Icon class="size-9" stroke-width={1.4} /></span>
+              <p class="mt-4 text-[0.95rem] font-semibold text-ink-900">{t as string}</p>
+              <p class="mt-1 text-[0.85rem] leading-6 text-ink-700">{d as string}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <img src="/media/mission-sunrise.webp" alt="Sunrise over forested hills. Travel with purpose. Leave a positive impact." loading="lazy"
+        class="aspect-[693/444] w-full rounded-3xl object-cover object-left-bottom shadow-[var(--shadow-lift)] lg:rounded-r-none" />
     </div>
-    <figure class="relative overflow-hidden rounded-3xl shadow-[var(--shadow-lift)]">
-      <img src="/media/mission-sunrise.webp" alt="Sunrise over forested hills" loading="lazy" class="aspect-[4/3] w-full object-cover lg:aspect-[5/4]" />
-      <span class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></span>
-      <figcaption class="absolute bottom-0 left-0 p-8 text-white">
-        <Quote class="size-8 fill-gold-400 text-gold-400" />
-        <p class="mt-2 font-display text-3xl leading-tight">Travel with purpose.<br />Leave a positive impact.</p>
-        <span class="mt-3 block h-[2px] w-28 bg-gold-400"></span>
-      </figcaption>
-    </figure>
   </section>
 
-  <section class="bg-cream-50 py-20" id="values">
+  <section class="relative bg-cream-50 py-16" id="values">
+    <Leaves side="left" class="top-0" />
+    <Leaves side="right" class="top-4" />
     <div class="container-k">
       <SectionHeading eyebrow="Our Values" title="What Guides Us" />
-      <Pillars class="mt-12" items={[
+      <Pillars class="mt-10" items={[
         { icon: Mountain, title: 'Authenticity', text: 'Real people, real experiences.' },
         { icon: Users, title: 'Community', text: 'People at the heart of everything we do.' },
         { icon: Sprout, title: 'Sustainability', text: 'Travel that protects the future.' },
@@ -101,7 +98,7 @@ const stats = await getStats();
 
   <CtaBand eyebrow="Our Community" title="People. Places. A Brighter Tomorrow."
     text="Kaieteur is more than an app. It's a movement of people who believe in the power of travel to create connections, celebrate cultures and protect the natural world."
-    image="/media/band-group-lookout.webp">
+    image="/media/band-about.webp">
     <a href="/communities" class="btn-gold">Join Our Community <ArrowRight class="size-4" /></a>
   </CtaBand>
 </BaseLayout>

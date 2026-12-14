@@ -3,17 +3,13 @@
 import { createSignal, For, Show } from 'solid-js';
 import { ChevronDown, Search, CalendarDays, RotateCcw } from '@lucide/solid';
 import { EVENT_TYPES, validateDateRange } from '@kaieteur/shared';
+import Flag from '../components/Flag.tsx';
 
 interface Props {
   countries: { country: string; count: number }[];
   initial: { types: string[]; countries: string[]; from: string; to: string; min: number; max: number; q: string; sort: string };
   priceCeiling: number;
 }
-
-const FLAGS: Record<string, string> = {
-  Guyana: '🇬🇾', Canada: '🇨🇦', 'United Kingdom': '🇬🇧', 'United States': '🇺🇸', Indonesia: '🇮🇩', Japan: '🇯🇵', Brazil: '🇧🇷',
-  'New Zealand': '🇳🇿', Thailand: '🇹🇭', 'Costa Rica': '🇨🇷', Australia: '🇦🇺', Online: '💻',
-};
 
 export default function EventFilters(props: Props) {
   const ceiling = props.priceCeiling;
@@ -108,7 +104,7 @@ export default function EventFilters(props: Props) {
                 <label class={`flex items-center gap-3 text-sm text-ink-700 ${visibleCountries().includes(c) ? '' : 'hidden'}`}>
                   <input type="checkbox" name="country" value={c.country} class="size-4 accent-forest-900"
                     checked={props.initial.countries.includes(c.country)} onChange={(e) => e.currentTarget.checked && setAllCountries(false)} />
-                  <span aria-hidden="true">{FLAGS[c.country] ?? '🌍'}</span>
+                  <Flag country={c.country} />
                   <span class="flex-1">{c.country}</span>
                   <span class="text-xs text-ink-500">{c.count}</span>
                 </label>
