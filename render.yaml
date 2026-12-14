@@ -1,0 +1,13 @@
+# Render blueprint for the demo API (Render dashboard > New > Blueprint).
+# The free plan has no persistent disk: the database is re-seeded with demo data after every restart.
+services:
+  - type: web
+    name: kaieteur-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start -w @kaieteur/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
