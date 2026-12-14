@@ -1,18 +1,8 @@
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import House from '@lucide/solid/icons/house';
-import User from '@lucide/solid/icons/user';
-import FileText from '@lucide/solid/icons/file-text';
 import Radio from '@lucide/solid/icons/radio';
-import Users from '@lucide/solid/icons/users';
-import CalendarDays from '@lucide/solid/icons/calendar-days';
-import ShoppingBag from '@lucide/solid/icons/shopping-bag';
 import Receipt from '@lucide/solid/icons/receipt';
-import ChartColumn from '@lucide/solid/icons/chart-column';
-import DollarSign from '@lucide/solid/icons/circle-dollar-sign';
-import Shield from '@lucide/solid/icons/shield';
 import Bell from '@lucide/solid/icons/bell';
-import Settings from '@lucide/solid/icons/settings';
 import CircleHelp from '@lucide/solid/icons/circle-question-mark';
 import Menu from '@lucide/solid/icons/menu';
 import Search from '@lucide/solid/icons/search';
@@ -28,10 +18,11 @@ import { api, me, signOut } from '../lib/session.ts';
 import { SITE_URL } from '../lib/config.ts';
 import { cap, setDateFormat } from '../lib/format.ts';
 import { Avatar, Logo, Thumb } from './ui.tsx';
+import { BarsSolid, BellSolid, CalendarSolid, CartSolid, DollarSolid, FileSolid, GearSolid, HomeSolid, PeopleSolid, ShieldSolid } from './icons.tsx';
 
 const ICONS: Record<ModuleName, (p: { size: number }) => JSX.Element> = {
-  overview: House, users: User, content: FileText, streams: Radio, communities: Users, events: CalendarDays, marketplace: ShoppingBag,
-  orders: Receipt, analytics: ChartColumn, monetization: DollarSign, moderation: Shield, notifications: Bell, settings: Settings, help: CircleHelp,
+  overview: HomeSolid, users: PeopleSolid, content: FileSolid, streams: Radio, communities: PeopleSolid, events: CalendarSolid, marketplace: CartSolid,
+  orders: Receipt, analytics: BarsSolid, monetization: DollarSolid, moderation: ShieldSolid, notifications: BellSolid, settings: GearSolid, help: CircleHelp,
 };
 
 export const [unread, setUnread] = createSignal(0);
@@ -72,7 +63,7 @@ function NavList(props: { onPick?: () => void }) {
               href={`#${m.path}`}
               onClick={() => props.onPick?.()}
               aria-current={active() ? 'page' : undefined}
-              class={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.92rem] transition ${active() ? 'bg-forest-600/60 text-white' : 'text-white/85 hover:bg-white/8 hover:text-white'}`}
+              class={`relative flex items-center gap-3 rounded-lg px-3 py-[0.53rem] text-[0.92rem] transition ${active() ? 'bg-forest-600/60 text-white' : 'text-white/85 hover:bg-white/8 hover:text-white'}`}
             >
               <Show when={active()}><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r bg-gold-400" /></Show>
               <Icon size={19} />
@@ -92,20 +83,24 @@ function SidebarBody(props: { onPick?: () => void }) {
   return (
     <div class="flex h-full flex-col bg-forest-950 bg-[radial-gradient(120%_60%_at_0%_0%,#0d4335_0%,transparent_60%)] text-white">
       <a href="#/" class="block px-4 pb-5 pt-5" onClick={() => props.onPick?.()} aria-label="Kaieteur dashboard home"><Logo light /></a>
-      <div class="min-h-0 flex-1 overflow-y-auto pb-4"><NavList onPick={props.onPick} /></div>
-      <div class="relative m-3 hidden h-44 shrink-0 overflow-hidden rounded-2xl lg:block [@media(max-height:940px)]:hidden">
+      <div class="min-h-0 shrink overflow-y-auto pb-2"><NavList onPick={props.onPick} /></div>
+      <div class="relative mx-3 mb-3 mt-auto hidden max-h-64 min-h-36 flex-1 overflow-hidden rounded-2xl lg:block [@media(max-height:930px)]:hidden">
         <img src="/media/b-jungle-waterfall.webp" alt="" class="absolute inset-0 size-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/40 to-transparent" />
-        <p class="absolute bottom-4 left-4 right-4 text-[0.78rem] font-medium leading-6 tracking-[0.22em] text-white/90">PEOPLE<br />PLACES<br />PURPOSE</p>
+        <div class="absolute bottom-4 left-4 right-4 text-white/90">
+          <p class="text-[0.9rem] font-medium leading-6 tracking-[0.22em]">PEOPLE<br />PLACES<br />PURPOSE</p>
+          <span class="my-2 block h-0.5 w-7 bg-gold-400 [@media(max-height:1070px)]:hidden" />
+          <p class="text-[0.66rem] leading-4 tracking-[0.2em] [@media(max-height:1070px)]:hidden">A STRONGER<br />TOMORROW TOGETHER</p>
+        </div>
       </div>
     </div>
   );
 }
 
-export function Sidebar(props: { open: boolean; onClose: () => void }) {
+export function Sidebar(props: { open: boolean; hidden: boolean; onClose: () => void }) {
   return (
     <>
-      <aside class="fixed inset-y-0 left-0 z-30 hidden w-60 lg:block"><SidebarBody /></aside>
+      <Show when={!props.hidden}><aside class="fixed inset-y-0 left-0 z-30 hidden w-60 lg:block"><SidebarBody /></aside></Show>
       <Show when={props.open}>
         <div class="fixed inset-0 z-40 lg:hidden">
           <div class="absolute inset-0 bg-forest-950/50" style={{ animation: 'fade-in 150ms' }} onClick={props.onClose} />
@@ -230,7 +225,7 @@ function ProfileMenu() {
 export function Topbar(props: { onMenu: () => void }) {
   return (
     <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line/70 bg-cream-100/90 px-4 backdrop-blur md:px-6">
-      <button type="button" class="grid size-10 place-items-center rounded-lg text-ink-900 hover:bg-cream-200 lg:hidden" aria-label="Open menu" onClick={props.onMenu}><Menu size={22} /></button>
+      <button type="button" class="grid size-10 shrink-0 place-items-center rounded-lg text-ink-900 hover:bg-cream-200" aria-label="Toggle menu" onClick={props.onMenu}><Menu size={22} /></button>
       <GlobalSearch />
       <div class="ml-auto flex items-center gap-2">
         <a href="#/notifications" class="relative grid size-10 place-items-center rounded-lg text-ink-900 hover:bg-cream-200" aria-label={`Notifications${unread() ? `, ${unread()} unread` : ''}`}>
@@ -246,19 +241,21 @@ export function Topbar(props: { onMenu: () => void }) {
 /** Page title block with breadcrumb and the photo banner from the mockups. */
 export function PageHeader(props: { title: string; subtitle: string; crumb?: string; actions?: JSX.Element; slogan?: string }) {
   return (
-    <div class="relative -mx-4 -mt-5 mb-5 overflow-hidden px-4 pb-2 pt-5 md:-mx-6 md:px-6">
-      <img src="/media/welcome-falls.webp" alt="" class="banner-photo pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover lg:block" />
-      <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[55%] bg-gradient-to-b from-transparent to-cream-100/70 lg:block" />
-      <div class="relative flex flex-wrap items-end justify-between gap-4">
+    <div class="relative -mx-4 -mt-5 mb-4 px-4 pb-1 pt-5 md:-mx-6 md:px-6">
+      <div class="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
+        <img src="/media/welcome-falls.webp" alt="" class="banner-photo absolute right-0 top-0 h-full w-[60%] object-cover object-[50%_42%]" />
+        <div class="absolute inset-y-0 right-0 w-[30%] bg-gradient-to-l from-forest-950/80 via-forest-950/35 to-transparent" />
+      </div>
+      <div class="relative flex min-h-[7rem] flex-wrap items-end justify-between gap-4">
         <div class="min-w-0">
           <Show when={props.crumb}>
-            <p class="mb-1 flex items-center gap-1.5 text-[0.82rem] text-ink-500"><a href="#/" class="hover:text-ink-900">Dashboard</a><ChevronRight size={14} /><span class="text-ink-900">{props.crumb}</span></p>
+            <p class="mb-2 flex items-center gap-1.5 text-[0.82rem] text-ink-500"><a href="#/" class="hover:text-ink-900">Dashboard</a><ChevronRight size={14} /><span class="text-ink-900">{props.crumb}</span></p>
           </Show>
-          <h1 class="font-sans text-[2rem] font-bold leading-tight tracking-tight text-ink-900">{props.title}</h1>
-          <p class="mt-1 text-[0.95rem] text-ink-700">{props.subtitle}</p>
+          <h1 class="font-sans text-[2.1rem] font-bold leading-tight tracking-tight text-ink-900">{props.title}</h1>
+          <p class="mt-1 text-[0.98rem] text-ink-700">{props.subtitle}</p>
         </div>
         <div class="flex flex-col items-end gap-3">
-          <p class="hidden text-right text-[0.78rem] font-medium leading-5 tracking-[0.24em] text-white drop-shadow lg:block">{props.slogan ?? 'REAL PEOPLE · REAL PLACES'}<br />A BRIGHTER TOMORROW</p>
+          <p class="hidden text-right text-[0.8rem] font-medium leading-5 tracking-[0.24em] text-white drop-shadow lg:block">{props.slogan ?? 'REAL PEOPLE · REAL PLACES'}<br />A BRIGHTER TOMORROW</p>
           <Show when={props.actions}><div class="flex flex-wrap justify-end gap-2">{props.actions}</div></Show>
         </div>
       </div>

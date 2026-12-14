@@ -45,7 +45,7 @@ async function act(r: AdminReport, action: Action, note?: string): Promise<boole
 }
 
 export default function Moderation() {
-  const list = useList((q) => api.admin.reports.list(q), { tab: 'all', q: '', type: '', sort: 'newest' });
+  const list = useList((q) => api.admin.reports.list(q), { tab: 'all', q: '', type: '', sort: 'newest' }, { preselect: true });
   const [detailKey, setDetailKey] = createSignal(0);
   const reload = () => {
     void list.reload(true);

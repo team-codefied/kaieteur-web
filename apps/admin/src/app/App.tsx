@@ -32,6 +32,9 @@ export default function App() {
   const [phase, setPhase] = createSignal<'boot' | 'offline' | 'ready'>('boot');
   const [notice, setNotice] = createSignal('');
   const [menu, setMenu] = createSignal(false);
+  const [collapsed, setCollapsed] = createSignal(false);
+  /** Desktop hides the sidebar; smaller screens open it as a drawer. */
+  const toggleMenu = () => (window.matchMedia('(min-width: 1024px)').matches ? setCollapsed((c) => !c) : setMenu(true));
 
   async function boot() {
     setPhase('boot');
@@ -90,9 +93,9 @@ export default function App() {
           <Login notice={notice()} />
         </Match>
         <Match when={true}>
-          <Sidebar open={menu()} onClose={() => setMenu(false)} />
-          <div class="min-h-full lg:pl-60">
-            <Topbar onMenu={() => setMenu(true)} />
+          <Sidebar open={menu()} hidden={collapsed()} onClose={() => setMenu(false)} />
+          <div class={`min-h-full ${collapsed() ? '' : 'lg:pl-60'}`}>
+            <Topbar onMenu={toggleMenu} />
             <main class="mx-auto max-w-[1600px] px-4 py-5 md:px-6">
               <Show when={`visit-${visit()}`} keyed>
                 {(_p: string) => {

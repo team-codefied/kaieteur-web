@@ -50,7 +50,7 @@ async function setStatus(e: Pick<AdminEvent, 'id' | 'title' | 'status'>, status:
 }
 
 export default function Events() {
-  const list = useList((q) => api.admin.events.list(q), { tab: 'all', q: '', type: '', country: '', from: '', to: '', sort: 'start' });
+  const list = useList((q) => api.admin.events.list(q), { tab: 'all', q: '', type: '', country: '', from: '', to: '', sort: 'start' }, { preselect: true });
   const [editing, setEditing] = createSignal<AdminEvent | 'new' | null>(null);
   const [detailKey, setDetailKey] = createSignal(0);
   onMount(() => { if (here().query.get('new')) { setEditing('new'); setQuery('new', null); } });

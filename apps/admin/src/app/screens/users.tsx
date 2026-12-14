@@ -35,7 +35,7 @@ const toRow = (u: AdminUser) => ({ id: u.id, name: u.name, username: u.username,
 const assignable = () => ROLES.filter((r) => me()?.role === 'owner' || (r.value !== 'admin' && r.value !== 'owner'));
 
 export default function Users() {
-  const list = useList((q) => api.admin.users.list(q), { tab: 'all', q: '', role: '', country: '', sort: 'newest' });
+  const list = useList((q) => api.admin.users.list(q), { tab: 'all', q: '', role: '', country: '', sort: 'newest' }, { preselect: true });
   const sel = useSelection();
   const [editing, setEditing] = createSignal<AdminUser | 'new' | null>(null);
   onMount(() => { if (here().query.get('new')) { setEditing('new'); setQuery('new', null); } });

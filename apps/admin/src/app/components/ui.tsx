@@ -94,11 +94,11 @@ export function Change(props: { value: number | null | undefined; invert?: boole
 export function Kpi(props: { icon: JSX.Element; label: string; value: number | string; change?: number | null; spark?: number[]; sub?: string; invert?: boolean; tone?: 'red' }) {
   return (
     <div class="panel flex min-w-0 items-start gap-3 p-3.5 sm:p-4">
-      <span class={`hidden size-12 shrink-0 place-items-center rounded-full sm:grid ${props.tone === 'red' ? 'bg-red-50 text-red-600' : 'bg-sand-200/80 text-forest-800'}`}>{props.icon}</span>
+      <span class={`hidden size-[3.4rem] shrink-0 place-items-center rounded-full sm:grid ${props.tone === 'red' ? 'bg-red-50 text-red-600' : 'bg-sand-200/80 text-forest-800'}`}>{props.icon}</span>
       <div class="min-w-0 flex-1">
         <p class="truncate text-[0.82rem] text-ink-700">{props.label}</p>
         <p class="mt-0.5 text-[1.55rem] font-semibold leading-tight text-ink-900">{typeof props.value === 'number' ? compact(props.value) : props.value}</p>
-        <Show when={props.change !== undefined}><div class="mt-1"><Change value={props.change} invert={props.invert} /></div></Show>
+        <Show when={props.change !== undefined}><div class="mt-1"><Change value={props.change} invert={props.invert} /><Show when={props.change != null && !props.spark}><p class="text-xs text-ink-500">vs previous 30 days</p></Show></div></Show>
         <Show when={props.sub}><p class="text-xs text-ink-500">{props.sub}</p></Show>
         <Show when={props.spark && props.spark.length > 1}><Sparkline values={props.spark!} class="mt-1 h-7 w-full" /></Show>
       </div>

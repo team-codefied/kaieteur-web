@@ -1,4 +1,5 @@
 import { createSignal, For, Show } from 'solid-js';
+import Plus from '@lucide/solid/icons/plus';
 import FileText from '@lucide/solid/icons/file-text';
 import CircleCheck from '@lucide/solid/icons/circle-check';
 import Clock from '@lucide/solid/icons/clock';
@@ -11,15 +12,15 @@ import EyeOff from '@lucide/solid/icons/eye-off';
 import Download from '@lucide/solid/icons/download';
 import Pencil from '@lucide/solid/icons/pencil';
 import X from '@lucide/solid/icons/x';
-import type { AdminPost, PostStatus } from '@kaieteur/shared';
+import { validatePost, type AdminPost, type PostStatus } from '@kaieteur/shared';
 import { api, me } from '../lib/session.ts';
 import { useList, useSelection } from '../lib/list.ts';
 import { errorMessage, useData } from '../lib/data.ts';
 import { confirm, toast } from '../lib/ui.ts';
-import { atLeast } from '../lib/router.ts';
+import { atLeast, here, setQuery } from '../lib/router.ts';
 import { ago, cap, compact, date, dateTime } from '../lib/format.ts';
 import { downloadCsv, fetchAll } from '../lib/csv.ts';
-import { Avatar, Badge, DateRange, Empty, ErrorBox, Kpi, KpiSkeleton, Modal, Pagination, Panel, RowMenu, SearchInput, Select, Side, SkeletonRows, Table, Tabs, Thumb, rowClass, td, th } from '../components/ui.tsx';
+import { Avatar, Badge, DateRange, Empty, ErrorBox, Kpi, KpiSkeleton, Modal, Pagination, Panel, RowMenu, SearchInput, Select, Side, SkeletonRows, Table, Tabs, Thumb, onMount, rowClass, td, th } from '../components/ui.tsx';
 import { PageHeader } from '../components/shell.tsx';
 import { mediaUrl } from '../lib/config.ts';
 
@@ -53,7 +54,7 @@ export async function deletePost(p: Pick<AdminPost, 'id'>): Promise<boolean> {
 const snippet = (p: AdminPost) => p.text.trim() || (p.media.length ? `${p.media.length} photo${p.media.length === 1 ? '' : 's'}` : 'Empty post');
 
 export default function Content() {
-  const list = useList((q) => api.admin.posts.list(q), { status: '', type: '', q: '', from: '', to: '', sort: 'newest' });
+  const list = useList((q) => api.admin.posts.list(q), { status: '', type: '', q: '', from: '', to: '', sort: 'newest' }, { preselect: true });
   const sel = useSelection();
   const [detailKey, setDetailKey] = createSignal(0);
   const reload = () => {
@@ -61,6 +62,8 @@ export default function Content() {
     setDetailKey((n) => n + 1);
   };
   const isAdmin = () => atLeast(me()?.role, 'admin');
+  const [creating, setCreating] = createSignal(false);
+  onMount(() => { if (here().query.get('new')) { setCreating(true); setQuery('new', null); } });
 
   const tabs = () => {
     const c = list.data()?.counts ?? {};
@@ -96,7 +99,13 @@ export default function Content() {
 
   return (
     <>
-      <PageHeader title="Posts & Content" crumb="Posts & Content" subtitle="Review, moderate and manage everything members share" actions={<button type="button" class="btn-outline" onClick={() => void exportCsv()}><Download size={15} /> Export</button>} />
+      <PageHeader title="Posts & Content" crumb="Posts & Content" subtitle="Review, moderate and manage everything members share" actions={
+        <>
+          <button type="button" class="btn-outline" onClick={() => void exportCsv()}><Download size={15} /> Export</button>
+          <button type="button" class="btn-primary" onClick={() => setCreating(true)}><Plus size={15} /> Create Post</button>
+        </>
+      } />
+      <Show when={creating()}><CreatePost onClose={() => setCreating(false)} onSaved={(id) => { setCreating(false); list.select(id); reload(); }} /></Show>
 
       <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
         <Show when={list.data()?.kpis} fallback={<KpiSkeleton count={5} />}>
@@ -278,6 +287,36 @@ function PostDetail(props: { id: string; onChanged: () => void; onDeleted: () =>
         )}
       </Show>
     </Show>
+  );
+}
+
+/** Publishes a text post as the signed-in staff member, through the same endpoint the app uses. */
+function CreatePost(props: { onClose: () => void; onSaved: (id: string) => void }) {
+  const [error, setError] = createSignal('');
+  const [busy, setBusy] = createSignal(false);
+  let ta!: HTMLTextAreaElement;
+  async function save() {
+    const input = { text: ta.value.trim(), media: [], tags: [...ta.value.matchAll(/#([\p{L}\p{N}_]+)/gu)].map((m) => m[1]!), audience: 'public' as const };
+    const invalid = Object.values(validatePost(input))[0];
+    if (invalid) return setError(invalid);
+    setBusy(true);
+    setError('');
+    try {
+      const post = await api.posts.create(input);
+      toast('Your post is live.');
+      props.onSaved(post.id);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal open title="Create post" onClose={props.onClose} footer={<><button type="button" class="btn-outline" onClick={props.onClose}>Cancel</button><button type="button" class="btn-primary" disabled={busy()} onClick={() => void save()}>{busy() ? 'Publishing…' : 'Publish'}</button></>}>
+      <p class="mb-2 text-xs text-ink-500">Published publicly under your own name. Photos can be added from the mobile app.</p>
+      <textarea ref={ta} class="field min-h-40" aria-label="Post text" placeholder="Share an update with the community…" aria-invalid={error() ? 'true' : undefined} />
+      <Show when={error()}><p class="field-error">{error()}</p></Show>
+    </Modal>
   );
 }
 

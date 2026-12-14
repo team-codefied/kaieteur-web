@@ -36,7 +36,7 @@ async function setStatus(c: Pick<AdminCommunity, 'id' | 'name'>, status: Communi
 }
 
 export default function Communities() {
-  const list = useList((q) => api.admin.communities.list(q), { tab: 'all', q: '', category: '', privacy: '', sort: 'newest' });
+  const list = useList((q) => api.admin.communities.list(q), { tab: 'all', q: '', category: '', privacy: '', sort: 'newest' }, { preselect: true });
   const [editing, setEditing] = createSignal<AdminCommunity | 'new' | null>(null);
   const [detailKey, setDetailKey] = createSignal(0);
   const isAdmin = () => atLeast(me()?.role, 'admin');

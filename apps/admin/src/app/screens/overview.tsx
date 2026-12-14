@@ -1,6 +1,5 @@
 import { For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import Users from '@lucide/solid/icons/users';
 import FileText from '@lucide/solid/icons/file-text';
 import Radio from '@lucide/solid/icons/radio';
 import UsersRound from '@lucide/solid/icons/users-round';
@@ -9,10 +8,6 @@ import ShoppingBag from '@lucide/solid/icons/shopping-bag';
 import Image from '@lucide/solid/icons/image';
 import Video from '@lucide/solid/icons/video';
 import UserPlus from '@lucide/solid/icons/user-plus';
-import SquarePen from '@lucide/solid/icons/square-pen';
-import CalendarPlus from '@lucide/solid/icons/calendar-plus';
-import Shield from '@lucide/solid/icons/shield';
-import ChartColumn from '@lucide/solid/icons/chart-column';
 import TriangleAlert from '@lucide/solid/icons/triangle-exclamation-point';
 import Mail from '@lucide/solid/icons/mail';
 import Receipt from '@lucide/solid/icons/receipt';
@@ -21,8 +16,9 @@ import { api, me } from '../lib/session.ts';
 import { useData } from '../lib/data.ts';
 import { atLeast, canOpen, navigate } from '../lib/router.ts';
 import { ago, compact, num } from '../lib/format.ts';
-import { Badge, ErrorBox, Kpi, KpiSkeleton, LinkButton, Panel, SkeletonRows, Thumb, Avatar, Empty } from '../components/ui.tsx';
+import { Badge, ErrorBox, Kpi, KpiSkeleton, LinkButton, Panel, SkeletonRows, Thumb, Empty } from '../components/ui.tsx';
 import { BarChart, Donut, Legend } from '../components/charts.tsx';
+import { BagSolid, BarsSolid, CalendarSolid, FileSolid, PeopleSolid, PersonSolid } from '../components/icons.tsx';
 import { PageHeader } from '../components/shell.tsx';
 
 export const ACTIVITY_ICON: Record<ActivityItem['kind'], () => JSX.Element> = {
@@ -65,12 +61,12 @@ export default function Overview() {
 
   const actions = () =>
     [
-      { label: 'Add User', icon: <UserPlus size={26} />, to: '/users?new=1', module: 'users' },
-      { label: 'Review Posts', icon: <SquarePen size={26} />, to: '/content?status=pending', module: 'content' },
-      { label: 'Schedule Live Stream', icon: <Radio size={26} />, to: '/streams?new=1', module: 'streams' },
-      { label: 'Create Event', icon: <CalendarPlus size={26} />, to: '/events?new=1', module: 'events' },
-      { label: 'Review Reports', icon: <Shield size={26} />, to: '/moderation', module: 'moderation' },
-      { label: 'View Reports', icon: <ChartColumn size={26} />, to: '/analytics', module: 'analytics' },
+      { label: 'Add User', icon: <PersonSolid size={30} />, to: '/users?new=1', module: 'users' },
+      { label: 'Create Post', icon: <FileSolid size={30} />, to: '/content?new=1', module: 'content' },
+      { label: 'Schedule Live Stream', icon: <Radio size={30} />, to: '/streams?new=1', module: 'streams' },
+      { label: 'Create Event', icon: <CalendarSolid size={30} />, to: '/events?new=1', module: 'events' },
+      { label: 'Manage Communities', icon: <PeopleSolid size={30} />, to: '/communities', module: 'communities' },
+      { label: 'View Reports', icon: <BarsSolid size={30} />, to: '/analytics', module: 'analytics' },
     ].filter((a) => canOpen(me()?.role, a.module));
 
   return (
@@ -82,33 +78,17 @@ export default function Overview() {
         <Show when={o.data()} fallback={<KpiSkeleton count={6} />}>
           {(d) => (
             <>
-              <Kpi icon={<Users size={22} />} label="Total Users" value={d().kpis.users.value} change={d().kpis.users.change} spark={d().kpis.users.spark} />
-              <Kpi icon={<FileText size={22} />} label="Total Posts" value={d().kpis.posts.value} change={d().kpis.posts.change} spark={d().kpis.posts.spark} />
-              <Kpi icon={<Radio size={22} />} label="Live Streams" value={d().kpis.streams.value} change={d().kpis.streams.change} spark={d().kpis.streams.spark} />
-              <Kpi icon={<UsersRound size={22} />} label="Communities" value={d().kpis.communities.value} change={d().kpis.communities.change} spark={d().kpis.communities.spark} />
-              <Kpi icon={<CalendarDays size={22} />} label="Events" value={d().kpis.events.value} change={d().kpis.events.change} spark={d().kpis.events.spark} />
-              <Kpi icon={<ShoppingBag size={22} />} label="Marketplace" value={d().kpis.listings.value} change={d().kpis.listings.change} spark={d().kpis.listings.spark} />
+              <Kpi icon={<PeopleSolid size={28} />} label="Total Users" value={d().kpis.users.value} change={d().kpis.users.change} spark={d().kpis.users.spark} />
+              <Kpi icon={<FileSolid size={26} />} label="Total Posts" value={d().kpis.posts.value} change={d().kpis.posts.change} spark={d().kpis.posts.spark} />
+              <Kpi icon={<Radio size={26} />} label="Live Streams" value={d().kpis.streams.value} change={d().kpis.streams.change} spark={d().kpis.streams.spark} />
+              <Kpi icon={<PeopleSolid size={28} />} label="Communities" value={d().kpis.communities.value} change={d().kpis.communities.change} spark={d().kpis.communities.spark} />
+              <Kpi icon={<CalendarSolid size={26} />} label="Events" value={d().kpis.events.value} change={d().kpis.events.change} spark={d().kpis.events.spark} />
+              <Kpi icon={<BagSolid size={26} />} label="Marketplace" value={d().kpis.listings.value} change={d().kpis.listings.change} spark={d().kpis.listings.spark} />
             </>
           )}
         </Show>
       </div>
       <p class="mt-2 text-xs text-ink-500">Changes compare the last 30 days with the 30 days before.</p>
-
-      <Show when={o.data()?.pending}>
-        {(p) => (
-          <Show when={p().reports + p().events + p().communities + p().listings + p().messages > 0}>
-            <div class="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-[0.84rem] text-amber-900">
-              <TriangleAlert size={17} class="shrink-0" />
-              <span class="font-semibold">Waiting for you:</span>
-              <Show when={p().reports}><a class="underline-offset-2 hover:underline" href="#/moderation?tab=pending">{p().reports} open report{p().reports === 1 ? '' : 's'}</a><span>·</span></Show>
-              <Show when={p().events}><a class="underline-offset-2 hover:underline" href="#/events?tab=pending">{p().events} event{p().events === 1 ? '' : 's'} to approve</a><span>·</span></Show>
-              <Show when={p().communities}><a class="underline-offset-2 hover:underline" href="#/communities?tab=pending">{p().communities} communit{p().communities === 1 ? 'y' : 'ies'} to approve</a><span>·</span></Show>
-              <Show when={p().listings && isAdmin()}><a class="underline-offset-2 hover:underline" href="#/marketplace?status=pending">{p().listings} listing{p().listings === 1 ? '' : 's'} to review</a><span>·</span></Show>
-              <Show when={p().messages}><a class="underline-offset-2 hover:underline" href="#/help">{p().messages} new website message{p().messages === 1 ? '' : 's'}</a></Show>
-            </div>
-          </Show>
-        )}
-      </Show>
 
       <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr_1fr]">
         <Panel title="User Growth" action={<span class="text-xs text-ink-500">Total members · last 9 months</span>}>
@@ -161,24 +141,17 @@ export default function Overview() {
         </Panel>
       </div>
 
-      <div class={`mt-4 grid grid-cols-1 gap-4 ${isAdmin() ? 'xl:grid-cols-[1.35fr_1fr]' : ''}`}>
+      <div class={`mt-4 grid grid-cols-1 gap-4 ${isAdmin() ? 'xl:grid-cols-[1.35fr_1fr_1fr]' : ''}`}>
         <Show when={isAdmin()}>
-          <Panel title="Live Streams" action={<LinkButton onClick={() => navigate('/streams')}>View all</LinkButton>}>
-            <Show when={!streams.error()} fallback={<ErrorBox message={streams.error()!} onRetry={() => streams.reload()} />}>
-              <Show when={streams.data()} fallback={<SkeletonRows rows={4} height={52} />}>
-                {(s) => (
-                  <Show when={s().items.length} fallback={<Empty title="No streams yet" />}>
-                    <ul class="divide-y divide-line/70">
-                      <For each={s().items}>{(x) => <StreamRow s={x} />}</For>
-                    </ul>
-                  </Show>
-                )}
-              </Show>
-            </Show>
+          <Panel title="Recent Live Streams" action={<LinkButton onClick={() => navigate('/streams')}>View All</LinkButton>}>
+            <StreamList streams={streams} row={(x) => <RecentRow s={x} />} />
+          </Panel>
+          <Panel title="Live Stream Management" action={<LinkButton onClick={() => navigate('/streams')}>View All</LinkButton>}>
+            <StreamList streams={streams} row={(x) => <ManageRow s={x} />} />
           </Panel>
         </Show>
-        <Panel title="Platform Activity" action={canOpen(me()?.role, 'analytics') ? <LinkButton onClick={() => navigate('/analytics')}>View all</LinkButton> : undefined}>
-          <Show when={o.data()} fallback={<SkeletonRows rows={6} height={36} />}>{(d) => <ActivityList items={d().activity} />}</Show>
+        <Panel title="Platform Activity" action={canOpen(me()?.role, 'analytics') ? <LinkButton onClick={() => navigate('/analytics')}>View All</LinkButton> : undefined}>
+          <Show when={o.data()} fallback={<SkeletonRows rows={6} height={36} />}>{(d) => <ActivityList items={d().activity.slice(0, 6)} />}</Show>
         </Panel>
       </div>
 
@@ -202,23 +175,80 @@ export default function Overview() {
           </Show>
         </Panel>
       </div>
+
+      <Show when={o.data()?.pending}>
+        {(p) => (
+          <Show when={p().reports + p().events + p().communities + p().listings + p().messages > 0}>
+            <div class="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-[0.84rem] text-amber-900">
+              <TriangleAlert size={17} class="shrink-0" />
+              <span class="font-semibold">Waiting for you:</span>
+              <Show when={p().reports}><a class="underline-offset-2 hover:underline" href="#/moderation?tab=pending">{p().reports} open report{p().reports === 1 ? '' : 's'}</a><span>·</span></Show>
+              <Show when={p().events}><a class="underline-offset-2 hover:underline" href="#/events?tab=pending">{p().events} event{p().events === 1 ? '' : 's'} to approve</a><span>·</span></Show>
+              <Show when={p().communities}><a class="underline-offset-2 hover:underline" href="#/communities?tab=pending">{p().communities} communit{p().communities === 1 ? 'y' : 'ies'} to approve</a><span>·</span></Show>
+              <Show when={p().listings && isAdmin()}><a class="underline-offset-2 hover:underline" href="#/marketplace?status=pending">{p().listings} listing{p().listings === 1 ? '' : 's'} to review</a><span>·</span></Show>
+              <Show when={p().messages}><a class="underline-offset-2 hover:underline" href="#/help">{p().messages} new website message{p().messages === 1 ? '' : 's'}</a></Show>
+            </div>
+          </Show>
+        )}
+      </Show>
     </>
   );
 }
 
-function StreamRow(props: { s: AdminStream }) {
+type Streams = { data: () => { items: AdminStream[] } | null | undefined; error: () => string | null | undefined; reload: () => unknown };
+
+function StreamList(props: { streams: Streams; row: (s: AdminStream) => JSX.Element }) {
+  return (
+    <Show when={!props.streams.error()} fallback={<ErrorBox message={props.streams.error()!} onRetry={() => void props.streams.reload()} />}>
+      <Show when={props.streams.data()} fallback={<SkeletonRows rows={4} height={52} />}>
+        {(s) => (
+          <Show when={s().items.length} fallback={<Empty title="No streams yet" />}>
+            <ul class="divide-y divide-line/70"><For each={s().items}>{(x) => props.row(x)}</For></ul>
+          </Show>
+        )}
+      </Show>
+    </Show>
+  );
+}
+
+function StreamThumb(props: { s: AdminStream; badge?: boolean }) {
+  return (
+    <span class="relative shrink-0">
+      <Thumb src={props.s.image} class="h-12 w-[4.6rem]" />
+      <Show when={props.badge && props.s.status === 'live'}><span class="absolute right-1 top-1 rounded bg-red-600 px-1 text-[0.6rem] font-bold text-white">LIVE</span></Show>
+    </span>
+  );
+}
+
+function RecentRow(props: { s: AdminStream }) {
   return (
     <li>
-      <a href={`#/streams?id=${props.s.id}`} class="flex items-center gap-3 py-2.5 hover:bg-cream-50/60">
-        <span class="relative"><Thumb src={props.s.image} class="h-12 w-20" /><Show when={props.s.status === 'live'}><span class="absolute left-1 top-1 rounded bg-red-600 px-1 text-[0.6rem] font-bold text-white">LIVE</span></Show></span>
+      <a href={`#/streams?id=${props.s.id}`} class="flex items-center gap-3 py-2 hover:bg-cream-50/60">
+        <StreamThumb s={props.s} badge />
         <span class="min-w-0 flex-1">
-          <span class="block truncate font-medium">{props.s.title}</span>
-          <span class="flex items-center gap-1.5 text-xs text-ink-500"><Avatar src={props.s.host?.avatar} name={props.s.host?.name} size={16} /> {props.s.host?.name}</span>
+          <span class="block truncate text-[0.86rem] font-medium">{props.s.title}</span>
+          <span class="block truncate text-xs text-ink-500">by {props.s.host?.name}</span>
         </span>
-        <span class="hidden w-20 text-right text-[0.84rem] sm:block">{props.s.status === 'live' ? `${compact(props.s.viewers)} watching` : props.s.status === 'ended' ? `${compact(props.s.totalViews)} views` : ''}</span>
-        <span class="w-28 text-right text-xs text-ink-500">{ago(props.s.startedAt)}</span>
-        <Badge value={props.s.status} />
+        <span class="w-14 shrink-0 text-[0.82rem]" title="Viewers">{props.s.status === 'scheduled' ? '—' : compact(props.s.status === 'live' ? props.s.viewers : props.s.totalViews)}</span>
+        <span class="w-20 shrink-0 text-right text-xs text-ink-500">{ago(props.s.startedAt)}</span>
       </a>
+    </li>
+  );
+}
+
+function ManageRow(props: { s: AdminStream }) {
+  const action = () => (props.s.status === 'live' ? 'Monitor' : props.s.status === 'ended' ? 'Analytics' : 'Edit');
+  return (
+    <li class="flex items-center gap-3 py-2">
+      <StreamThumb s={props.s} />
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-[0.86rem] font-medium">{props.s.title}</span>
+        <span class="mt-0.5 flex items-center gap-1.5 text-xs text-ink-500">
+          <Badge value={props.s.status} />
+          {props.s.status === 'live' ? `${compact(props.s.viewers)} viewers` : props.s.status === 'ended' ? `${compact(props.s.totalViews)} views` : ago(props.s.startedAt)}
+        </span>
+      </span>
+      <a href={`#/streams?id=${props.s.id}`} class="btn-outline btn-sm shrink-0" aria-label={`${action()} ${props.s.title}`}>{action()}</a>
     </li>
   );
 }
