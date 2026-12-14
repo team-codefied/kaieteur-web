@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kaieteur</string>
+    <string name="title_activity_main">Kaieteur</string>
+    <string name="package_name">com.kaieteur.eldorado</string>
+    <string name="custom_url_scheme">com.kaieteur.eldorado</string>
+</resources>

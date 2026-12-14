@@ -1,0 +1,46 @@
+{
+  "name": "@kaieteur/mobile",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4322",
+    "build": "astro build",
+    "preview": "astro preview --port 4322",
+    "check": "astro check",
+    "cap:sync": "astro build && cap sync",
+    "android:open": "cap open android",
+    "android:apk": "node scripts/android-apk.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@capacitor/cli": "^9.1.1",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@astrojs/solid-js": "^8.0.1",
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/camera": "^9.0.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.1.1",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@fontsource/allura": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
+    "@kaieteur/assets": "^0.1.0",
+    "@kaieteur/shared": "^0.1.0",
+    "@lucide/solid": "^1.90.0",
+    "@solidjs/web": "^2.0.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.0",
+    "solid-js": "^2.0.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
