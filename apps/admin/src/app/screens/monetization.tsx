@@ -1,4 +1,5 @@
 import { createSignal, For, Show } from 'solid-js';
+import { DemoMonetization } from './monetization-demo.tsx';
 import DollarSign from '@lucide/solid/icons/circle-dollar-sign';
 import Percent from '@lucide/solid/icons/percent';
 import Store from '@lucide/solid/icons/store';
@@ -15,6 +16,15 @@ import { AreaChart, Donut, Legend, PALETTE } from '../components/charts.tsx';
 import { PageHeader } from '../components/shell.tsx';
 
 export default function Monetization() {
+  const sample = useData(() => api.admin.monetization({}));
+  return (
+    <Show when={!sample.loading() || sample.data()} fallback={<div class="panel h-72 p-5"><div class="skeleton h-full" /></div>}>
+      <Show when={sample.data()?.demo} fallback={<LiveMonetization />}>{(demo) => <DemoMonetization demo={demo()} />}</Show>
+    </Show>
+  );
+}
+
+function LiveMonetization() {
   const [from, setFrom] = createSignal(daysAgo(29));
   const [to, setTo] = createSignal(today());
   const d = useData(() => api.admin.monetization({ from: from(), to: to() }), () => `${from()}|${to()}`);

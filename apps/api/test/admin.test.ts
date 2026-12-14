@@ -25,6 +25,8 @@ const member = () => as('member');
 before(async () => {
   store = new Store(':memory:');
   await ensureSeeded(store);
+  // These tests check live counting, so the dashboard's sample headline figures are taken out.
+  for (const d of store.all<{ id: string }>('demo_metrics')) store.remove('demo_metrics', d.id);
   app = createApp(store);
   tokens.owner = await login('derrick@kaieteur.demo');
   tokens.mod = await login('moderator@kaieteur.demo');
@@ -122,7 +124,7 @@ test('reports: remove acts on the target, notes are kept, escalation notifies ad
 
   const removed = await (await mod().send('POST', '/api/admin/reports/rp_a2/action', { action: 'remove', note: 'Targeted harassment.' })).json();
   assert.equal(removed.status, 'resolved');
-  assert.equal(removed.target.status, 'removed');
+  assert.equal(removed.target.exists, false, 'the reported comment is deleted');
   assert.equal(removed.notes.length, 2);
 
   const before = store.filter<any>('notifications', (n) => n.userId === 'u_derrick').length;
@@ -142,8 +144,8 @@ test('a report filed in the app reaches the staff inbox', async () => {
 });
 
 test('events: approving a pending event publishes it in the app and tells the organiser', async () => {
-  const id = 'e_birdwatching-adventure-iwokrama';
-  const slug = 'birdwatching-adventure-iwokrama';
+  const id = 'e_rupununi-hiking-retreat';
+  const slug = 'rupununi-hiking-retreat';
   assert.equal((await app.request(`/api/events/${slug}`)).status, 404);
   const ev = await (await mod().send('PATCH', `/api/admin/events/${id}`, { status: 'published', featured: true })).json();
   assert.equal(ev.status, 'published');
@@ -231,4 +233,16 @@ test('only the owner can reset the demo data, with a typed confirmation', async 
   assert.equal((await owner().send('POST', '/api/admin/reset', { confirm: 'RESET' })).status, 200);
   assert.equal((await owner().get('/api/admin/overview')).status, 401, 'reset signs everyone out');
   assert.ok(store.get('users', 'u_derrick'), 'seed data is back');
+});
+
+test('sample headline figures move with the data', async () => {
+  const fresh = new Store(':memory:');
+  await ensureSeeded(fresh);
+  const api = createApp(fresh);
+  const sign = await (await api.request('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'derrick@kaieteur.demo', password: 'Kaieteur2026!' }) })).json();
+  const total = async () => (await (await api.request('/api/admin/users', { headers: { authorization: `Bearer ${sign.token}` } })).json()).kpis.total.value;
+  const was = await total();
+  fresh.put('users', { ...fresh.all<any>('users')[0], id: 'u_extra', username: 'extra', email: 'extra@example.test' });
+  assert.equal(await total(), was + 1);
+  fresh.close();
 });

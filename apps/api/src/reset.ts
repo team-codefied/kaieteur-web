@@ -5,7 +5,7 @@ import { Store } from './db.ts';
 import { ensureSeeded } from './seed.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const store = new Store(resolve(here, '..', process.env.API_DB_PATH ?? 'data/kaieteur.db'));
+const store = new Store(resolve(here, '..', process.env.API_DB_PATH ?? 'data/kaieteur-demo.db'));
 store.wipe();
 await ensureSeeded(store);
 store.close();

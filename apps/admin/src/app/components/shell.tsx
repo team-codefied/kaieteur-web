@@ -53,7 +53,7 @@ export function roleLabel(role?: string) {
 function NavList(props: { onPick?: () => void }) {
   const items = () => MODULES.filter((m) => canOpen(me()?.role, m.name));
   return (
-    <nav aria-label="Dashboard" class="space-y-0.5 px-3">
+    <nav aria-label="Dashboard" class="space-y-px px-3">
       <For each={items()}>
         {(m) => {
           const Icon = ICONS[m.name];
@@ -63,11 +63,11 @@ function NavList(props: { onPick?: () => void }) {
               href={`#${m.path}`}
               onClick={() => props.onPick?.()}
               aria-current={active() ? 'page' : undefined}
-              class={`relative flex items-center gap-3 rounded-lg px-3 py-[0.53rem] text-[0.92rem] transition ${active() ? 'bg-forest-600/60 text-white' : 'text-white/85 hover:bg-white/8 hover:text-white'}`}
+              class={`side-link relative flex items-center gap-3 rounded-lg px-3 text-[0.9rem] transition ${active() ? 'bg-forest-600/60 text-white' : 'text-white/90 hover:bg-white/8 hover:text-white'}`}
             >
-              <Show when={active()}><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 rounded-r bg-gold-400" /></Show>
-              <Icon size={19} />
-              <span class="flex-1">{m.label}</span>
+              <Show when={active()}><span class="absolute -left-3 top-0 bottom-0 w-1 rounded-r bg-gold-300" /></Show>
+              <Icon size={18} />
+              <span class="flex-1 truncate">{m.label}</span>
               <Show when={m.name === 'notifications' && unread() > 0}>
                 <span class="min-w-6 rounded-full bg-red-600 px-1.5 text-center text-xs font-semibold text-white">{unread() > 99 ? '99+' : unread()}</span>
               </Show>
@@ -79,18 +79,30 @@ function NavList(props: { onPick?: () => void }) {
   );
 }
 
+/** Logo, links and artwork share the window height: the links tighten first, then the artwork shrinks. */
 function SidebarBody(props: { onPick?: () => void }) {
+  const home = () => route().name === 'overview';
   return (
-    <div class="flex h-full flex-col bg-forest-950 bg-[radial-gradient(120%_60%_at_0%_0%,#0d4335_0%,transparent_60%)] text-white">
-      <a href="#/" class="block px-4 pb-5 pt-5" onClick={() => props.onPick?.()} aria-label="Kaieteur dashboard home"><Logo light /></a>
-      <div class="min-h-0 shrink overflow-y-auto pb-2"><NavList onPick={props.onPick} /></div>
-      <div class="relative mx-3 mb-3 mt-auto hidden max-h-64 min-h-36 flex-1 overflow-hidden rounded-2xl lg:block [@media(max-height:930px)]:hidden">
-        <img src="/media/b-jungle-waterfall.webp" alt="" class="absolute inset-0 size-full object-cover" />
-        <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/40 to-transparent" />
-        <div class="absolute bottom-4 left-4 right-4 text-white/90">
-          <p class="text-[0.9rem] font-medium leading-6 tracking-[0.22em]">PEOPLE<br />PLACES<br />PURPOSE</p>
-          <span class="my-2 block h-0.5 w-7 bg-gold-400 [@media(max-height:1070px)]:hidden" />
-          <p class="text-[0.66rem] leading-4 tracking-[0.2em] [@media(max-height:1070px)]:hidden">A STRONGER<br />TOMORROW TOGETHER</p>
+    <div class="flex h-full flex-col overflow-y-auto overflow-x-hidden bg-forest-950 bg-[radial-gradient(120%_60%_at_0%_0%,#0d4335_0%,transparent_60%)] text-white">
+      <a href="#/" class="side-logo block shrink-0 px-4 text-center" onClick={() => props.onPick?.()} aria-label="Kaieteur dashboard home">
+        <img src="/media/emblem-192.webp" alt="" width="96" height="96" class="side-emblem mx-auto" />
+        <span class="block font-display text-[1.75rem] leading-none text-gold-300">KAIETEUR</span>
+        <span class="mt-1 block text-[0.62rem] font-medium tracking-[0.3em] text-gold-400">EL DORADO</span>
+      </a>
+      <div class="shrink-0"><NavList onPick={props.onPick} /></div>
+      <div class="side-art relative mx-3 my-2 flex-1 overflow-hidden rounded-xl">
+        <img src="/media/welcome-falls.webp" alt="" class="absolute inset-0 size-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/45 to-transparent" />
+        <div class="absolute bottom-3 left-3 right-3 text-white">
+          <p class="side-slogan font-medium tracking-[0.2em]">
+            <Show when={home()} fallback={<>PEOPLE<br />PLACES<br />PURPOSE</>}>NATURE<br />INSPIRES A<br />BRIGHTER<br />TOMORROW</Show>
+          </p>
+          <Show when={!home()}>
+            <div class="side-extra">
+              <span class="my-2 block h-0.5 w-7 bg-gold-400" />
+              <p class="text-[0.66rem] leading-4 tracking-[0.18em]">A STRONGER<br />TOMORROW TOGETHER</p>
+            </div>
+          </Show>
         </div>
       </div>
     </div>
@@ -100,7 +112,7 @@ function SidebarBody(props: { onPick?: () => void }) {
 export function Sidebar(props: { open: boolean; hidden: boolean; onClose: () => void }) {
   return (
     <>
-      <Show when={!props.hidden}><aside class="fixed inset-y-0 left-0 z-30 hidden w-60 lg:block"><SidebarBody /></aside></Show>
+      <Show when={!props.hidden}><aside class="fixed inset-y-0 left-0 z-30 hidden w-[14.25rem] lg:block"><SidebarBody /></aside></Show>
       <Show when={props.open}>
         <div class="fixed inset-0 z-40 lg:hidden">
           <div class="absolute inset-0 bg-forest-950/50" style={{ animation: 'fade-in 150ms' }} onClick={props.onClose} />
@@ -121,6 +133,12 @@ const GROUPS = [
   { key: 'events', label: 'Events', path: '/events' },
   { key: 'listings', label: 'Marketplace', path: '/marketplace' },
 ] as const;
+
+const SEARCH_HINTS: Partial<Record<ModuleName, string>> = {
+  content: 'Search posts, users, hashtags, or content…', communities: 'Search communities, members, or topics…', events: 'Search events, organizers, locations or keywords…',
+  marketplace: 'Search listings, users, categories, or keywords…', analytics: 'Search users, posts, streams, sales, or anything…', monetization: 'Search creators, content, payouts, or settings…',
+  moderation: 'Search posts, users, comments, reports…', notifications: 'Search notifications, users, content, or keywords…', settings: 'Search settings, users, content, or help…',
+};
 
 function GlobalSearch() {
   const [q, setQ] = createSignal('');
@@ -161,7 +179,7 @@ function GlobalSearch() {
         type="search"
         value={q()}
         class="w-full rounded-xl border border-transparent bg-cream-200/60 py-2.5 pl-10 pr-3 text-[0.88rem] outline-none transition focus:border-forest-600/40 focus:bg-white"
-        placeholder="Search users, posts, communities, events…"
+        placeholder={SEARCH_HINTS[route().name as ModuleName] ?? 'Search users, posts, live streams, communities…'}
         aria-label="Search the dashboard"
         onInput={(e) => run(e.currentTarget.value)}
         onKeyDown={(e) => e.key === 'Escape' && (setRes(null), setQ(''))}
@@ -202,7 +220,7 @@ function ProfileMenu() {
         <Avatar src={me()?.avatar} name={me()?.name} size={40} />
         <span class="hidden text-left md:block">
           <span class="block text-[0.92rem] font-semibold leading-tight">{me()?.name}</span>
-          <span class="block text-xs text-ink-500">{roleLabel(me()?.role)}</span>
+          <span class="block text-xs text-ink-500">{route().name !== 'overview' && me()?.role === 'owner' ? 'Owner' : roleLabel(me()?.role)}</span>
         </span>
         <ChevronDown size={16} class="text-ink-700" />
       </button>
@@ -241,21 +259,22 @@ export function Topbar(props: { onMenu: () => void }) {
 /** Page title block with breadcrumb and the photo banner from the mockups. */
 export function PageHeader(props: { title: string; subtitle: string; crumb?: string; actions?: JSX.Element; slogan?: string }) {
   return (
-    <div class="relative -mx-4 -mt-5 mb-4 px-4 pb-1 pt-5 md:-mx-6 md:px-6">
-      <div class="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
-        <img src="/media/welcome-falls.webp" alt="" class="banner-photo absolute right-0 top-0 h-full w-[60%] object-cover object-[50%_42%]" />
-        <div class="absolute inset-y-0 right-0 w-[30%] bg-gradient-to-l from-forest-950/80 via-forest-950/35 to-transparent" />
+    <div class="relative -mx-4 -mt-5 mb-3 px-4 pt-4 md:-mx-6 md:px-6">
+      <div class="pointer-events-none absolute inset-x-0 -bottom-12 top-0 -z-10 hidden overflow-hidden lg:block">
+        <img src="/media/welcome-falls.webp" alt="" class="banner-photo absolute right-0 top-0 h-full w-[52%] object-cover object-[50%_45%]" />
+        <div class="absolute inset-y-0 right-0 w-[26%] bg-gradient-to-l from-forest-950/75 via-forest-950/30 to-transparent" />
+        <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-cream-100 to-transparent" />
       </div>
-      <div class="relative flex min-h-[7rem] flex-wrap items-end justify-between gap-4">
+      <div class="relative flex min-h-[6.6rem] flex-wrap items-end justify-between gap-3">
         <div class="min-w-0">
           <Show when={props.crumb}>
             <p class="mb-2 flex items-center gap-1.5 text-[0.82rem] text-ink-500"><a href="#/" class="hover:text-ink-900">Dashboard</a><ChevronRight size={14} /><span class="text-ink-900">{props.crumb}</span></p>
           </Show>
-          <h1 class="font-sans text-[2.1rem] font-bold leading-tight tracking-tight text-ink-900">{props.title}</h1>
-          <p class="mt-1 text-[0.98rem] text-ink-700">{props.subtitle}</p>
+          <h1 class="font-sans text-[1.85rem] font-bold leading-tight tracking-tight text-ink-900 2xl:text-[2.1rem]">{props.title}</h1>
+          <p class="mt-0.5 text-[0.95rem] text-ink-700">{props.subtitle}</p>
         </div>
-        <div class="flex flex-col items-end gap-3">
-          <p class="hidden text-right text-[0.8rem] font-medium leading-5 tracking-[0.24em] text-white drop-shadow lg:block">{props.slogan ?? 'REAL PEOPLE · REAL PLACES'}<br />A BRIGHTER TOMORROW</p>
+        <div class="flex flex-col items-end gap-3 self-stretch justify-between">
+          <p class="hidden whitespace-pre-line text-right text-[0.78rem] font-medium leading-5 tracking-[0.22em] text-white drop-shadow lg:block">{props.slogan ?? 'REAL PEOPLE\nREAL PLACES\nA BRIGHTER TOMORROW'}</p>
           <Show when={props.actions}><div class="flex flex-wrap justify-end gap-2">{props.actions}</div></Show>
         </div>
       </div>

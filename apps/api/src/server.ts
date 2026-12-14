@@ -9,7 +9,7 @@ import { ensureSeeded } from './seed.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 // Hosts such as Render pass the port to listen on in PORT.
 const PORT = Number(process.env.PORT ?? process.env.API_PORT ?? 8787);
-const DB_PATH = resolve(here, '..', process.env.API_DB_PATH ?? 'data/kaieteur.db');
+const DB_PATH = resolve(here, '..', process.env.API_DB_PATH ?? 'data/kaieteur-demo.db');
 const ASSETS = resolve(here, '../../../packages/assets/public');
 const UPLOADS = resolve(here, '..', process.env.API_UPLOADS_DIR ?? 'data/uploads');
 

@@ -25,7 +25,10 @@ import LogOut from '@lucide/solid/icons/log-out';
 import MessageSquare from '@lucide/solid/icons/message-square';
 import Globe from '@lucide/solid/icons/globe';
 import Wrench from '@lucide/solid/icons/wrench';
-import CircleHelp from '@lucide/solid/icons/circle-question-mark';
+import FileText from '@lucide/solid/icons/file-text';
+import Headset from '@lucide/solid/icons/headset';
+import Trash from '@lucide/solid/icons/trash';
+import MailCheck from '@lucide/solid/icons/mail';
 import { validatePasswordChange, validatePlatformSettings, validateProfile, isValid, type PlatformSettings } from '@kaieteur/shared';
 import { api, me, signOut, updateMe } from '../lib/session.ts';
 import { errorMessage, fieldErrors, useData } from '../lib/data.ts';
@@ -33,23 +36,23 @@ import { confirm, toast } from '../lib/ui.ts';
 import { atLeast, here, setQuery } from '../lib/router.ts';
 import { ADMIN_VERSION, apiUrl, SITE_URL } from '../lib/config.ts';
 import { ago, date, dateTime, place, setDateFormat } from '../lib/format.ts';
-import { Avatar, Badge, ErrorBox, Field, Notice, Panel, SkeletonRows, Toggle } from '../components/ui.tsx';
+import { Avatar, Badge, ErrorBox, Field, Modal, Notice, Panel, SkeletonRows, Toggle } from '../components/ui.tsx';
 import { PageHeader, roleLabel } from '../components/shell.tsx';
 
 type Section = 'general' | 'account' | 'appearance' | 'notifications' | 'privacy' | 'community' | 'marketplace' | 'streams' | 'integrations' | 'billing' | 'team' | 'system';
 const SECTIONS: { id: Section; label: string; sub: string; icon: () => JSX.Element }[] = [
   { id: 'general', label: 'General', sub: 'Basic settings and platform details', icon: () => <Settings size={19} /> },
-  { id: 'account', label: 'Account', sub: 'Your profile and password', icon: () => <User size={19} /> },
-  { id: 'appearance', label: 'Appearance', sub: 'Branding and theme', icon: () => <Palette size={19} /> },
+  { id: 'account', label: 'Account', sub: 'Profile, security and team access', icon: () => <User size={19} /> },
+  { id: 'appearance', label: 'Appearance', sub: 'Branding, theme and customization', icon: () => <Palette size={19} /> },
   { id: 'notifications', label: 'Notifications', sub: 'Email, push and in-app alerts', icon: () => <Bell size={19} /> },
-  { id: 'privacy', label: 'Privacy & Security', sub: 'Profiles, messaging and sessions', icon: () => <ShieldCheck size={19} /> },
-  { id: 'community', label: 'Community Settings', sub: 'Community approvals', icon: () => <UsersRound size={19} /> },
-  { id: 'marketplace', label: 'Marketplace Settings', sub: 'Platform fee and orders', icon: () => <ShoppingBag size={19} /> },
+  { id: 'privacy', label: 'Privacy & Security', sub: 'Data, permissions and access control', icon: () => <ShieldCheck size={19} /> },
+  { id: 'community', label: 'Community Settings', sub: 'Manage community features', icon: () => <UsersRound size={19} /> },
+  { id: 'marketplace', label: 'Marketplace Settings', sub: 'Listings, orders and payments', icon: () => <ShoppingBag size={19} /> },
   { id: 'streams', label: 'Live Stream Settings', sub: 'Streaming preferences', icon: () => <Radio size={19} /> },
-  { id: 'integrations', label: 'Integrations', sub: 'Third-party services', icon: () => <Plug size={19} /> },
-  { id: 'billing', label: 'Billing & Plans', sub: 'Subscription and payments', icon: () => <CreditCard size={19} /> },
-  { id: 'team', label: 'Team Management', sub: 'Staff and their roles', icon: () => <UsersIcon size={19} /> },
-  { id: 'system', label: 'System Settings', sub: 'Version, server and demo data', icon: () => <Server size={19} /> },
+  { id: 'integrations', label: 'Integrations', sub: 'Connect third-party tools', icon: () => <Plug size={19} /> },
+  { id: 'billing', label: 'Billing & Plans', sub: 'Subscription and payment details', icon: () => <CreditCard size={19} /> },
+  { id: 'team', label: 'Team Management', sub: 'Invite and manage team members', icon: () => <UsersIcon size={19} /> },
+  { id: 'system', label: 'System Settings', sub: 'Advanced configuration', icon: () => <Server size={19} /> },
 ];
 
 const TIMEZONES = ['(GMT-04:00) Georgetown, Guyana', '(GMT-05:00) New York', '(GMT+00:00) London', '(GMT-03:00) Paramaribo', '(GMT-04:00) Port of Spain'];
@@ -68,7 +71,7 @@ export default function SettingsScreen() {
 
   return (
     <>
-      <PageHeader title="Settings" crumb="Settings" subtitle="Customise your platform, manage preferences and keep Kaieteur running smoothly." />
+      <PageHeader title="Settings" crumb="Settings" subtitle="Customize your platform, manage preferences and keep Kaieteur running smoothly." />
       <Show when={!isAdmin()}><div class="mb-4"><Notice>You're signed in as a moderator, so platform settings are read-only. You can still change your own account.</Notice></div></Show>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)] 2xl:grid-cols-[270px_minmax(0,1fr)_320px]">
         <nav aria-label="Settings sections" class="panel h-fit p-2">
@@ -117,24 +120,28 @@ export default function SettingsScreen() {
             <ul class="space-y-1.5">
               <For each={[
                 { label: 'Change Password', icon: <Lock size={16} />, to: 'account' as Section },
-                { label: 'Sessions & Security', icon: <ShieldCheck size={16} />, to: 'privacy' as Section },
+                { label: 'Two-Factor Authentication', icon: <ShieldCheck size={16} />, to: 'privacy' as Section },
                 { label: 'Notification Preferences', icon: <Bell size={16} />, to: 'notifications' as Section },
                 { label: 'Language & Region', icon: <Globe size={16} />, to: 'general' as Section },
                 { label: 'Appearance', icon: <Palette size={16} />, to: 'appearance' as Section },
               ]}>
-                {(q) => <li><button type="button" class="flex w-full items-center gap-3 rounded-lg border border-line px-3 py-2.5 text-[0.86rem] hover:bg-cream-50" onClick={() => go(q.to)}><span class="text-forest-800">{q.icon}</span><span class="flex-1 text-left">{q.label}</span><ChevronRight size={15} class="text-ink-500" /></button></li>}
+                {(q) => <li><button type="button" class="flex w-full items-center gap-3 rounded-lg border border-line px-3 py-2.5 text-[0.86rem] hover:bg-cream-50" onClick={() => { go(q.to); if (q.label === 'Language & Region') setTimeout(() => document.querySelector<HTMLSelectElement>('select[name=language]')?.focus(), 50); }}><span class="text-forest-800">{q.icon}</span><span class="flex-1 text-left">{q.label}</span><ChevronRight size={15} class="text-ink-500" /></button></li>}
               </For>
             </ul>
           </Panel>
           <Show when={me()?.role === 'owner'}>
             <section class="rounded-2xl border border-red-200 bg-red-50/60 p-5">
               <h2 class="font-sans text-[1.02rem] font-semibold text-red-700">Danger Zone</h2>
+              <DeletePlatform />
               <ResetDemo />
             </section>
           </Show>
           <Panel title="Need Help?">
-            <p class="text-[0.84rem] text-ink-700">Read how each setting works or check messages sent through the website's contact form.</p>
-            <a href="#/help" class="btn-primary mt-3 w-full"><CircleHelp size={15} /> Help & Support</a>
+            <p class="text-[0.84rem] text-ink-700">Check our documentation or contact support for assistance with settings.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a href="#/help" class="btn-outline flex-1"><FileText size={15} /> View Documentation</a>
+              <a href={`${SITE_URL}/contact`} target="_blank" rel="noopener" class="btn-primary flex-1"><Headset size={15} /> Contact Support</a>
+            </div>
           </Panel>
         </aside>
       </div>
@@ -209,7 +216,7 @@ function General(props: { s: PlatformSettings; onSaved: (s: PlatformSettings) =>
             </Field>
             <Field label="Date Format" hint="Used for dates across this dashboard.">
               <select name="dateFormat" class="field" value={props.s.dateFormat}>
-                <For each={DATE_FORMATS}>{(f) => <option value={f}>{f === 'MMM D, YYYY' ? 'Sep 21, 2026 (MMM D, YYYY)' : f === 'D MMM YYYY' ? '21 Sep 2026 (D MMM YYYY)' : '2026-09-21 (YYYY-MM-DD)'}</option>}</For>
+                <For each={DATE_FORMATS}>{(f) => <option value={f}>{f === 'MMM D, YYYY' ? 'Sep 21, 2026 (MMM DD, YYYY)' : f === 'D MMM YYYY' ? '21 Sep 2026 (D MMM YYYY)' : '2026-09-21 (YYYY-MM-DD)'}</option>}</For>
               </select>
             </Field>
           </fieldset>
@@ -224,12 +231,16 @@ function General(props: { s: PlatformSettings; onSaved: (s: PlatformSettings) =>
   );
 }
 
-const PREFS: { key: 'allowRegistration' | 'publicProfiles' | 'directMessaging' | 'maintenanceMode'; label: string; sub: string; icon: () => JSX.Element; owner?: boolean }[] = [
-  { key: 'allowRegistration', label: 'Allow User Registration', sub: 'Let new people create accounts on the website and app', icon: () => <UserPlus size={18} /> },
-  { key: 'publicProfiles', label: 'Enable Public Profile Pages', sub: 'When off, only signed-in members can open profiles', icon: () => <Globe size={18} /> },
-  { key: 'directMessaging', label: 'Enable Direct Messaging', sub: 'When off, members can\'t start or send private messages', icon: () => <MessageSquare size={18} /> },
-  { key: 'maintenanceMode', label: 'Maintenance Mode', sub: 'Only staff can sign in or make changes. Owner only.', icon: () => <Wrench size={18} />, owner: true },
+type PrefKey = 'allowRegistration' | 'requireEmailVerification' | 'publicProfiles' | 'directMessaging' | 'enableNotifications' | 'maintenanceMode';
+const PREFS: { key: PrefKey; label: string; sub: string; icon: () => JSX.Element; owner?: boolean; pending?: string }[] = [
+  { key: 'allowRegistration', label: 'Allow User Registration', sub: 'Let new users create accounts on your platform', icon: () => <UserPlus size={18} /> },
+  { key: 'requireEmailVerification', label: 'Require Email Verification', sub: 'Users must verify their email before accessing the platform', icon: () => <MailCheck size={18} />, pending: 'Not enforced yet: no email service is connected.' },
+  { key: 'publicProfiles', label: 'Enable Public Profile Pages', sub: 'Allow user profiles to be visible to everyone', icon: () => <Globe size={18} /> },
+  { key: 'directMessaging', label: 'Enable Direct Messaging', sub: 'Allow users to send private messages', icon: () => <MessageSquare size={18} /> },
+  { key: 'enableNotifications', label: 'Enable Notifications', sub: 'Send in-app and email notifications', icon: () => <Bell size={18} />, pending: 'Saved only: email is not connected, and in-app alerts stay on.' },
+  { key: 'maintenanceMode', label: 'Maintenance Mode', sub: 'Temporarily restrict access to the platform', icon: () => <Wrench size={18} />, owner: true },
 ];
+const prefOn = (s: PlatformSettings, k: PrefKey) => s[k] ?? true;
 
 function Preferences(props: { s: PlatformSettings; onSaved: (s: PlatformSettings) => void; readOnly: boolean; only?: (typeof PREFS)[number]['key'][] }) {
   const [busy, setBusy] = createSignal<string | null>(null);
@@ -241,14 +252,14 @@ function Preferences(props: { s: PlatformSettings; onSaved: (s: PlatformSettings
   }
   return (
     <Panel>
-      <SectionHead title="Platform Preferences" sub="Configure how your platform behaves. These are enforced by the API." />
+      <SectionHead title="Platform Preferences" sub="Configure how your platform behaves" />
       <ul class="divide-y divide-line/70">
         <For each={PREFS.filter((p) => !props.only || props.only.includes(p.key))}>
           {(p) => (
             <li class="flex items-center gap-4 py-3">
               <span class="text-ink-700">{p.icon()}</span>
-              <span class="flex-1"><span class="block text-[0.9rem] font-medium">{p.label}</span><span class="block text-xs text-ink-500">{p.sub}</span></span>
-              <Toggle label={p.label} checked={props.s[p.key]} disabled={props.readOnly || busy() === p.key || (p.owner && me()?.role !== 'owner')} onChange={(v) => void flip(p, v)} />
+              <span class="flex-1"><span class="block text-[0.9rem] font-medium">{p.label}</span><span class="block text-xs text-ink-500">{p.sub}</span><Show when={p.pending}><span class="block text-[0.7rem] text-amber-700">{p.pending}</span></Show></span>
+              <Toggle label={p.label} checked={prefOn(props.s, p.key)} disabled={props.readOnly || busy() === p.key || (p.owner && me()?.role !== 'owner')} onChange={(v) => void flip(p, v)} />
             </li>
           )}
         </For>
@@ -385,7 +396,7 @@ function Privacy(props: { s: PlatformSettings; onSaved: (s: PlatformSettings) =>
         </div>
         <ul class="mt-4 space-y-2 text-[0.84rem] text-ink-700">
           <li>Sessions last 30 days. Banning or deactivating someone signs them out everywhere.</li>
-          <li>Two-factor authentication isn't available in the beta.</li>
+          <li>Two-Factor Authentication isn't available in the beta, so sign-in uses your password only.</li>
         </ul>
       </Panel>
     </>
@@ -520,6 +531,24 @@ function ProfileCard(props: { onEdit: () => void }) {
         )}
       </Show>
     </Panel>
+  );
+}
+
+function DeletePlatform() {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <>
+      <button type="button" class="mt-3 flex w-full items-center gap-3 rounded-xl border border-red-200 bg-white px-4 py-3 text-left hover:bg-red-50" onClick={() => setOpen(true)}>
+        <Trash size={18} class="text-red-600" />
+        <span class="flex-1"><span class="block text-[0.88rem] font-semibold text-red-700">Delete Platform</span><span class="block text-xs text-red-600/80">This action cannot be undone</span></span>
+        <ChevronRight size={16} class="text-red-600" />
+      </button>
+      <Show when={open()}>
+        <Modal open title="Delete Platform" onClose={() => setOpen(false)}>
+          <p class="text-[0.88rem]">The platform can't be deleted from this dashboard. Removing Kaieteur and its data is done by the person who manages the hosting.</p>
+        </Modal>
+      </Show>
+    </>
   );
 }
 

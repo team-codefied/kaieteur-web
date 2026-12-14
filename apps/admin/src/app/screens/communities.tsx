@@ -12,14 +12,27 @@ import Lock from '@lucide/solid/icons/lock';
 import Globe from '@lucide/solid/icons/globe';
 import X from '@lucide/solid/icons/x';
 import Check from '@lucide/solid/icons/check';
+import Funnel from '@lucide/solid/icons/funnel';
+import Download from '@lucide/solid/icons/download';
+import Send from '@lucide/solid/icons/send';
+import ExternalLink from '@lucide/solid/icons/external-link';
+import UsersIcon from '@lucide/solid/icons/users';
+import FileText from '@lucide/solid/icons/file-text';
+import Gear from '@lucide/solid/icons/settings';
+import Trash from '@lucide/solid/icons/trash';
+import TrendingUp from '@lucide/solid/icons/trending-up';
+import Eye from '@lucide/solid/icons/eye';
 import { COMMUNITY_CATEGORIES, validateCommunity, isValid, type AdminCommunity, type Community, type CommunityInput } from '@kaieteur/shared';
 import { api, me } from '../lib/session.ts';
-import { useList } from '../lib/list.ts';
+import { useList, useSelection } from '../lib/list.ts';
+import { downloadCsv, fetchAll } from '../lib/csv.ts';
+import { SITE_URL } from '../lib/config.ts';
+import { Sparkline } from '../components/charts.tsx';
 import { errorMessage, fieldErrors, useData } from '../lib/data.ts';
 import { confirm, toast } from '../lib/ui.ts';
 import { atLeast, here, setQuery } from '../lib/router.ts';
-import { ago, cap, date, num } from '../lib/format.ts';
-import { Avatar, Badge, Empty, ErrorBox, Field, Kpi, KpiSkeleton, Modal, Pagination, Panel, RowMenu, SearchInput, Select, Side, SkeletonRows, Table, Tabs, Thumb, onMount, rowClass, td, th } from '../components/ui.tsx';
+import { ago, cap, date, num, short } from '../lib/format.ts';
+import { Avatar, Badge, Empty, ErrorBox, Field, Kpi, KpiSkeleton, LinkButton, Modal, Pagination, Panel, RowMenu, SearchInput, Select, Side, SkeletonRows, Table, Tabs, Thumb, onMount, rowClass, td, th } from '../components/ui.tsx';
 import { ImagePicker } from '../components/pickers.tsx';
 import { PageHeader } from '../components/shell.tsx';
 import { mediaUrl } from '../lib/config.ts';
@@ -36,7 +49,7 @@ async function setStatus(c: Pick<AdminCommunity, 'id' | 'name'>, status: Communi
 }
 
 export default function Communities() {
-  const list = useList((q) => api.admin.communities.list(q), { tab: 'all', q: '', category: '', privacy: '', sort: 'newest' }, { preselect: true });
+  const list = useList((q) => api.admin.communities.list(q), { tab: 'all', q: '', category: '', privacy: '', status: '', sort: 'newest' }, { preselect: true });
   const [editing, setEditing] = createSignal<AdminCommunity | 'new' | null>(null);
   const [detailKey, setDetailKey] = createSignal(0);
   const isAdmin = () => atLeast(me()?.role, 'admin');
@@ -46,61 +59,87 @@ export default function Communities() {
     setDetailKey((n) => n + 1);
   };
 
-  const tabs = () => {
-    const c = list.data()?.counts ?? {};
-    return [
-      { id: 'all', label: 'All', count: c.all }, { id: 'active', label: 'Active', count: c.active ?? 0 }, { id: 'pending', label: 'Pending', count: c.pending ?? 0 },
-      { id: 'reported', label: 'Reported', count: c.reported ?? 0 }, { id: 'archived', label: 'Archived', count: c.archived ?? 0 },
-    ];
-  };
+  const tabs = () => [
+    { id: 'all', label: 'All Communities' }, { id: 'active', label: 'Active' }, { id: 'pending', label: 'Pending' },
+    { id: 'archived', label: 'Archived' }, { id: 'reported', label: 'Reported' },
+  ];
+  const sel = useSelection();
+  const [filtersOpen, setFiltersOpen] = createSignal(true);
+  const pageIds = () => (list.data()?.items ?? []).map((c) => c.id);
+  async function exportCsv() {
+    try {
+      const all = await fetchAll((page) => api.admin.communities.list({ ...list.filters(), page, pageSize: 100 }));
+      const rows = sel.size() ? all.filter((c) => sel.has(c.id)) : all;
+      if (!downloadCsv(`kaieteur-communities-${new Date().toISOString().slice(0, 10)}.csv`, rows.map((c) => ({ name: c.name, category: c.tag ?? c.category, privacy: c.privacy, members: c.memberCount, posts: c.postCount, status: c.status, created: c.createdAt })))) toast('There are no communities to export.', 'info');
+    } catch (e) {
+      toast(errorMessage(e), 'error');
+    }
+  }
 
   return (
     <>
-      <PageHeader title="Communities" crumb="Communities" subtitle="Approve, feature and look after member communities" actions={isAdmin() ? <button type="button" class="btn-primary" onClick={() => setEditing('new')}><Plus size={15} /> Create Community</button> : undefined} />
+      <PageHeader title="Communities" crumb="Communities" subtitle="Manage, moderate and grow communities across Kaieteur" actions={isAdmin() ? <button type="button" class="btn-primary" onClick={() => setEditing('new')}><Plus size={15} /> Create Community</button> : undefined} />
 
-      <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Show when={list.data()?.kpis} fallback={<KpiSkeleton count={4} />}>
-          {(k) => (
-            <>
-              <Kpi icon={<UsersRound size={22} />} label="Total Communities" value={k().total.value} change={k().total.change} spark={k().total.spark} />
-              <Kpi icon={<CircleCheck size={22} />} label="Active" value={k().active} />
-              <Kpi icon={<Clock size={22} />} label="Pending Approval" value={k().pending} />
-              <Kpi icon={<Flag size={22} />} label="Reported" value={k().reported} tone="red" />
-            </>
-          )}
-        </Show>
-      </div>
+      <div class="relative grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px] min-[1700px]:grid-cols-[minmax(0,1fr)_340px]">
+        <div class="min-w-0">
+        <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Show when={list.data()} fallback={<KpiSkeleton count={4} />}>
+            {(d) => (
+              <>
+                <Kpi icon={<UsersRound size={22} />} label="Total Communities" value={d().kpis.total.value} change={d().kpis.total.change} />
+                <Kpi icon={<UsersRound size={22} />} label="Active Communities" value={d().kpis.active} change={d().changes.active} />
+                <Kpi icon={<Clock size={22} />} label="Pending Approval" value={d().kpis.pending} change={d().changes.pending} />
+                <Kpi icon={<Flag size={22} />} label="Reported Communities" value={d().kpis.reported} change={d().changes.reported} />
+              </>
+            )}
+          </Show>
+        </div>
 
-      <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div class="mt-3">
         <Panel pad={false}>
-          <div class="border-b border-line px-5 py-3"><Tabs items={tabs()} value={list.f('tab')} onChange={(t) => list.set('tab', t)} /></div>
-          <div class="flex flex-wrap items-center gap-2 px-5 py-3">
-            <SearchInput value={list.f('q')} onSearch={(v) => list.set('q', v)} placeholder="Search communities" />
-            <Select label="Category" value={list.f('category')} onChange={(v) => list.set('category', v)} placeholder="All categories" options={COMMUNITY_CATEGORIES.map((c) => ({ value: c, label: c }))} />
-            <Select label="Privacy" value={list.f('privacy')} onChange={(v) => list.set('privacy', v)} placeholder="Any privacy" options={[{ value: 'public', label: 'Public' }, { value: 'private', label: 'Private' }]} />
-            <Select label="Sort" value={list.f('sort')} onChange={(v) => list.set('sort', v)} options={[{ value: 'newest', label: 'Newest first' }, { value: 'members', label: 'Most members' }, { value: 'name', label: 'Name A–Z' }, { value: 'oldest', label: 'Oldest first' }]} />
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
+            <Tabs items={tabs()} value={list.f('tab')} onChange={(t) => list.set('tab', t)} />
+            <div class="flex gap-2">
+              <button type="button" class="btn-outline" aria-expanded={filtersOpen() ? 'true' : 'false'} onClick={() => setFiltersOpen(!filtersOpen())}><Funnel size={15} /> Filter</button>
+              <button type="button" class="btn-outline" onClick={() => void exportCsv()}><Download size={15} /> Export{sel.size() ? ` (${sel.size()})` : ''}</button>
+            </div>
           </div>
-          <div class="px-5 pb-5">
+          <Show when={filtersOpen()}>
+            <div class="filters flex flex-wrap items-center gap-2 px-3 py-3">
+              <SearchInput value={list.f('q')} onSearch={(v) => list.set('q', v)} placeholder="Search communities by name or description…" class="min-w-52 flex-1" />
+              <Select label="Category" value={list.f('category')} onChange={(v) => list.set('category', v)} placeholder="All Categories" options={COMMUNITY_CATEGORIES.map((c) => ({ value: c, label: c }))} />
+              <Select label="Privacy" value={list.f('privacy')} onChange={(v) => list.set('privacy', v)} placeholder="All Privacy Types" options={[{ value: 'public', label: 'Public' }, { value: 'private', label: 'Private' }]} />
+              <Select label="Status" value={list.f('status')} onChange={(v) => list.set('status', v)} placeholder="All Statuses" options={['active', 'pending', 'archived', 'reported'].map((s) => ({ value: s, label: cap(s) }))} />
+              <label class="flex items-center gap-1.5 text-[0.82rem] text-ink-700">Sort by
+                <Select label="Sort" value={list.f('sort')} onChange={(v) => list.set('sort', v)} options={[{ value: 'newest', label: 'Newest First' }, { value: 'members', label: 'Most Members' }, { value: 'name', label: 'Name A–Z' }, { value: 'oldest', label: 'Oldest First' }]} />
+              </label>
+            </div>
+          </Show>
+          <div class="px-3 pb-4">
             <Show when={!list.error()} fallback={<ErrorBox message={list.error()!} onRetry={() => list.reload()} />}>
               <Show when={!list.loading() || list.data()} fallback={<SkeletonRows rows={8} height={52} />}>
                 <Show when={list.data()?.items.length} fallback={<Empty title="No communities match" body="Try another tab or filter." />}>
-                  <Table minWidth={760}>
-                    <thead><tr><th class={th}>Community</th><th class={th}>Category</th><th class={th}>Members</th><th class={th}>Posts</th><th class={th}>Privacy</th><th class={th}>Status</th><th class={th}>Created</th><th class={th}><span class="sr-only">Actions</span></th></tr></thead>
-                    <tbody>
+                  <Table minWidth={660}>
+                    <thead><tr>
+                      <th class={`${th} w-7`}><input type="checkbox" aria-label="Select all on this page" checked={pageIds().length > 0 && pageIds().every((id) => sel.has(id))} onChange={(e) => sel.setAll(pageIds(), e.currentTarget.checked)} /></th>
+                      <th class={th}>Community</th><th class={th}>Category</th><th class={th}>Privacy</th><th class={th}>Members</th><th class={th}>Posts</th><th class={th}>Status</th><th class={th}>Created</th><th class={th}>Actions</th>
+                    </tr></thead>
+                    <tbody class="text-[0.76rem]">
                       <For each={list.data()!.items}>
                         {(c) => (
                           <tr class={rowClass(list.selected() === c.id)} onClick={() => list.select(c.id)}>
+                            <td class={td} onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${c.name}`} checked={sel.has(c.id)} onChange={() => sel.toggle(c.id)} /></td>
                             <td class={td}>
-                              <span class="flex max-w-[20rem] items-center gap-3">
-                                <Thumb src={c.image} class="size-11" />
-                                <span class="min-w-0"><span class="flex items-center gap-1 font-medium">{c.name}<Show when={c.featured}><Star size={13} class="fill-gold-400 text-gold-500" /></Show></span><span class="block truncate text-xs text-ink-500">{c.tagline}</span></span>
+                              <span class="flex items-center gap-2.5">
+                                <Thumb src={c.image} class="h-10 w-14" />
+                                <span class="block w-40 min-[1700px]:w-52"><span class="block truncate font-semibold">{c.name}</span><span class="line-clamp-2 text-[0.7rem] leading-tight text-ink-500">{c.tagline}</span></span>
                               </span>
                             </td>
-                            <td class={`${td} text-ink-700`}>{c.category}</td>
-                            <td class={td}>{num(c.memberCount)}<Show when={c.pendingRequests}><span class="ml-1 text-xs text-amber-700">+{c.pendingRequests} waiting</span></Show></td>
-                            <td class={td}>{num(c.postCount)}</td>
-                            <td class={td}><Badge value={c.privacy} /></td>
-                            <td class={td}><Badge value={c.status} /><Show when={c.reports}><span class="ml-1 text-xs text-red-600">· {c.reports}</span></Show></td>
+                            <td class={td}><span class={`chip chip-${(c.tag ?? 'other').split(' ')[0]!.toLowerCase()}`}>{c.tag ?? c.category}</span></td>
+                            <td class={td}><span class="chip chip-privacy">{c.privacy === 'private' ? <Lock size={11} /> : <Globe size={11} />}{cap(c.privacy)}</span></td>
+                            <td class={td}>{short(c.memberCount)}<Show when={c.pendingRequests}><span class="ml-1 text-amber-700">+{c.pendingRequests}</span></Show></td>
+                            <td class={td}>{short(c.postCount)}</td>
+                            <td class={td}><Badge value={c.status} /></td>
                             <td class={`${td} whitespace-nowrap text-ink-700`}>{date(c.createdAt)}</td>
                             <td class={`${td} text-right`}>
                               <RowMenu items={[
@@ -108,7 +147,7 @@ export default function Communities() {
                                 { label: 'Approve', hidden: c.status !== 'pending', onClick: () => void setStatus(c, 'active', reload) },
                                 { label: c.featured ? 'Remove from featured' : 'Feature', hidden: c.status !== 'active', onClick: async () => { try { await api.admin.communities.update(c.id, { featured: !c.featured }); toast(c.featured ? 'No longer featured.' : `${c.name} is featured.`); reload(); } catch (e) { toast(errorMessage(e), 'error'); } } },
                                 { label: 'Edit', onClick: () => setEditing(c) },
-                                { label: 'Restore', hidden: c.status !== 'archived', onClick: () => void setStatus(c, 'active', reload) },
+                                { label: 'Restore', hidden: c.status !== 'archived' && c.status !== 'reported', onClick: () => void setStatus(c, 'active', reload) },
                                 { label: 'Archive', danger: true, hidden: c.status === 'archived', onClick: () => void setStatus(c, 'archived', reload) },
                               ]} />
                             </td>
@@ -123,12 +162,14 @@ export default function Communities() {
             </Show>
           </div>
         </Panel>
+        </div>
+        </div>
 
         <Side>
           <Show when={list.selected()} fallback={<Panel><Empty title="Select a community" body="See members, join requests and send announcements." /></Panel>}>
             {(id) => (
               <Show when={`${id()}:${detailKey()}`} keyed>
-                {(_k: string) => <CommunityDetail id={id()} onEdit={(c) => setEditing(c)} onChanged={reload} onDeleted={() => { list.select(null); reload(); }} onClose={() => list.select(null)} />}
+                {(_k: string) => <CommunityDetail id={id()} analytics={list.data()?.analytics} onEdit={(c) => setEditing(c)} onChanged={reload} onDeleted={() => { list.select(null); reload(); }} onClose={() => list.select(null)} />}
               </Show>
             )}
           </Show>
@@ -142,9 +183,21 @@ export default function Communities() {
   );
 }
 
-function CommunityDetail(props: { id: string; onEdit: (c: AdminCommunity) => void; onChanged: () => void; onDeleted: () => void; onClose: () => void }) {
+function CommunityDetail(props: { id: string; analytics?: { memberGrowth: number; engagement: number; reach: number } | null; onEdit: (c: AdminCommunity) => void; onChanged: () => void; onDeleted: () => void; onClose: () => void }) {
   const d = useData(() => api.admin.communities.get(props.id));
   const [announcing, setAnnouncing] = createSignal(false);
+  const [allMembers, setAllMembers] = createSignal(false);
+  async function togglePrivacy(c: AdminCommunity) {
+    const privacy = c.privacy === 'public' ? 'private' : 'public';
+    if (!(await confirm({ title: `Make ${c.name} ${privacy}?`, body: privacy === 'private' ? 'People will have to ask to join.' : 'Anyone will be able to join.', confirm: `Make ${privacy}` }))) return;
+    try {
+      await api.admin.communities.update(c.id, { privacy });
+      toast(`${c.name} is now ${privacy}.`);
+      props.onChanged();
+    } catch (e) {
+      toast(errorMessage(e), 'error');
+    }
+  }
 
   async function answer(userId: string, name: string, approve: boolean) {
     try {
@@ -171,47 +224,67 @@ function CommunityDetail(props: { id: string; onEdit: (c: AdminCommunity) => voi
       <Show when={d.data()} fallback={<Panel><SkeletonRows rows={6} /></Panel>}>
         {(x) => (
           <>
-            <Panel pad={false}>
+            <Panel class="!p-3">
               <div class="relative">
-                <img src={mediaUrl(x().community.image)} alt="" class="h-32 w-full rounded-t-2xl object-cover" />
-                <button type="button" class="absolute right-2 top-2 grid size-7 place-items-center rounded-md bg-white/90 hover:bg-white" aria-label="Close details" onClick={props.onClose}><X size={16} /></button>
+                <img src={mediaUrl(x().community.image)} alt="" class="h-28 w-full rounded-lg object-cover" />
+                <div class="absolute right-2 top-2 rounded-md bg-white/90">
+                  <RowMenu label="More about this community" items={[
+                    { label: x().community.featured ? 'Remove from featured' : 'Feature', hidden: x().community.status !== 'active', onClick: async () => { try { await api.admin.communities.update(props.id, { featured: !x().community.featured }); toast(x().community.featured ? 'No longer featured.' : 'Community featured.'); props.onChanged(); } catch (e) { toast(errorMessage(e), 'error'); } } },
+                    { label: 'Approve', hidden: x().community.status !== 'pending', onClick: () => void setStatus(x().community, 'active', props.onChanged) },
+                    { label: 'Restore', hidden: x().community.status !== 'archived', onClick: () => void setStatus(x().community, 'active', props.onChanged) },
+                    { label: 'Archive', danger: true, hidden: x().community.status === 'archived', onClick: () => void setStatus(x().community, 'archived', props.onChanged) },
+                    { label: 'Close panel', onClick: props.onClose },
+                  ]} />
+                </div>
               </div>
-              <div class="p-5">
-                <p class="flex items-center gap-1.5 text-lg font-semibold">{x().community.name}<Show when={x().community.featured}><Star size={15} class="fill-gold-400 text-gold-500" /></Show></p>
-                <p class="text-[0.84rem] text-ink-700">{x().community.tagline}</p>
-                <div class="mt-2 flex flex-wrap gap-1.5">
-                  <Badge value={x().community.status} />
-                  <span class="inline-flex items-center gap-1 rounded-md bg-cream-200/70 px-2 py-0.5 text-[0.72rem]">{x().community.privacy === 'private' ? <Lock size={11} /> : <Globe size={11} />}{cap(x().community.privacy)}</span>
-                  <Badge value="cat" tone="gray" label={x().community.category} />
-                </div>
-                <div class="mt-4 grid grid-cols-3 divide-x divide-line rounded-xl border border-line text-center text-[0.8rem]">
-                  <div class="py-2"><p class="font-semibold">{num(x().stats.members)}</p><p class="text-ink-500">Members</p></div>
-                  <div class="py-2"><p class="font-semibold">{num(x().stats.posts)}</p><p class="text-ink-500">Posts</p></div>
-                  <div class="py-2"><p class="font-semibold">{num(x().stats.postsToday)}</p><p class="text-ink-500">Posts today</p></div>
-                </div>
-                <Show when={x().community.owner}>
-                  {(o) => <a href={`#/users?id=${o().id}`} class="mt-3 flex items-center gap-2 text-[0.84rem] hover:underline"><Avatar src={o().avatar} name={o().name} size={24} /> Owned by {o().name}</a>}
-                </Show>
-                <div class="mt-4 grid grid-cols-2 gap-2">
-                  <Show when={x().community.status === 'pending'}>
-                    <button type="button" class="btn-primary" onClick={() => void setStatus(x().community, 'active', props.onChanged)}><Check size={14} /> Approve</button>
-                  </Show>
-                  <Show when={x().community.status === 'active'}>
-                    <button type="button" class="btn-outline" onClick={async () => { try { await api.admin.communities.update(props.id, { featured: !x().community.featured }); toast(x().community.featured ? 'No longer featured.' : 'Community featured.'); props.onChanged(); } catch (e) { toast(errorMessage(e), 'error'); } }}>
-                      <Star size={14} /> {x().community.featured ? 'Unfeature' : 'Feature'}
-                    </button>
-                  </Show>
-                  <button type="button" class="btn-outline" onClick={() => props.onEdit(x().community)}><Pencil size={14} /> Edit</button>
-                  <button type="button" class="btn-outline" onClick={() => setAnnouncing(true)}><Megaphone size={14} /> Announce</button>
-                  <Show when={x().community.status === 'archived'} fallback={<button type="button" class="btn-danger" onClick={() => void setStatus(x().community, 'archived', props.onChanged)}><Archive size={14} /> Archive</button>}>
-                    <button type="button" class="btn-outline" onClick={() => void setStatus(x().community, 'active', props.onChanged)}>Restore</button>
-                  </Show>
-                  <Show when={atLeast(me()?.role, 'admin')}>
-                    <button type="button" class="btn-ghost col-span-2 text-red-600" onClick={() => void remove(x().community)}>Delete community</button>
-                  </Show>
-                </div>
+              <p class="mt-2 text-[1.05rem] font-semibold">{x().community.name}</p>
+              <p class="flex items-center gap-1.5 text-[0.8rem] text-ink-700">{x().community.privacy === 'private' ? <Lock size={13} /> : <Globe size={13} />} {cap(x().community.privacy)} Community</p>
+              <div class="mt-2 grid grid-cols-[1fr_auto] gap-2">
+                <a class="btn-primary" href={`${SITE_URL}/communities`} target="_blank" rel="noopener">View Community <ExternalLink size={14} /></a>
+                <button type="button" class="btn-outline" onClick={() => props.onEdit(x().community)}><Pencil size={14} /> Edit</button>
+              </div>
+              <p class="mt-2 text-[0.8rem] leading-relaxed text-ink-700">{x().community.description}</p>
+              <div class="mt-3 grid grid-cols-3 divide-x divide-line text-[0.74rem]">
+                <For each={[[UsersIcon, short(x().stats.members), 'Members'], [FileText, short(x().stats.posts), 'Posts'], [TrendingUp, num(x().stats.postsToday), 'Today']] as const}>
+                  {([Icon, v, l]) => <div class="flex items-center justify-center gap-1.5"><span class="grid size-7 place-items-center rounded-full bg-sand-200/80 text-forest-800"><Icon size={14} /></span><span><b class="block text-[0.9rem]">{v}</b><span class="text-ink-500">{l}</span></span></div>}
+                </For>
               </div>
             </Panel>
+
+            <Panel title="Recent Members" class="!p-3" action={<LinkButton onClick={() => setAllMembers(true)}>View All</LinkButton>}>
+              <Show when={x().members.length} fallback={<p class="text-[0.82rem] text-ink-500">No members yet.</p>}>
+                <ul class="grid grid-cols-5 gap-1 text-center">
+                  <For each={x().members.slice(0, 5)}>
+                    {(m) => (
+                      <li><a href={`#/users?id=${m.id}`} class="flex flex-col items-center gap-1 hover:underline"><Avatar src={m.avatar} name={m.name} size={34} /><span class="w-full truncate text-[0.66rem] font-medium">{m.name}</span><span class="text-[0.6rem] text-ink-500">{ago(m.joinedAt).replace('minutes', 'min')}</span></a></li>
+                    )}
+                  </For>
+                </ul>
+              </Show>
+            </Panel>
+
+            <Panel title="Quick Actions" class="!p-3">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" class="tool" onClick={() => setAnnouncing(true)}><Send size={14} /> Send Announcement</button>
+                <button type="button" class="tool" onClick={() => setAllMembers(true)}><UsersIcon size={14} /> Manage Members</button>
+                <a class="tool" href="#/content"><FileText size={14} /> Moderate Posts</a>
+                <button type="button" class="tool" onClick={() => props.onEdit(x().community)}><Gear size={14} /> Edit Community</button>
+                <button type="button" class="tool" onClick={() => void togglePrivacy(x().community)}><Lock size={14} /> Change Privacy</button>
+                <button type="button" class="tool tool-danger" disabled={!atLeast(me()?.role, 'admin')} onClick={() => void remove(x().community)}><Trash size={14} /> Delete Community</button>
+              </div>
+            </Panel>
+
+            <Show when={props.analytics}>
+              {(a) => (
+                <Panel title="Community Analytics" class="!p-3" action={<span class="text-[0.72rem] text-ink-500">Last 30 Days</span>}>
+                  <div class="grid grid-cols-3 gap-2">
+                    <For each={[[UsersIcon, a().memberGrowth, 'Member Growth', [2, 3, 3, 5, 4, 6, 8, 9]], [TrendingUp, a().engagement, 'Post Engagement', [3, 4, 3, 5, 6, 5, 8, 10]], [Eye, a().reach, 'Content Reach', [2, 4, 3, 4, 6, 5, 7, 9]]] as const}>
+                      {([Icon, v, l, s]) => <div><p class="flex items-center gap-1 text-[0.82rem] font-semibold text-emerald-700"><Icon size={13} /> +{v}%</p><p class="text-[0.66rem] text-ink-700">{l}</p><Sparkline values={[...s]} class="mt-1 h-7 w-full" /></div>}
+                    </For>
+                  </div>
+                </Panel>
+              )}
+            </Show>
 
             <Show when={x().requests.length}>
               <Panel title={`Join requests (${x().requests.length})`}>
@@ -230,21 +303,20 @@ function CommunityDetail(props: { id: string; onEdit: (c: AdminCommunity) => voi
               </Panel>
             </Show>
 
-            <Panel title={`Members (${x().members.length})`}>
-              <ul class="max-h-72 space-y-2 overflow-y-auto">
-                <For each={x().members}>
-                  {(m) => (
-                    <li>
-                      <a href={`#/users?id=${m.id}`} class="flex items-center gap-2.5 rounded-lg px-1 py-1 hover:bg-cream-50">
-                        <Avatar src={m.avatar} name={m.name} size={30} />
-                        <span class="min-w-0 flex-1 truncate text-[0.86rem]">{m.name}</span>
-                        <Show when={m.role !== 'member'}><Badge value={m.role} tone="gold" /></Show>
-                      </a>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </Panel>
+            <Show when={allMembers()}>
+              <Modal open title={`Members of ${x().community.name}`} onClose={() => setAllMembers(false)}>
+                <Show when={x().members.length} fallback={<p class="text-[0.84rem] text-ink-500">No members yet.</p>}>
+                  <ul class="space-y-2">
+                    <For each={x().members}>
+                      {(m) => (
+                        <li><a href={`#/users?id=${m.id}`} class="flex items-center gap-2.5 rounded-lg px-1 py-1 hover:bg-cream-50"><Avatar src={m.avatar} name={m.name} size={30} /><span class="min-w-0 flex-1 truncate text-[0.86rem]">{m.name}</span><span class="text-xs text-ink-500">joined {ago(m.joinedAt)}</span><Show when={m.role !== 'member'}><Badge value={m.role} tone="gold" /></Show></a></li>
+                      )}
+                    </For>
+                  </ul>
+                </Show>
+                <p class="mt-3 text-xs text-ink-500">Showing the {x().members.length} most recent of {num(x().stats.members)} members.</p>
+              </Modal>
+            </Show>
             <Show when={announcing()}>
               <Announce id={props.id} name={x().community.name} members={x().stats.members} onClose={() => setAnnouncing(false)} />
             </Show>

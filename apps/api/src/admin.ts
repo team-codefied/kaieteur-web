@@ -8,7 +8,7 @@ import type { Context, Hono } from 'hono';
 import {
   EVENT_TYPES, LISTING_CATEGORIES, ORDER_TRANSITIONS, COMMUNITY_CATEGORIES, isValid, newId, paginate, slugify,
   validateAdminUser, validateCommunity, validateEvent, validateListing, validatePlatformSettings, validateStream,
-  type ActivityItem, type AdminCommunity, type AdminEvent, type AdminListing, type AdminOrder, type AdminOverview, type AdminPost,
+  type Ad, type ActivityItem, type AdminCommunity, type AdminEvent, type AdminListing, type AdminOrder, type AdminOverview, type AdminPost,
   type AdminReport, type AdminStream, type AdminUser, type Comment, type Community, type ContactMessage, type KEvent, type Like,
   type Listing, type LiveStream, type Me, type Membership, type Notification, type Order, type PlatformSettings, type Post,
   type PublicUser, type Report, type Role, type Rsvp, type Trend, type User,
@@ -18,6 +18,7 @@ import type { Store } from './db.ts';
 import { can, hashPassword, type Credential } from './auth.ts';
 import { bad, fail, nowIso, num, readBody, type Env } from './util.ts';
 import { ensureSeeded } from './seed.ts';
+import { demoFigures } from './demo.ts';
 
 const D = 864e5;
 const RANK: Record<Role, number> = { member: 0, creator: 1, moderator: 2, admin: 3, owner: 4 };
@@ -155,6 +156,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       end.setUTCMonth(end.getUTCMonth() + 1);
       return { label: d.toLocaleString('en', { month: 'short', timeZone: 'UTC' }), value: all.filter((u) => u.joinedAt < end.toISOString()).length };
     });
+    const demo = demoFigures(store);
     const out: AdminOverview = {
       kpis: {
         users: trend(all.map((u) => u.joinedAt)),
@@ -178,6 +180,12 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
         streams: posts.filter((p) => p.type === 'live').length + store.all('streams').length,
       },
       activity: activity(6),
+      // New posts in the last week and day, for the Content Overview period menu.
+      recentContent: Object.fromEntries([7, 1].map((n) => {
+        const fresh = posts.filter((p) => t - Date.parse(p.createdAt) < n * D);
+        return [n, { text: fresh.filter((p) => p.type === 'text' || p.type === 'link').length, images: fresh.filter((p) => p.type === 'image').length, videos: fresh.filter((p) => p.type === 'video').length, streams: fresh.filter((p) => p.type === 'live').length }];
+      })),
+      uptime: demo.doc ? '99.9%' : null,
       pending: {
         reports: store.filter<Report>('reports', (r) => r.status === 'pending' || r.status === 'under-review' || r.status === 'escalated').length,
         events: store.filter<KEvent>('events', (e) => e.status === 'pending').length,
@@ -186,7 +194,37 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
         messages: store.filter<ContactMessage>('contact_messages', (m) => m.status === 'new').length,
       },
     };
+    if (demo.doc) {
+      for (const [key, k] of Object.entries(out.kpis)) Object.assign(k, { value: demo.value(`overview.${key}`, k.value), change: demo.change(`overview.${key}`, k.change), spark: demo.doc.spark });
+      const grown = out.kpis.users.value - demo.doc.figures['overview.users']![0];
+      const series = demo.doc.userGrowth as AdminOverview['userGrowth'];
+      out.userGrowth = series.map((p, i) => (i === series.length - 1 ? { ...p, value: p.value + grown } : p));
+      const a = out.activeUsers;
+      a.online = demo.value('active.online', a.online);
+      a.recent = demo.value('active.recent', a.recent);
+      a.inactive = demo.value('active.inactive', a.inactive);
+      a.total = a.online + a.recent + a.inactive;
+      for (const key of ['text', 'images', 'videos', 'streams'] as const) out.content[key] = demo.value(`content.${key}`, out.content[key]);
+      // Anything that happens after the demo data was loaded is listed above the sample activity.
+      out.activity = [...activity(20).filter((x) => x.at > demo.doc!.since), ...(demo.doc.activity as ActivityItem[])].slice(0, 6);
+      demo.save();
+    }
     return c.json(out);
+  });
+
+  // ── Ads created in the app, for review ───────────────────────────
+  app.get('/api/admin/ads', (c) => {
+    need(c, 'admin');
+    return c.json(store.all<Ad>('ads').sort(byNewest).map((a) => ({ ...a, owner: mini(a.ownerId) })));
+  });
+
+  app.patch('/api/admin/ads/:id', async (c) => {
+    need(c, 'admin');
+    const ad = store.get<Ad>('ads', c.req.param('id'));
+    if (!ad) fail(404, 'Ad not found.');
+    const status = (await readBody(c)).status;
+    if (!['active', 'rejected', 'ended'].includes(status)) return bad(c, { status: 'Choose a valid status.' });
+    return c.json(store.patch<Ad>('ads', ad.id, { status }));
   });
 
   app.get('/api/admin/activity', (c) => {
@@ -232,18 +270,24 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
     items = items.sort(sorts[q.sort ?? ''] ?? sorts.newest);
     const page = pageOf(items.map(adminUser), q);
     const tabCounts = { ...counts(all, (u) => u.status), reported: all.filter((u) => reportsAgainst(u.id) > 0).length };
+    const demo = demoFigures(store);
+    const total = trend(all.map((u) => u.joinedAt));
+    const kpis = {
+      total: { ...total, value: demo.value('users.total', total.value), change: demo.change('users.total', total.change) },
+      active: demo.value('users.active', all.filter((u) => u.status === 'active').length),
+      newUsers: demo.value('users.newUsers', all.filter((u) => now() - Date.parse(u.joinedAt) < 30 * D).length),
+      inactive: demo.value('users.inactive', all.filter((u) => u.status === 'inactive').length),
+      reported: demo.value('users.reported', tabCounts.reported),
+      banned: demo.value('users.banned', all.filter((u) => u.status === 'banned').length),
+    };
+    const changes = Object.fromEntries(['active', 'newUsers', 'inactive', 'reported', 'banned'].map((k) => [k, demo.change(`users.${k}`, null)]));
+    demo.save();
     return c.json({
       ...page,
+      changes,
       counts: tabCounts,
       countries: [...new Set(all.map((u) => u.country).filter(Boolean))].sort(),
-      kpis: {
-        total: trend(all.map((u) => u.joinedAt)),
-        active: all.filter((u) => u.status === 'active').length,
-        newUsers: all.filter((u) => now() - Date.parse(u.joinedAt) < 30 * D).length,
-        inactive: all.filter((u) => u.status === 'inactive').length,
-        reported: tabCounts.reported,
-        banned: all.filter((u) => u.status === 'banned').length,
-      },
+      kpis,
     });
   });
 
@@ -340,7 +384,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
   const adminPost = (p: Post): AdminPost => ({
     ...p,
     author: mini(p.authorId) ?? { id: p.authorId, name: 'Deleted user', username: '', avatar: '' },
-    communityName: p.communityId ? store.get<Community>('communities', p.communityId)?.name : undefined,
+    communityName: p.communityLabel ?? (p.communityId ? store.get<Community>('communities', p.communityId)?.name : undefined),
     reports: store.filter<Report>('reports', (r) => r.targetType === 'post' && r.targetId === p.id).length,
   });
 
@@ -352,7 +396,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
     let items = all.filter((p) => {
       const typeOk = !q.type || q.type === 'all' || (q.type === 'text' ? p.type === 'text' : q.type === 'link' ? p.type === 'link' : p.type === q.type);
       const author = userById(p.authorId);
-      return typeOk && (!q.status || p.status === q.status) && (!q.communityId || p.communityId === q.communityId) && inRange(p.createdAt, q.from, q.to) && has(term, p.text, author?.name, author?.username, p.tags.join(' '));
+      return typeOk && (!q.status || p.status === q.status) && (!q.community || adminPost(p).communityName === q.community) && (!q.communityId || p.communityId === q.communityId) && inRange(p.createdAt, q.from, q.to) && has(term, p.title, p.text, author?.name, author?.username, p.tags.join(' '));
     });
     const sorts: Record<string, (a: Post, b: Post) => number> = {
       newest: byNewest,
@@ -360,17 +404,24 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       engagement: (a, b) => b.likes + b.comments - (a.likes + a.comments),
     };
     items = items.sort(sorts[q.sort ?? ''] ?? byNewest);
+    const demo = demoFigures(store);
+    const total = trend(all.map((p) => p.createdAt));
+    const kpis = {
+      total: { ...total, value: demo.value('posts.total', total.value), change: demo.change('posts.total', total.change) },
+      published: demo.value('posts.published', all.filter((p) => p.status === 'published').length),
+      pending: demo.value('posts.pending', all.filter((p) => p.status === 'pending').length),
+      flagged: demo.value('posts.flagged', all.filter((p) => p.status === 'flagged').length),
+      removed: demo.value('posts.removed', all.filter((p) => p.status === 'removed' || p.status === 'hidden').length),
+    };
+    const changes = Object.fromEntries(['published', 'pending', 'flagged', 'removed'].map((k) => [k, demo.change(`posts.${k}`, null)]));
+    demo.save();
     return c.json({
       ...pageOf(items.map(adminPost), q),
       counts: counts(all, (p) => p.status),
       types: counts(all, (p) => p.type),
-      kpis: {
-        total: trend(all.map((p) => p.createdAt)),
-        published: all.filter((p) => p.status === 'published').length,
-        pending: all.filter((p) => p.status === 'pending').length,
-        flagged: all.filter((p) => p.status === 'flagged').length,
-        removed: all.filter((p) => p.status === 'removed' || p.status === 'hidden').length,
-      },
+      communities: [...new Set(all.map((p) => adminPost(p).communityName).filter((n): n is string => !!n))].sort(),
+      kpis,
+      changes,
     });
   });
 
@@ -434,10 +485,22 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       newest: byNewest, oldest: (a, b) => a.createdAt.localeCompare(b.createdAt), members: (a, b) => b.memberCount - a.memberCount, name: (a, b) => a.name.localeCompare(b.name),
     };
     items = items.sort(sorts[q.sort ?? ''] ?? byNewest);
+    const demo = demoFigures(store);
+    const total = trend(all.map((x) => x.createdAt));
+    const kpis = {
+      total: { ...total, value: demo.value('communities.total', total.value), change: demo.change('communities.total', total.change) },
+      active: demo.value('communities.active', all.filter((x) => x.status === 'active').length),
+      pending: demo.value('communities.pending', all.filter((x) => x.status === 'pending').length),
+      reported: demo.value('communities.reported', all.filter(isReported).length),
+    };
+    const changes = Object.fromEntries(['active', 'pending', 'reported'].map((k) => [k, demo.change(`communities.${k}`, null)]));
+    demo.save();
     return c.json({
       ...pageOf(items.map(adminCommunity), q),
       counts: { ...counts(all, (x) => x.status), reported: all.filter(isReported).length },
-      kpis: { total: trend(all.map((x) => x.createdAt)), active: all.filter((x) => x.status === 'active').length, pending: all.filter((x) => x.status === 'pending').length, reported: all.filter(isReported).length },
+      kpis,
+      changes,
+      analytics: demo.doc?.communityAnalytics ?? null,
     });
   });
 
@@ -452,7 +515,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       community: adminCommunity(x),
       members: members.slice(0, 12).map((m) => ({ ...mini(m.userId), role: m.role, joinedAt: m.joinedAt })).filter((m) => m.id),
       requests: requests.map((r) => ({ ...mini(r.userId), requestedAt: r.createdAt })).filter((r) => r.id),
-      stats: { members: x.memberCount, posts: Math.max(x.postCount, posts.length), postsToday: posts.filter((p) => now() - Date.parse(p.createdAt) < D).length },
+      stats: { members: x.memberCount, posts: Math.max(x.postCount, posts.length), postsToday: (x.postsToday ?? 0) + posts.filter((p) => now() - Date.parse(p.createdAt) < D).length },
     });
   });
 
@@ -555,15 +618,32 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       pending: (e) => e.status === 'pending',
       featured: (e) => e.featured,
       cancelled: (e) => e.status === 'cancelled' || e.status === 'rejected',
+      // Events can't be reported in the app yet; the tab fills once they can.
+      reported: (e) => store.find<Report>('reports', (r) => r.targetId === e.id) != null,
     };
+    const category = (e: KEvent) => e.tag ?? EVENT_TYPES.find((x) => x.id === e.type)?.label ?? e.type;
     const tab = tabs[q.tab ?? ''] ?? tabs.all;
-    let items = all.filter((e) => tab(e) && (!q.type || e.type === q.type) && (!q.country || e.location.country === q.country) && (!q.status || e.status === q.status) && (!q.from || e.startDate >= q.from) && (!q.to || e.startDate <= `${q.to}T23:59:59Z`) && has(term, e.title, e.location.name, userById(e.organizerId)?.name));
+    let items = all.filter((e) => tab(e) && (!q.type || e.type === q.type) && (!q.country || e.location.country === q.country) && (!q.status || (q.status === 'featured' ? e.featured : e.status === q.status)) && (!q.category || category(e) === q.category) && (!q.location || e.location.name === q.location) && (!q.from || e.startDate >= q.from) && (!q.to || e.startDate <= `${q.to}T23:59:59Z`) && has(term, e.title, e.location.name, userById(e.organizerId)?.name));
     items = items.sort(q.sort === 'newest' ? byNewest : (a, b) => a.startDate.localeCompare(b.startDate));
+    const demo = demoFigures(store);
+    const total = trend(all.map((e) => e.createdAt));
+    const kpis = {
+      total: { ...total, value: demo.value('events.total', total.value), change: demo.change('events.total', total.change) },
+      upcoming: demo.value('events.upcoming', all.filter(tabs.upcoming).length),
+      completed: demo.value('events.completed', all.filter(tabs.past).length),
+      pending: demo.value('events.pending', all.filter(tabs.pending).length),
+    };
+    const changes = Object.fromEntries(['upcoming', 'completed', 'pending'].map((k) => [k, demo.change(`events.${k}`, null)]));
+    demo.save();
     return c.json({
       ...pageOf(items.map(adminEvent), q),
       counts: Object.fromEntries(Object.entries(tabs).map(([k, f]) => [k, all.filter(f).length])),
       countries: [...new Set(all.map((e) => e.location.country))].sort(),
-      kpis: { total: trend(all.map((e) => e.createdAt)), upcoming: all.filter(tabs.upcoming).length, completed: all.filter(tabs.past).length, pending: all.filter(tabs.pending).length },
+      categories: [...new Set(all.map(category))].sort(),
+      locations: [...new Set(all.map((e) => e.location.name))].sort(),
+      kpis,
+      changes,
+      analytics: demo.doc?.eventAnalytics ?? null,
     });
   });
 
@@ -630,6 +710,8 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       changes.status = b.status;
     }
     if (typeof b.featured === 'boolean') changes.featured = b.featured;
+    if (b.status !== undefined) changes.adminLabel = undefined;
+    if (typeof b.featured === 'boolean') changes.adminLabel = undefined;
     const next = store.patch<KEvent>('events', e.id, changes)!;
     if (e.status === 'pending' && (next.status === 'published' || next.status === 'rejected')) {
       const ok = next.status === 'published';
@@ -665,11 +747,23 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
     const cats = counts(all, (l) => l.category);
     delete cats.all;
     const to = new Date().toISOString().slice(0, 10);
+    const demo = demoFigures(store);
+    const total = trend(all.map((l) => l.createdAt));
+    const kpis = {
+      total: { ...total, value: demo.value('listings.total', total.value), change: demo.change('listings.total', total.change) },
+      active: demo.value('listings.active', all.filter((l) => l.status === 'active').length),
+      sold: demo.value('listings.sold', sold.reduce((n, o) => n + o.quantity, 0)),
+      sellers: demo.value('listings.sellers', new Set(all.filter((l) => l.status === 'active').map((l) => l.sellerId)).size),
+    };
+    const changes = Object.fromEntries(['active', 'sold', 'sellers'].map((k) => [k, demo.change(`listings.${k}`, null)]));
+    demo.save();
     return c.json({
       ...pageOf(items.map(adminListing), q),
+      changes,
+      demo: demo.doc?.marketplace ?? null,
       counts: counts(all, (l) => l.kind),
       locations: [...new Set(all.map((l) => l.location))].sort(),
-      kpis: { total: trend(all.map((l) => l.createdAt)), active: all.filter((l) => l.status === 'active').length, sold: sold.reduce((n, o) => n + o.quantity, 0), sellers: new Set(all.filter((l) => l.status === 'active').map((l) => l.sellerId)).size },
+      kpis,
       overview: {
         series: days(new Date(Date.now() - 29 * D).toISOString().slice(0, 10), to).map((d) => ({ label: d, value: all.filter((l) => l.createdAt.slice(0, 10) <= d).length })),
         views: all.reduce((n, l) => n + l.views, 0),
@@ -768,7 +862,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
     const order: Record<string, number> = { live: 0, scheduled: 1, ended: 2 };
     const items = all
       .filter((s) => (!q.status || q.status === 'all' || s.status === q.status) && has(term, s.title, userById(s.hostId)?.name))
-      .sort((a, b) => order[a.status] - order[b.status] || b.startedAt.localeCompare(a.startedAt));
+      .sort((a, b) => (q.sort === 'slot' ? (a.slot ?? 99) - (b.slot ?? 99) : 0) || order[a.status] - order[b.status] || b.startedAt.localeCompare(a.startedAt));
     return c.json({
       ...pageOf(items.map(adminStream), q),
       counts: counts(all, (s) => s.status),
@@ -839,7 +933,11 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       }
     }
   };
-  const adminReport = (r: Report): AdminReport => ({ ...r, reporter: r.reporterId === 'system' ? undefined : mini(r.reporterId), reportedUser: mini(r.reportedUserId), target: target(r) });
+  /** Sample reports carry the title and picture shown in the designs; status still comes from the item. */
+  const adminReport = (r: Report): AdminReport => {
+    const t = target(r);
+    return { ...r, reporter: r.reporterId === 'system' ? undefined : mini(r.reporterId), reportedUser: mini(r.reportedUserId), target: r.display ? { ...t, ...r.display, exists: t.exists } : t };
+  };
 
   app.get('/api/admin/reports', (c) => {
     need(c, 'moderate');
@@ -863,15 +961,19 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       const b = all.filter((r) => f(r) && week(r, 2)).length;
       return b ? Math.round(((a - b) / b) * 100) : a ? 100 : null;
     };
+    const demo = demoFigures(store);
+    const figure = (k: 'pending' | 'resolved' | 'escalated' | 'banned', live: number, change: number | null) => ({ value: demo.value(`reports.${k}`, live), change: demo.change(`reports.${k}`, change) });
+    const kpis = {
+      pending: figure('pending', all.filter(tabs.pending).length, wow(tabs.pending)),
+      resolved: figure('resolved', all.filter(tabs.resolved).length, wow(tabs.resolved)),
+      escalated: figure('escalated', all.filter(tabs.escalated).length, wow(tabs.escalated)),
+      banned: figure('banned', users().filter((u) => u.status === 'banned').length, null),
+    };
+    demo.save();
     return c.json({
       ...pageOf(items.map(adminReport), q),
       counts: Object.fromEntries(Object.entries(tabs).map(([k, f]) => [k, all.filter(f).length])),
-      kpis: {
-        pending: { value: all.filter(tabs.pending).length, change: wow(tabs.pending) },
-        resolved: { value: all.filter(tabs.resolved).length, change: wow(tabs.resolved) },
-        escalated: { value: all.filter(tabs.escalated).length, change: wow(tabs.escalated) },
-        banned: { value: users().filter((u) => u.status === 'banned').length, change: null },
-      },
+      kpis,
     });
   });
 
@@ -937,7 +1039,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       return bad(c, { action: 'Choose an action.' });
     }
     if (note) notes.push(stamp(note));
-    const next = store.patch<Report>('reports', r.id, { status, notes })!;
+    const next = store.patch<Report>('reports', r.id, { status, notes, adminLabel: undefined })!;
     return c.json(adminReport(next));
   });
 
@@ -988,6 +1090,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
     const pending = store.filter<Report>('reports', (r) => r.status === 'pending' || r.status === 'under-review').length;
     if (pending) insights.push(`${pending} moderation report${pending === 1 ? ' is' : 's are'} waiting for review.`);
     return c.json({
+      demo: demoFigures(store).doc?.analytics ?? null,
       range: { from, to },
       kpis: {
         users: { value: all.length, change: pct(usersNew, usersPrev) },
@@ -1043,6 +1146,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
     }
     const gross = inSpan.reduce((n, o) => n + o.total.amount, 0);
     return c.json({
+      demo: demoFigures(store).doc?.monetization ?? null,
       range: { from, to },
       feePercent: Math.round(fee * 100),
       kpis: { gross, fees: Math.round(gross * fee * 100) / 100, sellers: bySeller.size, orders: inSpan.length },
@@ -1127,7 +1231,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
       platformFeePercent: b.platformFeePercent === undefined ? cur.platformFeePercent : Number(b.platformFeePercent),
       updatedAt: nowIso(),
     };
-    for (const k of ['allowRegistration', 'publicProfiles', 'directMessaging', 'maintenanceMode'] as const) if (typeof b[k] === 'boolean') next[k] = b[k];
+    for (const k of ['allowRegistration', 'publicProfiles', 'directMessaging', 'maintenanceMode', 'requireEmailVerification', 'enableNotifications'] as const) if (typeof b[k] === 'boolean') next[k] = b[k];
     if (next.maintenanceMode !== cur.maintenanceMode && me.role !== 'owner') fail(403, 'Only the owner can turn maintenance mode on or off.');
     const errors = validatePlatformSettings(next);
     if (next.url && !/^https?:\/\/[^\s]+$/.test(next.url)) errors.url = 'Enter a full URL, starting with https://';

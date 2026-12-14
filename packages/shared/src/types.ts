@@ -69,6 +69,9 @@ export type Audience = 'public' | 'followers' | 'private';
 
 export interface Post {
   id: ID;
+  /** Heading and community label used by the dashboard table (sample data). */
+  title?: string;
+  communityLabel?: string;
   authorId: ID;
   text: string;
   media: string[];
@@ -137,6 +140,9 @@ export type CommunityStatus = 'active' | 'pending' | 'archived' | 'reported';
 
 export interface Community {
   id: ID;
+  /** Short category chip shown in the dashboard. */
+  tag?: string;
+  postsToday?: number;
   slug: string;
   name: string;
   tagline: string;
@@ -177,6 +183,10 @@ export type EventStatus = 'published' | 'pending' | 'scheduled' | 'cancelled' | 
 
 export interface KEvent {
   id: ID;
+  tag?: string;
+  /** Dashboard status wording ("upcoming", "featured"); cleared when the status changes. */
+  adminLabel?: string;
+  shares?: number;
   slug: string;
   title: string;
   summary: string;
@@ -281,6 +291,8 @@ export type NotificationType =
 
 export interface Notification {
   id: ID;
+  /** The item the notification is about, as shown in the dashboard table. */
+  related?: { title: string; kind: string; image: string };
   userId: ID;
   type: NotificationType;
   actorId?: ID;
@@ -341,6 +353,10 @@ export interface Ad {
 
 export interface LiveStream {
   id: ID;
+  /** Dashboard card order, channel name and "started" time for sample streams. */
+  slot?: number;
+  hostLabel?: string;
+  recentAt?: ISODate;
   title: string;
   hostId: ID;
   image: string;
@@ -354,6 +370,8 @@ export interface LiveStream {
 export type ReportTarget = 'post' | 'comment' | 'user' | 'community' | 'listing' | 'stream';
 export interface Report {
   id: ID;
+  adminLabel?: string;
+  display?: { title: string; text?: string; image?: string };
   number: string;
   targetType: ReportTarget;
   targetId: ID;
@@ -538,6 +556,9 @@ export interface PlatformSettings {
   directMessaging: boolean;
   /** Enforced: only staff can sign in or make changes while on. */
   maintenanceMode: boolean;
+  /** Saved preferences; no email is sent in the beta, so they are not enforced yet. */
+  requireEmailVerification?: boolean;
+  enableNotifications?: boolean;
   /** Marketplace commission shown to sellers (percent). Recorded only; no payments are taken in the beta. */
   platformFeePercent: number;
   updatedAt: ISODate;
@@ -556,6 +577,8 @@ export interface AdminOverview {
   userGrowth: { label: string; value: number }[];
   activeUsers: { online: number; recent: number; inactive: number; total: number };
   content: { text: number; images: number; videos: number; streams: number };
+  recentContent: Record<string, { text: number; images: number; videos: number; streams: number }>;
+  uptime: string | null;
   activity: ActivityItem[];
   pending: { reports: number; events: number; communities: number; listings: number; messages: number };
 }

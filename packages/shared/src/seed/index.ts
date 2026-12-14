@@ -2,6 +2,7 @@ import { buildUsers, DEMO_CREDENTIALS } from './people.ts';
 import { buildArticles, buildCommunities, buildEvents, destinations, experiences } from './content.ts';
 import { buildSocial, DEFAULT_SETTINGS } from './social.ts';
 import { buildAdminSeed } from './admin.ts';
+import { applyReference } from './reference.ts';
 import type { Me } from '../types.ts';
 
 export { DEMO_CREDENTIALS } from './people.ts';
@@ -17,7 +18,7 @@ export function buildSeed(now = new Date()) {
   const social = buildSocial(now);
   const admin = buildAdminSeed(now);
   const extraUsers: Me[] = admin.users.map((u) => ({ ...u, settings: structuredClone(DEFAULT_SETTINGS), onboarded: true }));
-  return {
+  const seed = {
     communities: buildCommunities(now),
     events: buildEvents(now),
     articles: buildArticles(now),
@@ -29,6 +30,7 @@ export function buildSeed(now = new Date()) {
     posts: [...social.posts, ...admin.posts],
     notifications: [...social.notifications, ...admin.notifications],
   };
+  return applyReference(seed, now) as typeof seed & { demo_metrics: { id: string }[] };
 }
 
 export type Seed = ReturnType<typeof buildSeed>;

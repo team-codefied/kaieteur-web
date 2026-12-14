@@ -94,7 +94,7 @@ export default function App() {
         </Match>
         <Match when={true}>
           <Sidebar open={menu()} hidden={collapsed()} onClose={() => setMenu(false)} />
-          <div class={`min-h-full ${collapsed() ? '' : 'lg:pl-60'}`}>
+          <div class={`min-h-full ${collapsed() ? '' : 'lg:pl-[14.25rem]'}`}>
             <Topbar onMenu={toggleMenu} />
             <main class="mx-auto max-w-[1600px] px-4 py-5 md:px-6">
               <Show when={`visit-${visit()}`} keyed>

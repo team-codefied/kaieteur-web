@@ -1,6 +1,10 @@
 const nf = new Intl.NumberFormat('en-US');
 export const num = (n: number) => nf.format(n);
 export const compact = (n: number) => (Math.abs(n) >= 10000 ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : nf.format(n));
+/** 856, 1.2K, 12.4K */
+export const short = (n: number) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+/** A calendar day given as YYYY-MM-DD, without time-zone shifts. */
+export const ymd = (d: string) => date(`${d}T12:00:00`);
 export const money = (n: number, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 type DateFormat = 'MMM D, YYYY' | 'D MMM YYYY' | 'YYYY-MM-DD';
 let dateFormat: DateFormat = 'MMM D, YYYY';
@@ -29,7 +33,7 @@ export function ago(iso: string): string {
   }
   if (s < 60) return 'just now';
   const m = Math.round(s / 60);
-  if (m < 60) return `${m} min${m === 1 ? '' : 's'} ago`;
+  if (m < 60) return `${m} minute${m === 1 ? '' : 's'} ago`;
   const h = Math.round(m / 60);
   if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
   const d = Math.round(h / 24);

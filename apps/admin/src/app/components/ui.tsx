@@ -15,7 +15,7 @@ import Calendar from '@lucide/solid/icons/calendar';
 import CheckCircle from '@lucide/solid/icons/circle-check';
 import { mediaUrl } from '../lib/config.ts';
 import { answerConfirm, confirmState, toasts } from '../lib/ui.ts';
-import { cap, compact, daysAgo, today } from '../lib/format.ts';
+import { cap, daysAgo, num, today, ymd } from '../lib/format.ts';
 import { Sparkline } from './charts.tsx';
 
 // ── Identity ──────────────────────────────────────────────────────────
@@ -91,16 +91,20 @@ export function Change(props: { value: number | null | undefined; invert?: boole
   );
 }
 
-export function Kpi(props: { icon: JSX.Element; label: string; value: number | string; change?: number | null; spark?: number[]; sub?: string; invert?: boolean; tone?: 'red' }) {
+export function Kpi(props: { icon: JSX.Element; label: string; value: number | string; change?: number | null; spark?: number[]; sub?: string; invert?: boolean; tone?: 'red'; valueFirst?: boolean }) {
+  const value = () => <p class="whitespace-nowrap text-[1.3rem] font-semibold leading-tight text-ink-900 2xl:text-[1.45rem]">{typeof props.value === 'number' ? num(props.value) : props.value}</p>;
+  const label = () => <p class="text-[0.8rem] leading-snug text-ink-700">{props.label}</p>;
   return (
-    <div class="panel flex min-w-0 items-start gap-3 p-3.5 sm:p-4">
-      <span class={`hidden size-[3.4rem] shrink-0 place-items-center rounded-full sm:grid ${props.tone === 'red' ? 'bg-red-50 text-red-600' : 'bg-sand-200/80 text-forest-800'}`}>{props.icon}</span>
+    <div class="panel flex min-w-0 items-start gap-2.5 p-3 2xl:gap-3.5 2xl:p-4">
+      <span class={`hidden size-11 shrink-0 place-items-center rounded-full sm:grid 2xl:size-14 ${props.tone === 'red' ? 'bg-red-100/70 text-red-700' : 'bg-sand-200/80 text-forest-800'}`}>{props.icon}</span>
       <div class="min-w-0 flex-1">
-        <p class="truncate text-[0.82rem] text-ink-700">{props.label}</p>
-        <p class="mt-0.5 text-[1.55rem] font-semibold leading-tight text-ink-900">{typeof props.value === 'number' ? compact(props.value) : props.value}</p>
-        <Show when={props.change !== undefined}><div class="mt-1"><Change value={props.change} invert={props.invert} /><Show when={props.change != null && !props.spark}><p class="text-xs text-ink-500">vs previous 30 days</p></Show></div></Show>
+        <Show when={props.valueFirst} fallback={<>{label()}{value()}</>}>{value()}{label()}</Show>
+        <Show when={props.change != null}>
+          <div class="mt-1"><Change value={props.change} invert={props.invert} /></div>
+          <Show when={!props.spark}><p class="text-xs text-ink-500">vs last month</p></Show>
+        </Show>
         <Show when={props.sub}><p class="text-xs text-ink-500">{props.sub}</p></Show>
-        <Show when={props.spark && props.spark.length > 1}><Sparkline values={props.spark!} class="mt-1 h-7 w-full" /></Show>
+        <Show when={props.spark && props.spark.length > 1}><Sparkline values={props.spark!} class="mt-1 h-6 w-full" /></Show>
       </div>
     </div>
   );
@@ -188,7 +192,7 @@ export function DateRange(props: { from: string; to: string; onChange: (from: st
   const [err, setErr] = createSignal('');
   let fromEl!: HTMLInputElement;
   let toEl!: HTMLInputElement;
-  const label = () => (props.from || props.to ? `${props.from || '…'} → ${props.to || '…'}` : 'Any date');
+  const label = () => (props.from || props.to ? `${props.from ? ymd(props.from) : '…'} - ${props.to ? ymd(props.to) : '…'}` : 'Any date');
   return (
     <div class="relative">
       <button type="button" class="btn-outline" aria-expanded={(open()) ? 'true' : 'false'} onClick={() => setOpen(!open())}>
@@ -235,30 +239,29 @@ export function Table(props: { children: JSX.Element; minWidth?: number }) {
     </div>
   );
 }
-export const th = 'border-b border-line px-3 py-2.5 text-[0.76rem] font-medium text-ink-500 whitespace-nowrap';
-export const td = 'border-b border-line/70 px-3 py-2.5 align-middle';
+export const th = 'border-b border-line px-2 py-2.5 text-[0.76rem] font-medium text-ink-500 whitespace-nowrap';
+export const td = 'border-b border-line/70 px-2 py-2 align-middle';
 
 export function rowClass(selected: boolean) {
   return `cursor-pointer transition ${selected ? 'bg-forest-100/60' : 'hover:bg-cream-50'}`;
 }
 
 export function Pagination(props: { page: number; pages: number; total: number; pageSize: number; noun: string; onPage: (p: number) => void; onPageSize?: (n: number) => void }) {
+  /** 1 2 3 4 5 … last, keeping the current page in the middle of the run. */
   const numbers = () => {
     const { page, pages } = props;
-    const set = new Set([1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages));
-    const list = [...set].sort((a, b) => a - b);
-    const out: (number | '…')[] = [];
-    list.forEach((n, i) => {
-      if (i && n - list[i - 1]! > 1) out.push('…');
-      out.push(n);
-    });
-    return out;
+    if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1) as (number | '…')[];
+    const start = Math.min(Math.max(page - 2, 1), pages - 4);
+    const run: (number | '…')[] = Array.from({ length: 5 }, (_, i) => start + i);
+    if (start > 1) run.unshift(1, ...(start > 2 ? (['…'] as const) : []));
+    if (start + 4 < pages) run.push(...(start + 4 < pages - 1 ? (['…'] as const) : []), pages);
+    return run;
   };
   const from = () => (props.total ? (props.page - 1) * props.pageSize + 1 : 0);
   const to = () => Math.min(props.page * props.pageSize, props.total);
   return (
     <div class="flex flex-wrap items-center justify-between gap-3 px-1 pt-4 text-[0.82rem] text-ink-700">
-      <p>Showing {from()} to {to()} of {props.total} {props.noun}</p>
+      <p>Showing {from()} to {to()} of {num(props.total)} {props.noun}</p>
       <nav class="flex items-center gap-1" aria-label="Pagination">
         <button type="button" class="btn-outline btn-sm" disabled={props.page <= 1} aria-label="Previous page" onClick={() => props.onPage(props.page - 1)}><ChevronLeft size={15} /></button>
         <For each={numbers()}>

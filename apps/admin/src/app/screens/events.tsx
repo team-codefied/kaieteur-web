@@ -10,13 +10,24 @@ import Check from '@lucide/solid/icons/check';
 import Ban from '@lucide/solid/icons/ban';
 import MapPin from '@lucide/solid/icons/map-pin';
 import X from '@lucide/solid/icons/x';
+import Funnel from '@lucide/solid/icons/funnel';
+import Download from '@lucide/solid/icons/download';
+import Send from '@lucide/solid/icons/send';
+import Eye from '@lucide/solid/icons/eye';
+import UsersIcon from '@lucide/solid/icons/users';
+import Heart from '@lucide/solid/icons/heart';
+import Share from '@lucide/solid/icons/share-2';
+import Grid from '@lucide/solid/icons/layout-grid';
+import FileText from '@lucide/solid/icons/file-text';
+import ShieldCheck from '@lucide/solid/icons/shield-check';
 import { EVENT_TYPES, validateEvent, isValid, type AdminEvent, type EventInput, type EventStatus } from '@kaieteur/shared';
 import { api, me } from '../lib/session.ts';
-import { useList } from '../lib/list.ts';
+import { useList, useSelection } from '../lib/list.ts';
+import { downloadCsv, fetchAll } from '../lib/csv.ts';
 import { errorMessage, fieldErrors, useData } from '../lib/data.ts';
 import { confirm, toast } from '../lib/ui.ts';
 import { atLeast, here, setQuery } from '../lib/router.ts';
-import { date, dateTime, money, num, shortDay } from '../lib/format.ts';
+import { cap, date, dateTime, money, num, short, shortDay, time } from '../lib/format.ts';
 import { Avatar, Badge, DateRange, Empty, ErrorBox, Field, Kpi, KpiSkeleton, Modal, Pagination, Panel, RowMenu, SearchInput, Select, Side, SkeletonRows, Table, Tabs, Thumb, onMount, rowClass, td, th } from '../components/ui.tsx';
 import { AreaChart } from '../components/charts.tsx';
 import { ImagePicker } from '../components/pickers.tsx';
@@ -50,7 +61,7 @@ async function setStatus(e: Pick<AdminEvent, 'id' | 'title' | 'status'>, status:
 }
 
 export default function Events() {
-  const list = useList((q) => api.admin.events.list(q), { tab: 'all', q: '', type: '', country: '', from: '', to: '', sort: 'start' }, { preselect: true });
+  const list = useList((q) => api.admin.events.list(q), { tab: 'all', q: '', category: '', location: '', status: '', from: '', to: '', sort: 'newest' }, { preselect: true });
   const [editing, setEditing] = createSignal<AdminEvent | 'new' | null>(null);
   const [detailKey, setDetailKey] = createSignal(0);
   onMount(() => { if (here().query.get('new')) { setEditing('new'); setQuery('new', null); } });
@@ -59,62 +70,86 @@ export default function Events() {
     setDetailKey((n) => n + 1);
   };
 
-  const tabs = () => {
-    const c = list.data()?.counts ?? {};
-    return [
-      { id: 'all', label: 'All Events', count: c.all }, { id: 'upcoming', label: 'Upcoming', count: c.upcoming }, { id: 'ongoing', label: 'Ongoing', count: c.ongoing },
-      { id: 'past', label: 'Past', count: c.past }, { id: 'pending', label: 'Pending', count: c.pending }, { id: 'featured', label: 'Featured', count: c.featured }, { id: 'cancelled', label: 'Cancelled', count: c.cancelled },
-    ];
-  };
+  const tabs = () => [
+    { id: 'all', label: 'All Events' }, { id: 'upcoming', label: 'Upcoming' }, { id: 'ongoing', label: 'Ongoing' },
+    { id: 'past', label: 'Past Events' }, { id: 'pending', label: 'Pending Approval' }, { id: 'reported', label: 'Reported' },
+  ];
+  const sel = useSelection();
+  const [filtersOpen, setFiltersOpen] = createSignal(true);
+  const [dialog, setDialog] = createSignal<'categories' | 'guidelines' | null>(null);
+  const pageIds = () => (list.data()?.items ?? []).map((e) => e.id);
+  async function exportCsv() {
+    try {
+      const all = await fetchAll((page) => api.admin.events.list({ ...list.filters(), page, pageSize: 100 }));
+      const rows = sel.size() ? all.filter((e) => sel.has(e.id)) : all;
+      if (!downloadCsv(`kaieteur-events-${new Date().toISOString().slice(0, 10)}.csv`, rows.map((e) => ({ title: e.title, organiser: e.organizer?.name ?? '', starts: e.startDate, location: e.location.name, attendees: e.goingCount, status: e.status })))) toast('There are no events to export.', 'info');
+    } catch (e) {
+      toast(errorMessage(e), 'error');
+    }
+  }
 
   return (
     <>
-      <PageHeader title="Events" crumb="Events" subtitle="Approve, feature and manage trips and gatherings" actions={<button type="button" class="btn-primary" onClick={() => setEditing('new')}><Plus size={15} /> Create Event</button>} />
+      <PageHeader title="Events" crumb="Events" subtitle="Create, manage and grow events across Kaieteur" actions={<button type="button" class="btn-primary" onClick={() => setEditing('new')}><Plus size={15} /> Create Event</button>} />
 
-      <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Show when={list.data()?.kpis} fallback={<KpiSkeleton count={4} />}>
-          {(k) => (
-            <>
-              <Kpi icon={<CalendarDays size={22} />} label="Total Events" value={k().total.value} change={k().total.change} spark={k().total.spark} />
-              <Kpi icon={<CalendarClock size={22} />} label="Upcoming" value={k().upcoming} />
-              <Kpi icon={<CalendarCheck size={22} />} label="Completed" value={k().completed} />
-              <Kpi icon={<Clock size={22} />} label="Pending Approval" value={k().pending} tone={k().pending ? 'red' : undefined} />
-            </>
-          )}
-        </Show>
-      </div>
+      <div class="relative grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px] min-[1700px]:grid-cols-[minmax(0,1fr)_340px]">
+        <div class="min-w-0">
+        <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Show when={list.data()} fallback={<KpiSkeleton count={4} />}>
+            {(d) => (
+              <>
+                <Kpi valueFirst icon={<CalendarDays size={22} />} label="Total Events" value={d().kpis.total.value} change={d().kpis.total.change} />
+                <Kpi valueFirst icon={<UsersIcon size={22} />} label="Upcoming Events" value={d().kpis.upcoming} change={d().changes.upcoming} />
+                <Kpi valueFirst icon={<CalendarCheck size={22} />} label="Completed Events" value={d().kpis.completed} change={d().changes.completed} />
+                <Kpi valueFirst icon={<Clock size={22} />} label="Pending Approval" value={d().kpis.pending} change={d().changes.pending} />
+              </>
+            )}
+          </Show>
+        </div>
 
-      <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div class="mt-3">
         <Panel pad={false}>
-          <div class="border-b border-line px-5 py-3"><Tabs items={tabs()} value={list.f('tab')} onChange={(t) => list.set('tab', t)} /></div>
-          <div class="flex flex-wrap items-center gap-2 px-5 py-3">
-            <SearchInput value={list.f('q')} onSearch={(v) => list.set('q', v)} placeholder="Search title, place or organiser" />
-            <Select label="Type" value={list.f('type')} onChange={(v) => list.set('type', v)} placeholder="All types" options={EVENT_TYPES.map((t) => ({ value: t.id, label: t.label }))} />
-            <Select label="Country" value={list.f('country')} onChange={(v) => list.set('country', v)} placeholder="All countries" options={(list.data()?.countries ?? []).map((c) => ({ value: c, label: c }))} />
-            <DateRange from={list.f('from')} to={list.f('to')} allowEmpty onChange={(f, t) => { list.set('from', f); list.set('to', t); }} />
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
+            <Tabs items={tabs()} value={list.f('tab')} onChange={(t) => list.set('tab', t)} />
+            <div class="flex gap-2">
+              <button type="button" class="btn-outline" aria-expanded={filtersOpen() ? 'true' : 'false'} onClick={() => setFiltersOpen(!filtersOpen())}><Funnel size={15} /> Filter</button>
+              <button type="button" class="btn-outline" onClick={() => void exportCsv()}><Download size={15} /> Export{sel.size() ? ` (${sel.size()})` : ''}</button>
+            </div>
           </div>
-          <div class="px-5 pb-5">
+          <Show when={filtersOpen()}>
+            <div class="filters flex flex-wrap items-center gap-2 px-3 py-3">
+              <SearchInput value={list.f('q')} onSearch={(v) => list.set('q', v)} placeholder="Search events by title, organizer or location…" class="min-w-52 flex-1" />
+              <Select label="Category" value={list.f('category')} onChange={(v) => list.set('category', v)} placeholder="All Categories" options={(list.data()?.categories ?? []).map((c) => ({ value: c, label: c }))} />
+              <Select label="Location" value={list.f('location')} onChange={(v) => list.set('location', v)} placeholder="All Locations" options={(list.data()?.locations ?? []).map((c) => ({ value: c, label: c }))} />
+              <Select label="Status" value={list.f('status')} onChange={(v) => list.set('status', v)} placeholder="All Statuses" options={['published', 'scheduled', 'pending', 'featured', 'completed', 'cancelled', 'rejected'].map((s) => ({ value: s, label: cap(s) }))} />
+              <DateRange from={list.f('from')} to={list.f('to')} allowEmpty onChange={(f, t) => { list.set('from', f); list.set('to', t); }} />
+            </div>
+          </Show>
+          <div class="px-3 pb-4">
             <Show when={!list.error()} fallback={<ErrorBox message={list.error()!} onRetry={() => list.reload()} />}>
               <Show when={!list.loading() || list.data()} fallback={<SkeletonRows rows={8} height={52} />}>
                 <Show when={list.data()?.items.length} fallback={<Empty title="No events match" body="Try another tab, filter or date range." />}>
-                  <Table minWidth={760}>
-                    <thead><tr><th class={th}>Event</th><th class={th}>Type</th><th class={th}>Date</th><th class={th}>Organiser</th><th class={th}>Going</th><th class={th}>Price</th><th class={th}>Status</th><th class={th}><span class="sr-only">Actions</span></th></tr></thead>
-                    <tbody>
+                  <Table minWidth={660}>
+                    <thead><tr>
+                      <th class={`${th} w-7`}><input type="checkbox" aria-label="Select all on this page" checked={pageIds().length > 0 && pageIds().every((id) => sel.has(id))} onChange={(e) => sel.setAll(pageIds(), e.currentTarget.checked)} /></th>
+                      <th class={th}>Event</th><th class={th}>Organizer</th><th class={th}>Date & Time</th><th class={th}>Location</th><th class={th}>Attendees</th><th class={th}>Status</th><th class={th}>Actions</th>
+                    </tr></thead>
+                    <tbody class="text-[0.76rem]">
                       <For each={list.data()!.items}>
                         {(e) => (
                           <tr class={rowClass(list.selected() === e.id)} onClick={() => list.select(e.id)}>
+                            <td class={td} onClick={(ev) => ev.stopPropagation()}><input type="checkbox" aria-label={`Select ${e.title}`} checked={sel.has(e.id)} onChange={() => sel.toggle(e.id)} /></td>
                             <td class={td}>
-                              <span class="flex max-w-[20rem] items-center gap-3">
-                                <Thumb src={e.image} />
-                                <span class="min-w-0"><span class="flex items-center gap-1 font-medium"><span class="truncate">{e.title}</span><Show when={e.featured}><Star size={13} class="shrink-0 fill-gold-400 text-gold-500" /></Show></span><span class="block truncate text-xs text-ink-500">{e.location.name}{e.online ? '' : `, ${e.location.country}`}</span></span>
+                              <span class="flex items-center gap-2.5">
+                                <Thumb src={e.image} class="h-10 w-14" />
+                                <span class="block w-40 min-[1700px]:w-52"><span class="block truncate font-semibold">{e.title}</span><span class="block truncate text-[0.7rem] text-ink-500">{e.tag ?? typeLabel(e.type)}</span></span>
                               </span>
                             </td>
-                            <td class={`${td} text-ink-700`}>{typeLabel(e.type)}</td>
-                            <td class={`${td} whitespace-nowrap`}>{date(e.startDate)}</td>
-                            <td class={td}><span class="flex items-center gap-2 whitespace-nowrap"><Avatar src={e.organizer?.avatar} name={e.organizer?.name} size={24} />{e.organizer?.name ?? '—'}</span></td>
-                            <td class={`${td} whitespace-nowrap`}>{num(e.goingCount)} / {num(e.capacity)}</td>
-                            <td class={td}>{e.price.amount ? money(e.price.amount, e.price.currency) : 'Free'}</td>
-                            <td class={td}><Badge value={e.status} /></td>
+                            <td class={td}><span class="flex max-w-[7.5rem] items-center gap-1.5 leading-tight"><Avatar src={e.organizer?.avatar} name={e.organizer?.name} size={24} />{e.organizer?.name ?? '—'}</span></td>
+                            <td class={`${td} whitespace-nowrap`}>{date(e.startDate)}<span class="block text-ink-500">{time(e.startDate)}</span></td>
+                            <td class={td}><span class="flex items-center gap-1.5"><MapPin size={13} class="shrink-0" /><span class="block max-w-[9rem] leading-tight"><span class="block truncate">{e.location.name}</span><span class="block truncate text-ink-500">{e.location.region || (e.online ? '' : e.location.country)}</span></span></span></td>
+                            <td class={td}>{short(e.goingCount)}</td>
+                            <td class={td}><Badge value={e.adminLabel ?? e.status} tone={e.adminLabel === 'upcoming' ? 'blue' : e.adminLabel === 'featured' ? 'amber' : undefined} /></td>
                             <td class={`${td} text-right`}>
                               <RowMenu items={[
                                 { label: 'View details', onClick: () => list.select(e.id) },
@@ -137,6 +172,9 @@ export default function Events() {
           </div>
         </Panel>
 
+        </div>
+        </div>
+
         <Side>
           <Show when={list.selected()} fallback={<Panel><Empty title="Select an event" body="See RSVPs, attendees and approve or feature it." /></Panel>}>
             {(id) => (
@@ -145,8 +183,36 @@ export default function Events() {
               </Show>
             )}
           </Show>
+          <Show when={list.data()?.analytics}>{(a) => <EventAnalytics data={a()} />}</Show>
+          <Panel title="Quick Actions" class="!p-3">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="tool" onClick={() => setEditing('new')}><Plus size={14} /> Create Event</button>
+              <button type="button" class="tool" onClick={() => setDialog('categories')}><Grid size={14} /> Manage Categories</button>
+              <button type="button" class="tool" onClick={() => setDialog('guidelines')}><FileText size={14} /> Event Guidelines</button>
+              <button type="button" class="tool" onClick={() => list.set('tab', 'pending')}><ShieldCheck size={14} /> Moderate Events</button>
+            </div>
+          </Panel>
         </Side>
       </div>
+
+      <Show when={dialog() === 'categories'}>
+        <Modal open title="Event categories" onClose={() => setDialog(null)}>
+          <p class="mb-2 text-xs text-ink-500">Choose a category to show its events. Categories are set on each event.</p>
+          <ul class="space-y-1.5">
+            <For each={list.data()?.categories ?? []}>{(c) => <li><button type="button" class="tool" onClick={() => { list.set('category', c); setDialog(null); }}>{c}</button></li>}</For>
+          </ul>
+        </Modal>
+      </Show>
+      <Show when={dialog() === 'guidelines'}>
+        <Modal open title="Event guidelines" onClose={() => setDialog(null)}>
+          <ul class="list-disc space-y-2 pl-5 text-[0.86rem]">
+            <li>Events need a clear title, date, place and an organiser members can contact.</li>
+            <li>Outdoor trips should say how hard they are and what to bring.</li>
+            <li>Respect wildlife, protected areas and Indigenous communities.</li>
+            <li>No misleading prices, spam or unsafe activities. Reject anything that breaks these.</li>
+          </ul>
+        </Modal>
+      </Show>
 
       <Show when={editing()} keyed>
         {(e: AdminEvent | 'new') => <EventForm event={e === 'new' ? null : e} onClose={() => setEditing(null)} onSaved={(saved) => { setEditing(null); list.select(saved.id); reload(); }} />}
@@ -157,6 +223,7 @@ export default function Events() {
 
 function EventDetail(props: { id: string; onEdit: (e: AdminEvent) => void; onChanged: () => void; onDeleted: () => void; onClose: () => void }) {
   const d = useData(() => api.admin.events.get(props.id));
+  const [viewing, setViewing] = createSignal(false);
   async function remove(e: AdminEvent) {
     if (!(await confirm({ title: `Delete ${e.title}?`, body: 'The event and its RSVPs are deleted. This can\'t be undone. To keep a record, cancel it instead.', confirm: 'Delete event', danger: true }))) return;
     try {
@@ -172,63 +239,72 @@ function EventDetail(props: { id: string; onEdit: (e: AdminEvent) => void; onCha
       <Show when={d.data()} fallback={<Panel><SkeletonRows rows={6} /></Panel>}>
         {(x) => (
           <>
-            <Panel pad={false}>
-              <div class="relative">
-                <img src={mediaUrl(x().event.image)} alt="" class="h-36 w-full rounded-t-2xl object-cover" />
-                <button type="button" class="absolute right-2 top-2 grid size-7 place-items-center rounded-md bg-white/90 hover:bg-white" aria-label="Close details" onClick={props.onClose}><X size={16} /></button>
+            <Panel class="!p-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-sans text-[1.02rem] font-semibold">{x().event.featured ? 'Featured Event' : 'Event Details'}</h2>
+                <span class="flex items-center gap-1">
+                  <button type="button" class="btn-outline btn-sm" onClick={() => props.onEdit(x().event)}><Pencil size={13} /> Edit</button>
+                  <RowMenu label="More about this event" items={[
+                    { label: 'Approve', hidden: x().event.status !== 'pending', onClick: () => void setStatus(x().event, 'published', props.onChanged) },
+                    { label: 'Reject', danger: true, hidden: x().event.status !== 'pending', onClick: () => void setStatus(x().event, 'rejected', props.onChanged) },
+                    { label: x().event.featured ? 'Remove from featured' : 'Feature', hidden: x().event.status !== 'published', onClick: async () => { try { await api.admin.events.update(props.id, { featured: !x().event.featured }); toast(x().event.featured ? 'No longer featured.' : 'Event featured.'); props.onChanged(); } catch (err) { toast(errorMessage(err), 'error'); } } },
+                    { label: 'Cancel event', danger: true, hidden: !['published', 'scheduled'].includes(x().event.status), onClick: () => void setStatus(x().event, 'cancelled', props.onChanged) },
+                    { label: 'Republish', hidden: !['cancelled', 'rejected'].includes(x().event.status), onClick: () => void setStatus(x().event, 'published', props.onChanged) },
+                    { label: 'Delete event', danger: true, hidden: !atLeast(me()?.role, 'admin'), onClick: () => void remove(x().event) },
+                    { label: 'Close panel', onClick: props.onClose },
+                  ]} />
+                </span>
               </div>
-              <div class="p-5">
-                <div class="flex flex-wrap gap-1.5"><Badge value={x().event.status} /><Badge value="t" tone="gray" label={typeLabel(x().event.type)} /><Show when={x().event.featured}><Badge value="featured" /></Show></div>
-                <p class="mt-2 text-lg font-semibold leading-snug">{x().event.title}</p>
-                <p class="mt-1 text-[0.84rem] text-ink-700">{dateTime(x().event.startDate)} → {dateTime(x().event.endDate)}</p>
-                <p class="mt-1 flex items-center gap-1 text-[0.84rem] text-ink-700"><MapPin size={14} /> {x().event.online ? 'Online' : `${x().event.location.name}, ${x().event.location.country}`}</p>
-                <p class="mt-3 line-clamp-4 text-[0.84rem] text-ink-700">{x().event.description}</p>
-                <div class="mt-4 grid grid-cols-3 divide-x divide-line rounded-xl border border-line text-center text-[0.8rem]">
-                  <div class="py-2"><p class="font-semibold">{num(x().event.goingCount)}</p><p class="text-ink-500">Going</p></div>
-                  <div class="py-2"><p class="font-semibold">{num(x().event.interestedCount)}</p><p class="text-ink-500">Interested</p></div>
-                  <div class="py-2"><p class="font-semibold">{num(x().event.capacity)}</p><p class="text-ink-500">Capacity</p></div>
-                </div>
-                <div class="mt-4 grid grid-cols-2 gap-2">
-                  <Show when={x().event.status === 'pending'}>
-                    <button type="button" class="btn-primary" onClick={() => void setStatus(x().event, 'published', props.onChanged)}><Check size={14} /> Approve</button>
-                    <button type="button" class="btn-danger" onClick={() => void setStatus(x().event, 'rejected', props.onChanged)}><X size={14} /> Reject</button>
-                  </Show>
-                  <Show when={x().event.status === 'published'}>
-                    <button type="button" class="btn-outline" onClick={async () => { try { await api.admin.events.update(props.id, { featured: !x().event.featured }); toast(x().event.featured ? 'No longer featured.' : 'Event featured.'); props.onChanged(); } catch (err) { toast(errorMessage(err), 'error'); } }}>
-                      <Star size={14} /> {x().event.featured ? 'Unfeature' : 'Feature'}
-                    </button>
-                  </Show>
-                  <button type="button" class="btn-outline" onClick={() => props.onEdit(x().event)}><Pencil size={14} /> Edit</button>
-                  <Show when={['published', 'scheduled'].includes(x().event.status)}>
-                    <button type="button" class="btn-danger" onClick={() => void setStatus(x().event, 'cancelled', props.onChanged)}><Ban size={14} /> Cancel event</button>
-                  </Show>
-                  <Show when={['cancelled', 'rejected'].includes(x().event.status)}>
-                    <button type="button" class="btn-outline" onClick={() => void setStatus(x().event, 'published', props.onChanged)}>Republish</button>
-                  </Show>
-                  <Show when={atLeast(me()?.role, 'admin')}>
-                    <button type="button" class="btn-ghost col-span-2 text-red-600" onClick={() => void remove(x().event)}>Delete event</button>
-                  </Show>
-                </div>
+              <img src={mediaUrl(x().event.image)} alt="" class="mt-2 h-32 w-full rounded-lg object-cover" />
+              <div class="mt-2 flex items-start justify-between gap-2"><p class="text-[1rem] font-semibold leading-snug">{x().event.title}</p><Badge value={x().event.adminLabel ?? x().event.status} /></div>
+              <p class="mt-1 flex flex-wrap gap-x-4 text-[0.78rem] text-ink-700"><span>{date(x().event.startDate)}</span><span>{time(x().event.startDate)} - {time(x().event.endDate)}</span></p>
+              <p class="mt-1 flex items-center gap-1 text-[0.78rem] text-ink-700"><MapPin size={13} /> {x().event.location.name}{x().event.location.region ? `, ${x().event.location.region}` : ''}</p>
+              <p class="mt-2 line-clamp-4 text-[0.78rem] text-ink-700">{x().event.description}</p>
+              <div class="mt-3 grid grid-cols-3 divide-x divide-line text-[0.72rem]">
+                <For each={[[UsersIcon, x().event.goingCount, 'Attendees'], [Heart, x().event.interestedCount, 'Interested'], [Share, x().event.shares ?? 0, 'Shares']] as const}>
+                  {([Icon, v, l]) => <div class="flex items-center justify-center gap-1.5"><span class="grid size-7 place-items-center rounded-full bg-sand-200/80 text-forest-800"><Icon size={14} /></span><span><b class="block text-[0.9rem]">{short(v)}</b><span class="text-ink-500">{l}</span></span></div>}
+                </For>
+              </div>
+              <div class="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" class="btn-primary" onClick={() => setViewing(true)}><Send size={14} /> View Event</button>
+                <button type="button" class="btn-outline" onClick={() => props.onEdit(x().event)}><Pencil size={14} /> Edit Event</button>
               </div>
             </Panel>
-            <Panel title="RSVPs, last 30 days">
-              <AreaChart labels={x().series.map((p) => p.label)} series={[{ name: 'RSVPs', values: x().series.map((p) => p.value), color: '#1d5a47' }]} labelFormat={shortDay} ariaLabel="RSVPs over the last 30 days" />
-            </Panel>
-            <Panel title={`Attendees (${x().attendees.length})`}>
-              <Show when={x().attendees.length} fallback={<p class="text-[0.84rem] text-ink-500">No RSVPs yet.</p>}>
-                <ul class="space-y-2">
-                  <For each={x().attendees}>
-                    {(a) => (
-                      <li><a href={`#/users?id=${a.id}`} class="flex items-center gap-2.5 rounded-lg px-1 py-1 hover:bg-cream-50"><Avatar src={a.avatar} name={a.name} size={28} /><span class="flex-1 truncate text-[0.86rem]">{a.name}</span><Badge value={a.status} tone={a.status === 'going' ? 'green' : 'gray'} /></a></li>
-                    )}
-                  </For>
-                </ul>
-              </Show>
-            </Panel>
+            <Show when={viewing()}>
+              <Modal open wide title={x().event.title} onClose={() => setViewing(false)}>
+                <img src={mediaUrl(x().event.image)} alt="" class="h-48 w-full rounded-lg object-cover" />
+                <p class="mt-3 text-[0.84rem]">{dateTime(x().event.startDate)} to {dateTime(x().event.endDate)} · {x().event.location.name} · {x().event.price.amount ? money(x().event.price.amount, x().event.price.currency) : 'Free'}</p>
+                <p class="mt-2 text-[0.86rem] text-ink-700">{x().event.description}</p>
+                <p class="mt-2 text-[0.82rem] text-ink-500">{num(x().event.goingCount)} going of {num(x().event.capacity)} places · organised by {x().event.organizer?.name ?? 'Unknown'}</p>
+                <p class="mt-4 text-[0.9rem] font-semibold">RSVPs, last 30 days</p>
+                <AreaChart labels={x().series.map((p) => p.label)} series={[{ name: 'RSVPs', values: x().series.map((p) => p.value), color: '#1d5a47' }]} labelFormat={shortDay} ariaLabel="RSVPs over the last 30 days" />
+                <p class="mt-3 text-[0.9rem] font-semibold">Attendees</p>
+                <Show when={x().attendees.length} fallback={<p class="text-[0.84rem] text-ink-500">No app RSVPs yet.</p>}>
+                  <ul class="space-y-2">
+                    <For each={x().attendees}>{(a) => <li><a href={`#/users?id=${a.id}`} class="flex items-center gap-2.5 rounded-lg px-1 py-1 hover:bg-cream-50"><Avatar src={a.avatar} name={a.name} size={28} /><span class="flex-1 truncate text-[0.86rem]">{a.name}</span><Badge value={a.status} tone={a.status === 'going' ? 'green' : 'gray'} /></a></li>}</For>
+                  </ul>
+                </Show>
+              </Modal>
+            </Show>
           </>
         )}
       </Show>
     </Show>
+  );
+}
+
+function EventAnalytics(props: { data: any }) {
+  const [points, setPoints] = createSignal(30);
+  const cells = () => [[Eye, props.data.views, 'Event Views', props.data.change.views], [UsersIcon, props.data.attendees, 'Attendees', props.data.change.attendees], [Heart, props.data.interested, 'Interested', props.data.change.interested], [Share, props.data.shares, 'Shares', props.data.change.shares]] as const;
+  return (
+    <Panel title="Event Analytics" class="!p-3" action={<Select label="Period" value={String(points())} onChange={(v) => setPoints(Number(v))} class="!w-[8.6rem] shrink-0 py-1 text-xs" options={[{ value: '30', label: 'Last 30 Days' }, { value: '14', label: 'Last 14 Days' }, { value: '7', label: 'Last 7 Days' }]} />}>
+      <div class="grid grid-cols-4 gap-1 text-[0.68rem]">
+        <For each={cells()}>
+          {([Icon, v, l, c]) => <div><p class="flex items-center gap-1 text-[0.82rem] font-semibold"><Icon size={12} />{short(v)}</p><p class="text-ink-500">{l}</p><p class="font-semibold text-emerald-700">+{c}%</p></div>}
+        </For>
+      </div>
+      <AreaChart labels={props.data.series.slice(-points()).map((_: number, i: number) => `Day ${30 - points() + i + 1}`)} series={[{ name: 'Views', values: props.data.series.slice(-points()), color: '#1d5a47' }]} ariaLabel="Event views over the period" />
+    </Panel>
   );
 }
 

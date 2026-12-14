@@ -1,4 +1,6 @@
 import { createSignal, For, Show } from 'solid-js';
+import { DemoReport } from './analytics-demo.tsx';
+import { here } from '../lib/router.ts';
 import Users from '@lucide/solid/icons/users';
 import Eye from '@lucide/solid/icons/eye';
 import Heart from '@lucide/solid/icons/heart';
@@ -25,8 +27,18 @@ const TOP = {
 type TopKey = keyof typeof TOP;
 
 export default function Analytics() {
-  const [from, setFrom] = createSignal(daysAgo(29));
-  const [to, setTo] = createSignal(today());
+  // The sample report covers September 2026; the date picker opens on that month.
+  const sample = useData(() => api.admin.analytics({}));
+  return (
+    <Show when={!sample.loading() || sample.data()} fallback={<div class="panel h-72 p-5"><div class="skeleton h-full" /></div>}>
+      <Show when={sample.data()?.demo} fallback={<LiveAnalytics />}>{(demo) => <DemoReport demo={demo()} />}</Show>
+    </Show>
+  );
+}
+
+function LiveAnalytics() {
+  const [from, setFrom] = createSignal(here().query.get('from') ?? daysAgo(29));
+  const [to, setTo] = createSignal(here().query.get('to') ?? today());
   const [top, setTop] = createSignal<TopKey>('posts');
   const d = useData(() => api.admin.analytics({ from: from(), to: to() }), () => `${from()}|${to()}`);
 

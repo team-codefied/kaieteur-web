@@ -2,7 +2,7 @@ import { buildSeed, DEMO_CREDENTIALS } from '@kaieteur/shared/seed';
 import type { Store } from './db.ts';
 import { hashPassword, type Credential } from './auth.ts';
 
-export const SEED_VERSION = '3';
+export const SEED_VERSION = '5';
 
 /** Seeds an empty database (or one with an older seed version). Never touches user-created data otherwise. */
 export async function ensureSeeded(store: Store, now = new Date()) {

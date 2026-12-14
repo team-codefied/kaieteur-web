@@ -10,6 +10,9 @@ import type {
 import type { AdInput, AdminUserInput, CommunityInput, ContactInput, EventInput, FieldErrors, ListingInput, PostInput, ProfileInput, RegisterInput, StreamInput } from './validation.ts';
 
 type Counts = Record<string, number>;
+type Changes = Record<string, number | null>;
+/** Sections of the demo dataset's report figures; null on a real database. */
+type DemoData = any;
 type Point = { label: string; value: number };
 type Mini = Pick<PublicUser, 'id' | 'name' | 'username' | 'avatar'>;
 export interface SearchHit { id: string; title: string; subtitle: string; image?: string }
@@ -221,23 +224,27 @@ export function createApiClient(opts: ClientOptions) {
     // ── Admin dashboard (Phase 3) ─────────────────────────────────────
     admin: {
       overview: () => get<AdminOverview>('/api/admin/overview'),
+      ads: {
+        list: () => get<(Ad & { owner?: Mini })[]>('/api/admin/ads'),
+        update: (id: string, status: 'active' | 'rejected' | 'ended') => patch<Ad>(`/api/admin/ads/${enc(id)}`, { status }),
+      },
       activity: (limit = 30) => get<ActivityItem[]>('/api/admin/activity', { limit }),
       search: (q: string) => get<Record<'users' | 'posts' | 'communities' | 'events' | 'listings', SearchHit[]>>('/api/admin/search', { q }),
       users: {
-        list: (q?: Query) => get<Paged<AdminUser> & { counts: Counts; countries: string[]; kpis: { total: Trend; active: number; newUsers: number; inactive: number; reported: number; banned: number } }>('/api/admin/users', q),
+        list: (q?: Query) => get<Paged<AdminUser> & { counts: Counts; countries: string[]; changes: Changes; kpis: { total: Trend; active: number; newUsers: number; inactive: number; reported: number; banned: number } }>('/api/admin/users', q),
         get: (id: string) => get<{ user: AdminUser; stats: { posts: number; comments: number; followers: number; following: number }; posts: AdminPost[]; reports: AdminReport[]; activity: ActivityItem[] }>(`/api/admin/users/${enc(id)}`),
         create: (i: AdminUserInput) => post<AdminUser>('/api/admin/users', i),
         update: (id: string, i: Partial<AdminUserInput> & { verified?: boolean }) => patch<AdminUser>(`/api/admin/users/${enc(id)}`, i),
         ban: (id: string, on: boolean) => post<AdminUser>(`/api/admin/users/${enc(id)}/${on ? 'ban' : 'unban'}`),
       },
       posts: {
-        list: (q?: Query) => get<Paged<AdminPost> & { counts: Counts; types: Counts; kpis: { total: Trend; published: number; pending: number; flagged: number; removed: number } }>('/api/admin/posts', q),
+        list: (q?: Query) => get<Paged<AdminPost> & { counts: Counts; types: Counts; changes: Changes; communities: string[]; kpis: { total: Trend; published: number; pending: number; flagged: number; removed: number } }>('/api/admin/posts', q),
         get: (id: string) => get<{ post: AdminPost; comments: (Comment & { author?: Pick<PublicUser, 'id' | 'name' | 'username' | 'avatar'> })[] }>(`/api/admin/posts/${enc(id)}`),
         update: (id: string, i: { status?: Post['status']; text?: string }) => patch<AdminPost>(`/api/admin/posts/${enc(id)}`, i),
         remove: (id: string) => del<{ ok: true }>(`/api/admin/posts/${enc(id)}`),
       },
       communities: {
-        list: (q?: Query) => get<Paged<AdminCommunity> & { counts: Counts; kpis: { total: Trend; active: number; pending: number; reported: number } }>('/api/admin/communities', q),
+        list: (q?: Query) => get<Paged<AdminCommunity> & { counts: Counts; changes: Changes; analytics: DemoData; kpis: { total: Trend; active: number; pending: number; reported: number } }>('/api/admin/communities', q),
         get: (id: string) => get<{ community: AdminCommunity; members: (Mini & { role: string; joinedAt: string })[]; requests: (Mini & { requestedAt: string })[]; stats: { members: number; posts: number; postsToday: number } }>(`/api/admin/communities/${enc(id)}`),
         create: (i: CommunityInput) => post<AdminCommunity>('/api/admin/communities', i),
         update: (id: string, i: Partial<CommunityInput> & { status?: Community['status']; featured?: boolean }) => patch<AdminCommunity>(`/api/admin/communities/${enc(id)}`, i),
@@ -246,14 +253,14 @@ export function createApiClient(opts: ClientOptions) {
         announce: (id: string, text: string) => post<{ ok: true; sent: number }>(`/api/admin/communities/${enc(id)}/announce`, { text }),
       },
       events: {
-        list: (q?: Query) => get<Paged<AdminEvent> & { counts: Counts; countries: string[]; kpis: { total: Trend; upcoming: number; completed: number; pending: number } }>('/api/admin/events', q),
+        list: (q?: Query) => get<Paged<AdminEvent> & { counts: Counts; countries: string[]; changes: Changes; analytics: DemoData; categories: string[]; locations: string[]; kpis: { total: Trend; upcoming: number; completed: number; pending: number } }>('/api/admin/events', q),
         get: (id: string) => get<{ event: AdminEvent; series: Point[]; attendees: (Mini & { status: string })[] }>(`/api/admin/events/${enc(id)}`),
         create: (i: EventInput) => post<AdminEvent>('/api/admin/events', i),
         update: (id: string, i: Partial<EventInput> & { status?: KEvent['status']; featured?: boolean }) => patch<AdminEvent>(`/api/admin/events/${enc(id)}`, i),
         remove: (id: string) => del<{ ok: true }>(`/api/admin/events/${enc(id)}`),
       },
       listings: {
-        list: (q?: Query) => get<Paged<AdminListing> & { counts: Counts; locations: string[]; kpis: { total: Trend; active: number; sold: number; sellers: number }; overview: { series: Point[]; views: number; orders: number; revenue: number }; topCategories: { category: string; count: number }[] }>('/api/admin/listings', q),
+        list: (q?: Query) => get<Paged<AdminListing> & { changes: Changes; demo: DemoData; counts: Counts; locations: string[]; kpis: { total: Trend; active: number; sold: number; sellers: number }; overview: { series: Point[]; views: number; orders: number; revenue: number }; topCategories: { category: string; count: number }[] }>('/api/admin/listings', q),
         create: (i: ListingInput & { sellerId?: string }) => post<AdminListing>('/api/admin/listings', i),
         update: (id: string, i: Partial<ListingInput> & { status?: Listing['status'] }) => patch<AdminListing>(`/api/admin/listings/${enc(id)}`, i),
         remove: (id: string) => del<{ ok: true }>(`/api/admin/listings/${enc(id)}`),
@@ -275,8 +282,8 @@ export function createApiClient(opts: ClientOptions) {
         act: (id: string, action: 'approve' | 'remove' | 'escalate' | 'dismiss' | 'review', note?: string) => post<AdminReport>(`/api/admin/reports/${enc(id)}/action`, { action, note }),
         note: (id: string, note: string) => post<AdminReport>(`/api/admin/reports/${enc(id)}/notes`, { note }),
       },
-      analytics: (q: { from?: string; to?: string }) => get<AdminAnalytics>('/api/admin/analytics', q),
-      monetization: (q: { from?: string; to?: string }) => get<AdminMonetization>('/api/admin/monetization', q),
+      analytics: (q: { from?: string; to?: string }) => get<AdminAnalytics & { demo: DemoData }>('/api/admin/analytics', q),
+      monetization: (q: { from?: string; to?: string }) => get<AdminMonetization & { demo: DemoData }>('/api/admin/monetization', q),
       notifications: {
         list: (q?: Query) => get<Paged<NotificationView> & { counts: Counts; archived: number }>('/api/admin/notifications', q),
         update: (id: string, i: { read?: boolean; archived?: boolean }) => patch<Notification>(`/api/admin/notifications/${enc(id)}`, i),

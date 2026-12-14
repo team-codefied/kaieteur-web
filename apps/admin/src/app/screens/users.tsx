@@ -12,6 +12,14 @@ import MapPin from '@lucide/solid/icons/map-pin';
 import BadgeCheck from '@lucide/solid/icons/badge-check';
 import Pencil from '@lucide/solid/icons/pencil';
 import X from '@lucide/solid/icons/x';
+import Clock from '@lucide/solid/icons/clock';
+import Funnel from '@lucide/solid/icons/funnel';
+import User from '@lucide/solid/icons/user';
+import AtSign from '@lucide/solid/icons/at-sign';
+import CalendarDays from '@lucide/solid/icons/calendar-days';
+import Globe from '@lucide/solid/icons/globe';
+import Send from '@lucide/solid/icons/send';
+import ShieldCheck from '@lucide/solid/icons/shield-check';
 import { validateAdminUser, isValid, type AdminUser, type AdminUserInput, type Role } from '@kaieteur/shared';
 import { api, me } from '../lib/session.ts';
 import { useList, useSelection } from '../lib/list.ts';
@@ -20,7 +28,7 @@ import { confirm, toast } from '../lib/ui.ts';
 import { here, setQuery } from '../lib/router.ts';
 import { ago, cap, date, num, place } from '../lib/format.ts';
 import { downloadCsv, fetchAll } from '../lib/csv.ts';
-import { Avatar, Badge, Empty, ErrorBox, Field, Kpi, KpiSkeleton, Modal, Pagination, Panel, RowMenu, SearchInput, Select, Side, SkeletonRows, Table, Tabs, onMount, rowClass, td, th } from '../components/ui.tsx';
+import { Avatar, Badge, Empty, ErrorBox, Field, Kpi, KpiSkeleton, Modal, Pagination, Panel, RowMenu, SearchInput, Select, Side, SkeletonRows, Table, Tabs, Thumb, onMount, rowClass, td, th } from '../components/ui.tsx';
 import { PageHeader } from '../components/shell.tsx';
 import { ActivityList } from './overview.tsx';
 
@@ -35,9 +43,10 @@ const toRow = (u: AdminUser) => ({ id: u.id, name: u.name, username: u.username,
 const assignable = () => ROLES.filter((r) => me()?.role === 'owner' || (r.value !== 'admin' && r.value !== 'owner'));
 
 export default function Users() {
-  const list = useList((q) => api.admin.users.list(q), { tab: 'all', q: '', role: '', country: '', sort: 'newest' }, { preselect: true });
+  const list = useList((q) => api.admin.users.list(q), { tab: 'all', q: '', role: '', status: '', country: '', sort: 'newest' }, { preselect: true });
   const sel = useSelection();
   const [editing, setEditing] = createSignal<AdminUser | 'new' | null>(null);
+  const [filtersOpen, setFiltersOpen] = createSignal(true);
   onMount(() => { if (here().query.get('new')) { setEditing('new'); setQuery('new', null); } });
 
   const [detailKey, setDetailKey] = createSignal(0);
@@ -71,35 +80,29 @@ export default function Users() {
     reload();
   }
 
-  const tabs = () => {
-    const c = list.data()?.counts ?? {};
-    return [
-      { id: 'all', label: 'All Users', count: c.all }, { id: 'active', label: 'Active', count: c.active ?? 0 }, { id: 'pending', label: 'Pending', count: c.pending ?? 0 },
-      { id: 'inactive', label: 'Inactive', count: c.inactive ?? 0 }, { id: 'reported', label: 'Reported', count: c.reported ?? 0 }, { id: 'banned', label: 'Banned', count: c.banned ?? 0 },
-    ];
-  };
+  const tabs = () => [
+    { id: 'all', label: 'All Users' }, { id: 'active', label: 'Active' }, { id: 'inactive', label: 'Inactive' },
+    { id: 'pending', label: 'Pending Verification' }, { id: 'reported', label: 'Reported' }, { id: 'banned', label: 'Banned' },
+  ];
   const pageIds = () => (list.data()?.items ?? []).map((u) => u.id);
   const allChecked = () => pageIds().length > 0 && pageIds().every((id) => sel.has(id));
 
   return (
     <>
-      <PageHeader title="Users" crumb="Users" subtitle="Manage and monitor all platform users" actions={
-        <>
-          <button type="button" class="btn-outline" onClick={() => void exportCsv(false)}><Download size={15} /> Export</button>
-          <button type="button" class="btn-primary" onClick={() => setEditing('new')}><UserPlus size={15} /> Add User</button>
-        </>
+      <PageHeader title="Users" crumb="Users" subtitle="Manage and grow the Kaieteur community" slogan={'A GLOBAL COMMUNITY\nFOR A BRIGHTER TOMORROW'} actions={
+        <button type="button" class="btn-primary" onClick={() => setEditing('new')}><UserPlus size={15} /> Add New User</button>
       } />
 
-      <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3 2xl:grid-cols-6">
-        <Show when={list.data()?.kpis} fallback={<KpiSkeleton count={6} />}>
-          {(k) => (
+      <div class="relative grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        <Show when={list.data()} fallback={<KpiSkeleton count={6} />}>
+          {(d) => (
             <>
-              <Kpi icon={<UsersIcon size={22} />} label="Total Users" value={k().total.value} change={k().total.change} />
-              <Kpi icon={<UserCheck size={22} />} label="Active Users" value={k().active} sub="Status active" />
-              <Kpi icon={<UserPlus size={22} />} label="New Users" value={k().newUsers} sub="Joined in the last 30 days" />
-              <Kpi icon={<UserX size={22} />} label="Inactive Users" value={k().inactive} sub="Deactivated accounts" />
-              <Kpi icon={<Flag size={22} />} label="Reported Users" value={k().reported} sub="With at least one report" tone="red" />
-              <Kpi icon={<Ban size={22} />} label="Banned Users" value={k().banned} sub="Can't sign in" tone="red" />
+              <Kpi icon={<UsersIcon size={22} />} label="Total Users" value={d().kpis.total.value} change={d().kpis.total.change} />
+              <Kpi icon={<UserCheck size={22} />} label="Active Users" value={d().kpis.active} change={d().changes.active} />
+              <Kpi icon={<UserPlus size={22} />} label="New Users" value={d().kpis.newUsers} change={d().changes.newUsers} />
+              <Kpi icon={<Clock size={22} />} label="Inactive Users" value={d().kpis.inactive} change={d().changes.inactive} />
+              <Kpi icon={<Flag size={22} />} label="Reported Users" value={d().kpis.reported} change={d().changes.reported} />
+              <Kpi icon={<ShieldCheck size={22} />} label="Banned Users" value={d().kpis.banned} change={d().changes.banned} invert />
             </>
           )}
         </Show>
@@ -107,15 +110,24 @@ export default function Users() {
 
       <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Panel pad={false}>
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
             <Tabs items={tabs()} value={list.f('tab')} onChange={(t) => list.set('tab', t)} />
+            <div class="flex gap-2">
+              <button type="button" class="btn-outline" onClick={() => void exportCsv(false)}><Download size={15} /> Export</button>
+              <button type="button" class="btn-outline" aria-expanded={filtersOpen() ? 'true' : 'false'} onClick={() => setFiltersOpen(!filtersOpen())}><Funnel size={15} /> Filter</button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 px-5 py-3">
-            <SearchInput value={list.f('q')} onSearch={(v) => list.set('q', v)} placeholder="Search by name, username or email" />
-            <Select label="Role" value={list.f('role')} onChange={(v) => list.set('role', v)} placeholder="All roles" options={ROLES} />
-            <Select label="Country" value={list.f('country')} onChange={(v) => list.set('country', v)} placeholder="All countries" options={(list.data()?.countries ?? []).map((c) => ({ value: c, label: c }))} />
-            <Select label="Sort" value={list.f('sort')} onChange={(v) => list.set('sort', v)} options={[{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }, { value: 'active', label: 'Recently active' }, { value: 'name', label: 'Name A–Z' }]} />
-          </div>
+          <Show when={filtersOpen()}>
+            <div class="filters flex flex-wrap items-center gap-2 px-3 py-3">
+              <SearchInput value={list.f('q')} onSearch={(v) => list.set('q', v)} placeholder="Search users by name, email or username…" class="min-w-52 flex-1" />
+              <Select label="Role" value={list.f('role')} onChange={(v) => list.set('role', v)} placeholder="All Roles" options={ROLES} />
+              <Select label="Status" value={list.f('status')} onChange={(v) => list.set('status', v)} placeholder="All Statuses" options={STATUSES.map((s) => ({ value: s, label: cap(s) }))} />
+              <Select label="Country" value={list.f('country')} onChange={(v) => list.set('country', v)} placeholder="All Countries" options={(list.data()?.countries ?? []).map((c) => ({ value: c, label: c }))} />
+              <label class="flex items-center gap-1.5 text-[0.82rem] text-ink-700">Sort by
+                <Select label="Sort" value={list.f('sort')} onChange={(v) => list.set('sort', v)} options={[{ value: 'newest', label: 'Newest First' }, { value: 'oldest', label: 'Oldest First' }, { value: 'active', label: 'Recently Active' }, { value: 'name', label: 'Name A–Z' }]} />
+              </label>
+            </div>
+          </Show>
           <Show when={sel.size()}>
             <div class="mx-5 mb-2 flex flex-wrap items-center gap-2 rounded-lg bg-forest-100/60 px-3 py-2 text-[0.84rem]">
               <span class="font-medium">{sel.size()} selected</span>
@@ -124,32 +136,32 @@ export default function Users() {
               <button type="button" class="btn-ghost btn-sm ml-auto" onClick={() => sel.clear()}><X size={13} /> Clear</button>
             </div>
           </Show>
-          <div class="px-5 pb-5">
+          <div class="px-3 pb-4">
             <Show when={!list.error()} fallback={<ErrorBox message={list.error()!} onRetry={() => list.reload()} />}>
               <Show when={!list.loading() || list.data()} fallback={<SkeletonRows rows={8} />}>
                 <Show when={list.data()?.items.length} fallback={<Empty title="No users match" body="Try a different tab, search or filter." />}>
-                  <Table minWidth={760}>
+                  <Table minWidth={680}>
                     <thead>
                       <tr>
-                        <th class={`${th} w-8`}><input type="checkbox" aria-label="Select all on this page" checked={allChecked()} onChange={(e) => sel.setAll(pageIds(), e.currentTarget.checked)} /></th>
-                        <th class={th}>User</th><th class={th}>Email</th><th class={th}>Role</th><th class={th}>Status</th><th class={th}>Country</th><th class={th}>Joined</th><th class={th}>Last active</th><th class={th}><span class="sr-only">Actions</span></th>
+                        <th class={`${th} w-7`}><input type="checkbox" aria-label="Select all on this page" checked={allChecked()} onChange={(e) => sel.setAll(pageIds(), e.currentTarget.checked)} /></th>
+                        <th class={th}>User</th><th class={th}>Username</th><th class={th}>Email</th><th class={th}>Role</th><th class={th}>Status</th><th class={th}>Joined</th><th class={th}>Last Active</th><th class={th}>Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="text-[0.78rem]">
                       <For each={list.data()!.items}>
                         {(u) => (
                           <tr class={rowClass(list.selected() === u.id)} onClick={() => list.select(u.id)}>
                             <td class={td} onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${u.name}`} checked={sel.has(u.id)} onChange={() => sel.toggle(u.id)} /></td>
                             <td class={td}>
-                              <span class="flex items-center gap-2.5">
-                                <Avatar src={u.avatar} name={u.name} size={34} />
-                                <span class="min-w-0"><span class="flex items-center gap-1 font-medium">{u.name}<Show when={u.verified}><BadgeCheck size={14} class="text-sky-600" /></Show></span><span class="block text-xs text-ink-500">@{u.username}</span></span>
+                              <span class="flex items-center gap-2">
+                                <Avatar src={u.avatar} name={u.name} size={32} />
+                                <span class="min-w-0 leading-tight"><span class="block whitespace-nowrap font-medium">{u.name}</span><span class="block text-[0.72rem] text-ink-500">{u.country || '—'}</span></span>
                               </span>
                             </td>
-                            <td class={`${td} text-ink-700`}>{u.email}</td>
+                            <td class={`${td} text-ink-700`}>{u.username}</td>
+                            <td class={`${td} text-ink-700`}><span class="block max-w-[11rem] truncate" title={u.email}>{u.email}</span></td>
                             <td class={td}><Badge value={u.role} /></td>
-                            <td class={td}><Badge value={u.status} /><Show when={u.reportsAgainst}><span class="ml-1 text-xs text-red-600" title="Reports against this user">· {u.reportsAgainst} report{u.reportsAgainst === 1 ? '' : 's'}</span></Show></td>
-                            <td class={td}>{u.country || '—'}</td>
+                            <td class={td}><Badge value={u.status} /></td>
                             <td class={`${td} whitespace-nowrap`}>{date(u.joinedAt)}</td>
                             <td class={`${td} whitespace-nowrap text-ink-700`}>{ago(u.lastActiveAt)}</td>
                             <td class={`${td} text-right`}>
@@ -201,8 +213,12 @@ async function banToggle(u: AdminUser, done: () => void) {
   }
 }
 
+const DETAIL_TABS = [{ id: 'overview', label: 'Overview' }, { id: 'activity', label: 'Activity' }, { id: 'content', label: 'Content' }, { id: 'reports', label: 'Reports' }];
+
 function UserDetail(props: { id: string; onEdit: (u: AdminUser) => void; onChanged: () => void; onClose: () => void }) {
   const d = useData(() => api.admin.users.get(props.id));
+  const [tab, setTab] = createSignal('overview');
+  const [profile, setProfile] = createSignal(false);
   async function verify(u: AdminUser) {
     try {
       await api.admin.users.update(u.id, { verified: !u.verified });
@@ -212,61 +228,94 @@ function UserDetail(props: { id: string; onEdit: (u: AdminUser) => void; onChang
       toast(errorMessage(e), 'error');
     }
   }
+  const rows = (u: AdminUser) => [
+    [User, 'Full Name', u.name], [AtSign, 'Username', u.username], [Mail, 'Email', u.email], [Phone, 'Phone', u.phone || '—'],
+    [MapPin, 'Location', place(u.location, u.country)], [CalendarDays, 'Joined', date(u.joinedAt)], [Clock, 'Last Active', ago(u.lastActiveAt)],
+    [UsersIcon, 'Role', ROLES.find((r) => r.value === u.role)?.label ?? u.role], [Globe, 'Language', u.language],
+  ] as const;
   return (
-    <>
-      <Show when={!d.error()} fallback={<Panel><ErrorBox message={d.error()!} onRetry={() => d.reload()} /></Panel>}>
-        <Show when={d.data()} fallback={<Panel><SkeletonRows rows={6} /></Panel>}>
-          {(x) => (
-            <>
-              <Panel>
-                <div class="flex items-start justify-between">
-                  <h2 class="font-sans text-[1.02rem] font-semibold">User Details</h2>
-                  <button type="button" class="grid size-7 place-items-center rounded-md hover:bg-cream-200" aria-label="Close details" onClick={props.onClose}><X size={16} /></button>
-                </div>
-                <div class="mt-3 flex flex-col items-center text-center">
-                  <Avatar src={x().user.avatar} name={x().user.name} size={80} />
-                  <p class="mt-2 flex items-center gap-1 text-lg font-semibold">{x().user.name}<Show when={x().user.verified}><BadgeCheck size={17} class="text-sky-600" /></Show></p>
-                  <p class="text-[0.84rem] text-ink-500">@{x().user.username}</p>
-                  <div class="mt-2 flex gap-1.5"><Badge value={x().user.role} /><Badge value={x().user.status} /></div>
-                </div>
-                <div class="mt-4 grid grid-cols-4 divide-x divide-line rounded-xl border border-line text-center">
-                  <For each={[['Posts', x().stats.posts], ['Comments', x().stats.comments], ['Followers', x().stats.followers], ['Following', x().stats.following]] as const}>
-                    {([l, v]) => <div class="py-2.5"><p class="font-semibold">{num(v)}</p><p class="text-[0.7rem] text-ink-500">{l}</p></div>}
-                  </For>
-                </div>
-                <ul class="mt-4 space-y-2 text-[0.84rem] text-ink-700">
-                  <li class="flex items-center gap-2"><Mail size={15} class="text-ink-500" /> {x().user.email}</li>
-                  <Show when={x().user.phone}><li class="flex items-center gap-2"><Phone size={15} class="text-ink-500" /> {x().user.phone}</li></Show>
-                  <li class="flex items-center gap-2"><MapPin size={15} class="text-ink-500" /> {place(x().user.location, x().user.country)}</li>
-                  <li class="text-xs text-ink-500">Joined {date(x().user.joinedAt)} · last active {ago(x().user.lastActiveAt)}</li>
+    <Show when={!d.error()} fallback={<Panel><ErrorBox message={d.error()!} onRetry={() => d.reload()} /></Panel>}>
+      <Show when={d.data()} fallback={<Panel><SkeletonRows rows={6} /></Panel>}>
+        {(x) => (
+          <Panel class="!p-4">
+            <div class="flex items-start gap-3">
+              <Avatar src={x().user.avatar} name={x().user.name} size={72} />
+              <div class="min-w-0 flex-1">
+                <p class="flex items-center gap-1 text-[1.05rem] font-semibold">{x().user.name}<Show when={x().user.verified}><BadgeCheck size={16} class="text-sky-600" /></Show></p>
+                <p class="text-[0.82rem] text-ink-500">@{x().user.username}</p>
+                <div class="mt-1.5"><Badge value={x().user.status} /></div>
+              </div>
+              <RowMenu label={`More for ${x().user.name}`} items={[
+                { label: x().user.verified ? 'Remove verification' : 'Verify user', onClick: () => void verify(x().user) },
+                { label: 'Close panel', onClick: props.onClose },
+              ]} />
+            </div>
+
+            <div class="detail-tabs mt-3 grid grid-cols-4" role="tablist">
+              <For each={DETAIL_TABS}>{(t) => <button type="button" role="tab" aria-selected={tab() === t.id ? 'true' : 'false'} onClick={() => setTab(t.id)}>{t.label}</button>}</For>
+            </div>
+
+            <Show when={tab() === 'overview'}>
+              <dl class="divide-y divide-line/70 text-[0.82rem]">
+                <For each={rows(x().user)}>
+                  {([Icon, label, value]) => (
+                    <div class="flex items-center gap-3 py-2">
+                      <Icon size={16} class="shrink-0 text-ink-900" />
+                      <dt class="w-20 shrink-0 text-ink-500">{label}</dt>
+                      <dd class="min-w-0 flex-1 break-words">{value}</dd>
+                    </div>
+                  )}
+                </For>
+              </dl>
+            </Show>
+            <Show when={tab() === 'activity'}><div class="pt-1"><ActivityList items={x().activity.slice(0, 8)} /></div></Show>
+            <Show when={tab() === 'content'}>
+              <div class="mt-3 grid grid-cols-4 divide-x divide-line rounded-xl border border-line text-center">
+                <For each={[['Posts', x().stats.posts], ['Comments', x().stats.comments], ['Followers', x().stats.followers], ['Following', x().stats.following]] as const}>
+                  {([l, v]) => <div class="py-2"><p class="font-semibold">{num(v)}</p><p class="text-[0.68rem] text-ink-500">{l}</p></div>}
+                </For>
+              </div>
+              <Show when={x().posts.length} fallback={<p class="py-6 text-center text-[0.82rem] text-ink-500">No posts yet.</p>}>
+                <ul class="mt-2 divide-y divide-line/70">
+                  <For each={x().posts}>{(p) => <li><a href={`#/content?id=${p.id}`} class="flex items-center gap-2.5 py-2 hover:bg-cream-50"><Thumb src={p.media[0]} class="size-10" /><span class="line-clamp-2 flex-1 text-[0.8rem]">{p.title ?? p.text}</span><Badge value={p.status} /></a></li>}</For>
                 </ul>
-                <div class="mt-4 grid grid-cols-2 gap-2">
-                  <button type="button" class="btn-outline" onClick={() => props.onEdit(x().user)}><Pencil size={14} /> Edit</button>
-                  <button type="button" class="btn-outline" onClick={() => void verify(x().user)}><BadgeCheck size={14} /> {x().user.verified ? 'Unverify' : 'Verify'}</button>
-                  <Show when={x().user.id !== me()?.id}>
-                    <button type="button" class={`col-span-2 ${x().user.status === 'banned' ? 'btn-outline' : 'btn-danger'}`} onClick={() => void banToggle(x().user, props.onChanged)}>
-                      <Ban size={14} /> {x().user.status === 'banned' ? 'Unban user' : 'Ban user'}
-                    </button>
-                  </Show>
-                </div>
-              </Panel>
-              <Show when={x().reports.length}>
-                <Panel title={`Reports against (${x().reports.length})`}>
-                  <ul class="space-y-2">
-                    <For each={x().reports.slice(0, 5)}>
-                      {(r) => (
-                        <li><a href={`#/moderation?id=${r.id}`} class="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[0.84rem] hover:bg-cream-50"><span class="truncate">{r.reason}</span><Badge value={r.status} /></a></li>
-                      )}
-                    </For>
-                  </ul>
-                </Panel>
               </Show>
-              <Panel title="Recent Activity"><ActivityList items={x().activity.slice(0, 8)} /></Panel>
-            </>
-          )}
-        </Show>
+            </Show>
+            <Show when={tab() === 'reports'}>
+              <Show when={x().reports.length} fallback={<p class="py-6 text-center text-[0.82rem] text-ink-500">No reports against this user.</p>}>
+                <ul class="space-y-1 pt-2">
+                  <For each={x().reports}>{(r) => <li><a href={`#/moderation?id=${r.id}`} class="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[0.82rem] hover:bg-cream-50"><span class="truncate">{r.reason}</span><Badge value={r.status} /></a></li>}</For>
+                </ul>
+              </Show>
+            </Show>
+
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <a class="btn-primary" href={`mailto:${x().user.email}`}><Send size={14} /> Send Message</a>
+              <button type="button" class="btn-outline" onClick={() => setProfile(true)}><User size={14} /> View Profile</button>
+              <button type="button" class="btn-outline" onClick={() => props.onEdit(x().user)}><Pencil size={14} /> Edit User</button>
+              <Show when={x().user.id !== me()?.id}>
+                <button type="button" class={x().user.status === 'banned' ? 'btn-outline' : 'btn-danger'} onClick={() => void banToggle(x().user, props.onChanged)}>
+                  <Ban size={14} /> {x().user.status === 'banned' ? 'Unban User' : 'Ban User'}
+                </button>
+              </Show>
+            </div>
+
+            <Show when={profile()}>
+              <Modal open title="Public profile" onClose={() => setProfile(false)}>
+                <div class="flex flex-col items-center text-center">
+                  <Avatar src={x().user.avatar} name={x().user.name} size={96} />
+                  <p class="mt-2 text-lg font-semibold">{x().user.name}</p>
+                  <p class="text-[0.84rem] text-ink-500">@{x().user.username} · {place(x().user.location, x().user.country)}</p>
+                  <p class="mt-3 max-w-sm text-[0.86rem]">{x().user.bio || 'No bio yet.'}</p>
+                  <p class="mt-3 text-[0.84rem]"><b>{num(x().stats.followers)}</b> followers · <b>{num(x().stats.following)}</b> following</p>
+                  <div class="mt-2 flex flex-wrap justify-center gap-1.5"><For each={x().user.interests}>{(i) => <Badge value="tag" tone="gray" label={i} />}</For></div>
+                </div>
+              </Modal>
+            </Show>
+          </Panel>
+        )}
       </Show>
-    </>
+    </Show>
   );
 }
 
