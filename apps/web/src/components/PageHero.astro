@@ -1,41 +1,43 @@
 ---
-// Full-width hero: copy on cream at left, photograph fading in from the right (as in the mockups).
-// The hero art is cropped from the design frames, so its handwritten captions are part of the image.
-import Leaves from './Leaves.astro';
+// Hero from the mockups. From large screens up it is a design-size "stage" (see global.css): the frame
+// art (with its handwritten captions and foliage) fills it and the live text sits where the mockup has it.
+// Smaller screens stack the photograph above the copy.
+import { pos } from '../lib/stage.ts';
 interface Props {
   eyebrow: string;
+  /** Name of the full-width art in /media, without extension. */
+  art: string;
+  /** Photograph used on small screens. */
   image: string;
   imageAlt?: string;
-  /** "photo" crops to fill; "phones" is a composed device visual that must stay whole. */
   variant?: 'photo' | 'phones';
-  /** Height of the hero from large screens up. */
-  height?: string;
-  /** Vertical placement of the art from large screens up. */
-  art?: string;
+  /** Design-canvas geometry, in 1440-wide pixels. */
+  h: number;
+  at: { eyebrow: number[]; title: number[]; text: number[] };
 }
-const { eyebrow, image, imageAlt = '', variant = 'photo', height = 'lg:min-h-[510px]', art = 'lg:inset-y-0' } = Astro.props;
+const { eyebrow, art, image, imageAlt = '', variant = 'photo', h, at } = Astro.props;
 const phones = variant === 'phones';
 ---
-<section class:list={['relative flex flex-col overflow-hidden bg-cream-100 lg:justify-center', height]}>
-  <div class:list={['relative lg:absolute lg:right-0', art, phones ? 'h-[380px] sm:h-[520px] lg:h-auto lg:w-[50%]' : 'h-[260px] sm:h-[380px] lg:h-auto lg:w-[63%]']}>
+<section class="stage relative flex flex-col overflow-hidden bg-cream-100" style={`--stage-h:${h}`}>
+  <picture class="contents">
+    <source media="(min-width: 64rem)" srcset={`/media/${art}.webp`} />
     <img
       src={image}
       alt={imageAlt}
       fetchpriority="high"
-      class:list={['size-full object-cover', phones ? 'hero-phones-mask object-bottom' : 'hero-photo-mask object-right']}
+      class:list={['stage-bg w-full object-cover', phones ? 'h-[380px] object-bottom sm:h-[520px]' : 'hero-photo-mask h-[260px] object-right sm:h-[380px]']}
     />
-  </div>
-  <Leaves side="left" class="top-4" />
-  <div class="container-k relative py-10 lg:py-14">
-    <div class="max-w-[560px] lg:max-w-[50%] xl:max-w-[650px] min-[1440px]:pl-4">
-      <p class="eyebrow text-forest-900">{eyebrow}</p>
-      <h1 class="mt-4 text-[2.6rem] font-bold leading-[1.06] text-forest-900 sm:text-6xl lg:text-[3.3rem] xl:text-[3.5rem]">
+  </picture>
+  <div class="flow container-k relative py-10">
+    <div class="flow max-w-[560px]">
+      <p class="eyebrow at fs nowrap text-forest-900" style={pos(at.eyebrow[0], at.eyebrow[1], { fs: at.eyebrow[2], lh: at.eyebrow[2] * 1.25 })}>{eyebrow}</p>
+      <h1 class="at fs nowrap mt-4 text-[2.6rem] font-bold leading-[1.06] text-forest-900 sm:text-6xl" style={pos(at.title[0], at.title[1], { fs: at.title[2], lh: at.title[3] })}>
         <slot name="title" />
       </h1>
-      <div class="mt-5 max-w-[540px] text-[1.02rem] leading-7 text-ink-700">
+      <div class="at sw fs mt-5 max-w-[540px] text-[1.02rem] leading-7 text-ink-700" style={pos(at.text[0], at.text[1], { w: at.text[2], fs: at.text[3], lh: at.text[4] })}>
         <slot name="text" />
       </div>
-      <div class="mt-7">
+      <div class="flow mt-7">
         <slot />
       </div>
     </div>

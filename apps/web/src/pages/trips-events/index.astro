@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Mountain, Users, CalendarCheck, Compass, FilePlus, UsersRound } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pos } from '../../lib/stage.ts';
 import PageHero from '../../components/PageHero.astro';
 import SearchBar from '../../components/SearchBar.astro';
 import Pillars from '../../components/Pillars.astro';
@@ -51,12 +52,12 @@ const sortHref = (s: string) => {
 const typeLabel = (id: string) => EVENT_TYPES.find((t) => t.id === id)?.label ?? id;
 ---
 <BaseLayout title="Trips & Events" description="Join or create unforgettable trips, events and meetups with travellers and local communities.">
-  <PageHero eyebrow="Trips & Events" image="/media/hero-trips.webp">
+  <PageHero eyebrow="Trips & Events" art="s-trips-hero" image="/media/hero-trips.webp" h={448} at={{ eyebrow: [114,59,15.5], title: [113,97,63,69], text: [113,244,572,17.2,26.5] }}>
     <Fragment slot="title">Real Experiences.<br />Real Connections.</Fragment>
     <Fragment slot="text">
       Join or create unforgettable trips, events and meetups with travellers, local communities and like-minded people around the world. From guided tours to local experiences, there's always something happening on Kaieteur.
     </Fragment>
-    <SearchBar action="/trips-events" anchor="#results" label="Search trips and events" placeholder="Search trips, events, destinations or keywords…" value={f.q} />
+    <SearchBar class="at sw" style={pos(113, 368, { w: 604, h: 54 })} action="/trips-events" anchor="#results" label="Search trips and events" placeholder="Search trips, events, destinations or keywords…" value={f.q} />
   </PageHero>
 
   <section class="relative border-y border-line bg-cream-50 py-9">
@@ -133,20 +134,23 @@ const typeLabel = (id: string) => EVENT_TYPES.find((t) => t.id === id)?.label ??
     </div>
   </section>
 
-  <section class="relative flex flex-col overflow-hidden bg-forest-900 lg:min-h-[330px] lg:justify-center">
-    <img src="/media/band-trips.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-40 lg:left-1/2 lg:w-[46%] lg:-translate-x-1/2 lg:opacity-100 lg:[mask-image:linear-gradient(to_right,transparent,#000_20%,#000_80%,transparent)]" />
-    <div class="container-k relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1fr_1fr] lg:gap-[30%]">
-      <div>
-        <span class="grid size-16 place-items-center rounded-full border border-white/30 text-white"><FilePlus class="size-8" stroke-width={1.4} /></span>
-        <h2 class="mt-4 text-3xl leading-tight text-white sm:text-4xl">Create Your Own<br />Trip or Event</h2>
-        <p class="mt-3 max-w-sm text-white/85">Share your travel plans, organise a meetup or host a local experience for the community.</p>
-        <a href="/download?from=create-event" class="btn-gold mt-6">Create an Event <ArrowRight class="size-4" /></a>
+  <section class="stage relative flex flex-col overflow-hidden bg-forest-900" style="--stage-h:264">
+    <picture class="contents">
+      <source media="(min-width: 64rem)" srcset="/media/s-trips-band.webp" />
+      <img src="/media/band-trips.webp" alt="" loading="lazy" class="stage-bg absolute inset-0 size-full object-cover opacity-40" />
+    </picture>
+    <div class="flow container-k relative grid gap-10 py-14 md:grid-cols-2">
+      <div class="flow">
+        <span class="stage-hide grid size-16 place-items-center rounded-full border border-white/30 text-white"><FilePlus class="size-8" stroke-width={1.4} /></span>
+        <h2 class="at fs nowrap mt-4 text-3xl leading-tight text-white sm:text-4xl" style={pos(182, 25, { fs: 34, lh: 40 })}>Create Your Own<br />Trip or Event</h2>
+        <p class="at sw fs mt-3 max-w-sm text-white/85" style={pos(181, 113, { w: 345, fs: 13, lh: 22 })}>Share your travel plans, organise a meetup or host a local experience for the community.</p>
+        <a href="/download?from=create-event" class="btn-gold at sw sh fs mt-6" style={pos(182, 178, { w: 224, h: 55, fs: 15, lh: 20 })}>Create an Event <ArrowRight class="size-4" /></a>
       </div>
-      <div>
-        <span class="grid size-16 place-items-center rounded-full border border-white/30 text-white"><UsersRound class="size-8" stroke-width={1.4} /></span>
-        <h2 class="mt-4 text-3xl leading-tight text-white sm:text-4xl">Join a Global<br />Community</h2>
-        <p class="mt-3 max-w-sm text-white/85">Meet like-minded people, explore new places and make memories that last a lifetime.</p>
-        <a href="/communities" class="btn-outline-light mt-6">Explore Communities <ArrowRight class="size-4" /></a>
+      <div class="flow">
+        <span class="stage-hide grid size-16 place-items-center rounded-full border border-white/30 text-white"><UsersRound class="size-8" stroke-width={1.4} /></span>
+        <h2 class="at fs nowrap mt-4 text-3xl leading-tight text-white sm:text-4xl" style={pos(1140, 25, { fs: 34, lh: 40 })}>Join a Global<br />Community</h2>
+        <p class="at sw fs mt-3 max-w-sm text-white/85" style={pos(1019, 113, { w: 372, fs: 13.8, lh: 22 })}>Meet like-minded people, explore new places and make memories that last a lifetime.</p>
+        <a href="/communities" class="btn-outline-light at sw sh fs mt-6" style={pos(1021, 178, { w: 253, h: 55, fs: 15, lh: 20 })}>Explore Communities <ArrowRight class="size-4" /></a>
       </div>
     </div>
   </section>

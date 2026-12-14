@@ -1,18 +1,25 @@
 ---
-// Dark forest-green band with a photograph on the right, as used above the footer.
-import Leaves from './Leaves.astro';
-interface Props { eyebrow?: string; title: string; text: string; image: string; class?: string }
-const { eyebrow, title, text, image, class: cls = '' } = Astro.props;
+// Dark banner above the footer. From large screens up it is a design-size "stage" over the frame art.
+import { pos } from '../lib/stage.ts';
+import Caption from './Caption.astro';
+interface Props {
+  eyebrow?: string; title: string; text: string; image: string; art: string; h: number;
+  at: { eyebrow?: number[]; title: number[]; text: number[] }; class?: string; caption?: number[];
+}
+const { eyebrow, title, text, image, art, h, at, caption, class: cls = '' } = Astro.props;
 ---
-<section class:list={['relative flex flex-col overflow-hidden bg-forest-900 lg:min-h-[340px] lg:justify-center', cls]}>
-  <img src={image} alt="" loading="lazy" class="h-[220px] w-full object-cover object-right sm:h-[300px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[66%] lg:[mask-image:linear-gradient(to_right,transparent,#000_30%)]" />
-  <Leaves side="left" class="top-6" />
-  <div class="container-k relative py-12 lg:py-14">
-    <div class="max-w-xl min-[1440px]:pl-4">
-      {eyebrow && <p class="eyebrow text-gold-400">{eyebrow}</p>}
-      <h2 class="mt-3 text-[2.1rem] leading-tight text-white sm:text-5xl">{title}</h2>
-      <p class="mt-4 max-w-lg leading-7 text-white/85">{text}</p>
-      <div class="mt-7"><slot /></div>
+<section class:list={['stage relative flex flex-col overflow-hidden bg-forest-900', cls]} style={`--stage-h:${h}`}>
+  <picture class="contents">
+    <source media="(min-width: 64rem)" srcset={`/media/${art}.webp`} />
+    <img src={image} alt="" loading="lazy" class="stage-bg h-[220px] w-full object-cover object-right sm:h-[300px]" />
+  </picture>
+  <div class="flow container-k relative py-12">
+    <div class="flow max-w-xl">
+      {eyebrow && at.eyebrow && <p class="eyebrow at fs nowrap text-gold-400" style={pos(at.eyebrow[0], at.eyebrow[1], { fs: at.eyebrow[2], lh: at.eyebrow[2] * 1.25 })}>{eyebrow}</p>}
+      <h2 class="at fs nowrap mt-3 text-[2.1rem] leading-tight text-white sm:text-5xl" style={pos(at.title[0], at.title[1], { fs: at.title[2], lh: at.title[3] })}>{title}</h2>
+      <p class="at sw fs mt-4 max-w-lg leading-7 text-white/85" style={pos(at.text[0], at.text[1], { w: at.text[2], fs: at.text[3], lh: at.text[4] })}>{text}</p>
+      <div class="flow mt-7"><slot /></div>
+      {caption && <Caption x={caption[0]} y={caption[1]} fs={caption[2]} />}
     </div>
   </div>
 </section>

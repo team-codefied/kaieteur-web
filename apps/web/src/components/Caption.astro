@@ -1,0 +1,7 @@
+---
+// Handwritten caption over hero/banner art, on large screens only (decorative).
+import { pos } from '../lib/stage.ts';
+interface Props { x: number; y: number; fs: number }
+const { x, y, fs } = Astro.props;
+---
+<p aria-hidden="true" class="script at fs nowrap pointer-events-none hidden -rotate-6 text-center text-white [text-shadow:0_1px_6px_rgb(0_0_0/0.55)] lg:block" style={pos(x, y, { fs, lh: fs * 0.92 })}>Good<br />People<br />Brighter<br />Places</p>

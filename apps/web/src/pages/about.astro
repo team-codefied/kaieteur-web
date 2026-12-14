@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, UsersRound, Users, Globe, MapPin, Leaf, Mountain, Sprout, Compass, Heart } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { pos } from '../lib/stage.ts';
 import PageHero from '../components/PageHero.astro';
 import StoreButtons from '../components/StoreButtons.astro';
 import StatStrip from '../components/StatStrip.astro';
@@ -14,16 +15,16 @@ import { compact } from '@kaieteur/shared';
 const stats = await getStats();
 ---
 <BaseLayout title="About Us" description="Kaieteur is a global nature community that connects people, places and purpose.">
-  <PageHero eyebrow="About Kaieteur" image="/media/hero-about.webp">
+  <PageHero eyebrow="About Kaieteur" art="s-about-hero" image="/media/hero-about.webp" h={470} at={{ eyebrow: [129,49,15.5], title: [128,84,67,65], text: [129,226,510,17.6,26.5] }}>
     <Fragment slot="title">More Than<br />A Travel App</Fragment>
     <Fragment slot="text">
       Kaieteur is a global nature community that connects people, places and purpose. We bring together travellers, nature lovers and local communities to explore, share and protect the world's most extraordinary destinations.
     </Fragment>
-    <StoreButtons />
+    <StoreButtons class="at" style={pos(129, 378, { w: 195, h: 64, fs: 17.3, gap: 17 })} />
   </PageHero>
 
   <section class="relative py-16" id="story">
-    <Leaves side="right" class="top-2" />
+    <Leaves side="right" class="top-0" />
     <div class="container-k grid items-center gap-12 lg:grid-cols-2">
       <div>
         <p class="eyebrow text-forest-900">Our Story</p>
@@ -55,7 +56,7 @@ const stats = await getStats();
   <section class="relative py-16" id="mission">
     <Leaves side="left" class="top-0" />
     <div class="grid items-center gap-10 lg:grid-cols-[1fr_1fr]">
-      <div class="px-5 sm:px-8 lg:pl-[max(2rem,calc((100vw-1320px)/2+2rem))] lg:pr-0">
+      <div class="px-5 sm:px-8 lg:pl-[max(2rem,calc((100vw-82.5rem)/2+2rem))] lg:pr-0">
         <p class="eyebrow text-forest-900">Our Mission</p>
         <h2 class="mt-3 text-4xl font-bold leading-tight text-forest-900 sm:text-5xl">A More Connected,<br />Sustainable World</h2>
         <p class="mt-5 max-w-xl leading-7 text-ink-700">
@@ -82,7 +83,7 @@ const stats = await getStats();
 
   <section class="relative bg-cream-50 py-16" id="values">
     <Leaves side="left" class="top-0" />
-    <Leaves side="right" class="top-4" />
+    <Leaves side="right" class="top-0" />
     <div class="container-k">
       <SectionHeading eyebrow="Our Values" title="What Guides Us" />
       <Pillars class="mt-10" items={[
@@ -98,7 +99,7 @@ const stats = await getStats();
 
   <CtaBand eyebrow="Our Community" title="People. Places. A Brighter Tomorrow."
     text="Kaieteur is more than an app. It's a movement of people who believe in the power of travel to create connections, celebrate cultures and protect the natural world."
-    image="/media/band-about.webp">
-    <a href="/communities" class="btn-gold">Join Our Community <ArrowRight class="size-4" /></a>
+    image="/media/band-about.webp" art="s-about-band" h={261} at={{ eyebrow: [108,23,13], title: [108,50,37,48], text: [108,105,555,16,22.5] }}>
+    <a href="/communities" class="btn-gold at sw sh fs" style={pos(108, 188, { w: 251, h: 51, fs: 15.5, lh: 20 })}>Join Our Community <ArrowRight class="size-4" /></a>
   </CtaBand>
 </BaseLayout>

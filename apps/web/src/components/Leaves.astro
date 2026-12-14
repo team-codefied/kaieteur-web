@@ -1,7 +1,8 @@
 ---
 // Decorative foliage from the mockups. Purely ornamental; hidden on narrow screens where it would cover text.
-interface Props { side: 'left' | 'right'; class?: string }
-const { side, class: cls = '' } = Astro.props;
+interface Props { side: 'left' | 'right'; corner?: boolean; class?: string }
+const { side, corner = false, class: cls = '' } = Astro.props;
+const width = side === 'right' ? 'w-[7.2vw]' : corner ? 'w-[5.6vw]' : 'w-[5.4vw]';
 ---
-<img src={`/media/leaf-${side}.webp`} alt="" aria-hidden="true" loading="lazy"
-  class:list={['pointer-events-none absolute z-10 hidden select-none lg:block', side === 'left' ? 'left-0 w-[52px] min-[1440px]:w-[74px]' : 'right-0 w-[64px] min-[1440px]:w-[92px]', cls]} />
+<img src={corner || side === 'right' ? `/media/leaf-corner-${side}.webp` : '/media/leaf-left.webp'} alt="" aria-hidden="true" loading="lazy"
+  class:list={['pointer-events-none absolute z-10 hidden select-none xl:block', side === 'left' ? 'left-0' : 'right-0', width, cls]} />

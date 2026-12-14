@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Users, Globe, MessageCircle, Heart, LayoutGrid, MapPin, Trees, Camera, Mountain, House, Sprout, Laptop, UtensilsCrossed, CalendarDays, Lightbulb, UserPlus, HandHeart, UsersRound } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pos } from '../../lib/stage.ts';
 import PageHero from '../../components/PageHero.astro';
 import SearchBar from '../../components/SearchBar.astro';
 import StatStrip from '../../components/StatStrip.astro';
@@ -39,16 +40,16 @@ const icons: Record<string, any> = {
 const catHref = (c: string) => (c ? `/communities?category=${encodeURIComponent(c)}#find` : '/communities?view=all#find');
 ---
 <BaseLayout title="Communities" description="Join like-minded travellers, nature lovers and local communities from around the world.">
-  <PageHero eyebrow="Our Communities" image="/media/hero-communities.webp">
+  <PageHero eyebrow="Our Communities" art="s-com-hero" image="/media/hero-communities.webp" h={417} at={{ eyebrow: [110,43,15], title: [109,75,58,66], text: [110,215,568,16.5,26] }}>
     <Fragment slot="title">People. Places.<br />Shared Passions.</Fragment>
     <Fragment slot="text">
       Join like-minded travellers, nature lovers and local communities from around the world. Discover new places, share experiences, get travel tips and be part of a global movement for a more connected and sustainable world.
     </Fragment>
-    <SearchBar action="/communities" anchor="#find" label="Search communities" placeholder="Search communities, destinations or interests…" value={q} hidden={{ category }} />
+    <SearchBar class="at sw" style={pos(110, 340, { w: 594, h: 54 })} action="/communities" anchor="#find" label="Search communities" placeholder="Search communities, destinations or interests…" value={q} hidden={{ category }} />
   </PageHero>
 
   <section class="relative">
-    <Leaves side="right" class="-top-8" />
+    <Leaves side="right" class="top-0" />
     <div class="container-k">
       <StatStrip boxed={false} stats={[
         { icon: Users, value: `${compact(stats.members)}+`, label: 'Active Members', sub: 'Nature lovers worldwide' },
@@ -140,26 +141,28 @@ const catHref = (c: string) => (c ? `/communities?category=${encodeURIComponent(
     </section>
   )}
 
-  <section class="relative flex flex-col overflow-hidden bg-forest-900 lg:min-h-[400px]">
-    <img src="/media/band-communities.webp" alt="" loading="lazy" class="h-[220px] w-full object-cover object-right sm:h-[300px] lg:absolute lg:right-0 lg:top-0 lg:h-full lg:w-[76%] lg:[mask-image:linear-gradient(to_right,transparent,#000_30%)]" />
-    <Leaves side="left" class="top-8" />
-    <div class="container-k relative flex flex-1 flex-col py-12 lg:pb-0">
-      <div class="max-w-xl min-[1440px]:pl-4">
-        <p class="eyebrow text-gold-400">Be part of something bigger</p>
-        <h2 class="mt-3 text-4xl font-bold leading-tight text-white sm:text-5xl">Build Connections<br />That Matter</h2>
-        <p class="mt-4 max-w-lg leading-7 text-white/85">Join communities, share your journey, learn from others and make a positive impact on the places we all love.</p>
-        <a href="/download?from=communities" class="btn-gold mt-7">Join Kaieteur Today <ArrowRight class="size-4" /></a>
+  <section class="stage relative flex flex-col overflow-hidden bg-forest-900" style="--stage-h:308">
+    <picture class="contents">
+      <source media="(min-width: 64rem)" srcset="/media/s-com-band.webp" />
+      <img src="/media/band-communities.webp" alt="" loading="lazy" class="stage-bg h-[220px] w-full object-cover object-right sm:h-[300px]" />
+    </picture>
+    <div class="flow container-k relative flex flex-1 flex-col py-12">
+      <div class="flow max-w-xl">
+        <p class="eyebrow at fs nowrap text-gold-400" style={pos(78, 23, { fs: 12, lh: 17 })}>Be part of something bigger</p>
+        <h2 class="at fs nowrap mt-3 text-4xl font-bold leading-tight text-white sm:text-5xl" style={pos(77, 49, { fs: 45, lh: 48 })}>Build Connections<br />That Matter</h2>
+        <p class="at sw fs mt-4 max-w-lg leading-7 text-white/85" style={pos(78, 161, { w: 505, fs: 16.3, lh: 23 })}>Join communities, share your journey, learn from others and make a positive impact on the places we all love.</p>
+        <a href="/download?from=communities" class="btn-gold at sw sh fs mt-7" style={pos(77, 224, { w: 261, h: 57, fs: 16.5, lh: 20 })}>Join Kaieteur Today <ArrowRight class="size-4" /></a>
       </div>
-      <ul class="mt-10 grid grid-cols-2 rounded-2xl bg-forest-900/90 py-2 sm:grid-cols-5 sm:divide-x sm:divide-white/15 lg:ml-auto lg:mt-auto lg:w-[62%] lg:rounded-b-none">
+      <ul class="at sw sh fs mt-10 grid grid-cols-2 rounded-2xl bg-forest-900/90 py-2 sm:grid-cols-5 sm:divide-x sm:divide-white/15 lg:rounded-b-none lg:bg-forest-900/55 lg:py-0" style={pos(622, 214, { w: 752, h: 94, fs: 13.5, lh: 18 })}>
         {[[Users, 'Share Experiences'], [Lightbulb, 'Get Travel Tips'], [UsersRound, 'Meet New People'], [CalendarDays, 'Attend Events'], [HandHeart, 'Support Local Communities']].map(([Icon, t]) => (
-          <li class="flex flex-col items-center gap-2 px-3 py-4 text-center text-[0.82rem] leading-5 text-white"><Icon class="size-9" stroke-width={1.3} />{t as string}</li>
+          <li class="flex flex-col items-center justify-center gap-[0.5em] px-3 py-4 text-center text-[0.82rem] leading-5 text-white lg:py-0 lg:text-[1em] lg:leading-[1.25]"><Icon class="size-[2.4em]" stroke-width={1.3} />{t as string}</li>
         ))}
       </ul>
     </div>
   </section>
 
   <section class="relative bg-white py-14">
-    <Leaves side="right" class="top-2" />
+    <Leaves side="right" class="top-0" />
     <div class="container-k">
       <div class="flex items-end justify-between gap-3">
         <div>

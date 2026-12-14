@@ -1,10 +1,10 @@
 ---
-interface Props { eyebrow?: string; title: string; text?: string; align?: 'center' | 'left'; tone?: 'light' | 'dark'; class?: string }
-const { eyebrow, title, text, align = 'center', tone = 'light', class: cls = '' } = Astro.props;
+interface Props { wide?: boolean; eyebrow?: string; title: string; text?: string; align?: 'center' | 'left'; tone?: 'light' | 'dark'; class?: string }
+const { eyebrow, title, text, align = 'center', tone = 'light', wide = false, class: cls = '' } = Astro.props;
 const dark = tone === 'dark';
 ---
-<div class:list={[align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-xl', cls]}>
+<div class:list={[align === 'center' ? ['mx-auto text-center', wide ? 'max-w-5xl' : 'max-w-2xl'] : 'max-w-xl', cls]}>
   {eyebrow && <p class:list={['eyebrow', dark ? 'text-gold-400' : 'text-gold-600']}>{eyebrow}</p>}
-  <h2 class:list={['mt-3 text-[2rem] leading-tight sm:text-[2.6rem]', dark ? 'text-white' : 'text-forest-900']}>{title}</h2>
-  {text && <p class:list={['mt-4 leading-7', dark ? 'text-white/75' : 'text-ink-700']}>{text}</p>}
+  <h2 class:list={['mt-3 text-[2rem] leading-tight', wide ? 'sm:text-[3.1rem]' : 'sm:text-[2.6rem]', dark ? 'text-white' : 'text-forest-900']}>{title}</h2>
+  {text && <p class:list={['mt-4 leading-7', wide && 'mx-auto max-w-2xl', dark ? 'text-white/75' : 'text-ink-700']}>{text}</p>}
 </div>

@@ -1,15 +1,15 @@
 ---
 import { Search } from '@lucide/astro';
-interface Props { action: string; placeholder: string; value?: string; label: string; hidden?: Record<string, string | undefined>; anchor?: string }
-const { action, placeholder, value = '', label, hidden = {}, anchor = '' } = Astro.props;
+interface Props { action: string; placeholder: string; value?: string; label: string; class?: string; style?: string; hidden?: Record<string, string | undefined>; anchor?: string }
+const { action, placeholder, value = '', label, hidden = {}, anchor = '', class: cls = '', style } = Astro.props;
 ---
-<form action={`${action}${anchor}`} method="get" role="search" class="flex w-full max-w-xl items-center gap-2 rounded-2xl border border-line bg-white p-1.5 shadow-[var(--shadow-card)]">
+<form action={`${action}${anchor}`} method="get" role="search" class:list={['searchbar flex w-full max-w-xl items-center gap-[0.5em] rounded-[1em] border border-line bg-white p-[0.375em] shadow-[var(--shadow-card)]', cls]} style={style}>
   <label class="relative flex-1">
     <span class="sr-only">{label}</span>
-    <Search class="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-ink-500" />
+    <Search class="pointer-events-none absolute left-[0.875em] top-1/2 size-[1.25em] -translate-y-1/2 text-ink-500" />
     <input type="search" name="q" value={value} placeholder={placeholder} maxlength="80" autocomplete="off"
-      class="w-full rounded-xl bg-transparent py-3 pl-11 pr-3 text-sm outline-none placeholder:text-ink-500/80" />
+      class="w-full rounded-xl bg-transparent py-[0.75em] pl-[2.8em] pr-[0.75em] text-[0.875em] outline-none placeholder:text-ink-500/80" />
   </label>
   {Object.entries(hidden).map(([k, v]) => v && <input type="hidden" name={k} value={v} />)}
-  <button type="submit" class="btn-primary rounded-xl px-7">Search</button>
+  <button type="submit" class="btn-primary self-stretch rounded-[0.8em] px-[2em] text-[0.875em]">Search</button>
 </form>

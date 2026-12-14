@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Mountain, Users, Leaf, Camera, CalendarDays, Lightbulb, ChevronRight, LayoutGrid, Clock, Mail } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pos } from '../../lib/stage.ts';
 import PageHero from '../../components/PageHero.astro';
 import SearchBar from '../../components/SearchBar.astro';
 import Pillars from '../../components/Pillars.astro';
@@ -40,12 +41,12 @@ const catHref = (c: string) => {
 };
 ---
 <BaseLayout title="Blog" description="Travel tips, destination guides, community stories and sustainability insights from the Kaieteur community.">
-  <PageHero eyebrow="Our Blog" image="/media/hero-blog.webp">
+  <PageHero eyebrow="Our Blog" art="s-blog-hero" image="/media/hero-blog.webp" h={451} at={{ eyebrow: [116,45,14], title: [115,80,56,62], text: [116,272,485,18,25.3] }}>
     <Fragment slot="title">Stories That<br />Inspire a Wilder,<br />Brighter World</Fragment>
     <Fragment slot="text">
       Travel tips, destination guides, community stories, sustainability insights and more. Discover ideas, experiences and people making a positive impact around the globe.
     </Fragment>
-    <SearchBar action="/blog" anchor="#articles" label="Search articles" placeholder="Search articles, destinations, topics…" value={q} hidden={{ category }} />
+    <SearchBar class="at sw" style={pos(116, 387, { w: 590, h: 50 })} action="/blog" anchor="#articles" label="Search articles" placeholder="Search articles, destinations, topics…" value={q} hidden={{ category }} />
   </PageHero>
 
   <section class="relative border-y border-line bg-cream-50 py-9">
@@ -164,7 +165,7 @@ const catHref = (c: string) => {
 
   <CtaBand eyebrow="Share your story" title="Be Part of Our Blog"
     text="Have a travel story, experience or tip to share? We'd love to feature voices from our global community."
-    image="/media/band-blog.webp">
-    <a href="/contact?subject=Story%20submission#contact-form" class="btn-gold">Submit Your Story <ArrowRight class="size-4" /></a>
+    image="/media/band-blog-mobile.webp" caption={[1256, 40, 34]} art="s-blog-band" h={218} at={{ eyebrow: [123,20,13.5], title: [123,42,40.5,44], text: [123,99,478,15.4,22] }}>
+    <a href="/contact?subject=Story%20submission#contact-form" class="btn-gold at sw sh fs" style={pos(122, 156, { w: 223, h: 46, fs: 15, lh: 20 })}>Submit Your Story <ArrowRight class="size-4" /></a>
   </CtaBand>
 </BaseLayout>

@@ -1,7 +1,9 @@
 ---
 import { ArrowRight, MessageSquareText, Headphones, Handshake, ShieldCheck, Mail, Phone, MapPin, MessagesSquare, ChevronRight, Plus, CircleHelp } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { pos } from '../lib/stage.ts';
 import PageHero from '../components/PageHero.astro';
+import Caption from '../components/Caption.astro';
 import Leaves from '../components/Leaves.astro';
 import ContactForm from '../islands/ContactForm.tsx';
 import { site } from '../lib/config.ts';
@@ -17,16 +19,17 @@ const rows = [
 ];
 ---
 <BaseLayout title="Contact" description="Have a question, partnership idea or need support? We'd love to hear from you.">
-  <PageHero eyebrow="Contact Us" image="/media/hero-contact.webp" height="lg:min-h-[570px]" art="lg:top-0 lg:bottom-[100px]">
+  <PageHero eyebrow="Contact Us" art="s-contact-hero" image="/media/hero-contact-mobile.webp" h={440} at={{ eyebrow: [125,30,16], title: [124,66,57,66], text: [123,272,466,15.8,24] }}>
     <Fragment slot="title">Let's Explore<br />New Possibilities<br />Together.</Fragment>
     <Fragment slot="text">
       Have a question, partnership idea or need support? We'd love to hear from you. Our team is here to help and will get back to you as soon as possible.
     </Fragment>
-    <ul slot="after" class="container-k relative grid gap-4 pb-6 sm:grid-cols-2 lg:grid-cols-4">
+    <Caption x={1292} y={196} fs={36} />
+    <ul slot="after" class="at sw sh fs container-k relative grid gap-4 pb-6 sm:grid-cols-2 lg:flex lg:items-center lg:justify-between lg:rounded-[1.2em] lg:bg-white/70 lg:px-[0.5em] lg:pb-0 lg:backdrop-blur-sm" style={pos(105, 352, { w: 1230, h: 76, fs: 16, lh: 20 })}>
       {[[MessageSquareText, 'Quick Response', 'Usually within 24 hours'], [Headphones, 'Dedicated Support', 'For travellers & communities'], [Handshake, 'Partnership Opportunities', 'Collaboration & media'], [ShieldCheck, 'Safe & Secure', 'Your data is always protected']].map(([Icon, t, d]) => (
-        <li class="flex items-center gap-4 rounded-2xl bg-white/80 p-3 backdrop-blur">
-          <span class="icon-circle size-16 shrink-0"><Icon class="size-8" stroke-width={1.4} /></span>
-          <span><span class="block text-[0.95rem] font-semibold text-ink-900">{t as string}</span><span class="block text-[0.8rem] text-ink-700">{d as string}</span></span>
+        <li class="flex items-center gap-[0.8em] rounded-2xl bg-white/80 p-3 backdrop-blur lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <span class="icon-circle size-[4em] shrink-0"><Icon class="size-[2em]" stroke-width={1.4} /></span>
+          <span><span class="block text-[0.95em] font-semibold text-ink-900">{t as string}</span><span class="block text-[0.8em] text-ink-700">{d as string}</span></span>
         </li>
       ))}
     </ul>
@@ -108,16 +111,17 @@ const rows = [
     </div>
   </section>
 
-  <section class="relative flex flex-col overflow-hidden bg-forest-900 lg:min-h-[230px] lg:justify-center">
-    <img src="/media/band-contact.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover opacity-40 lg:left-[30%] lg:w-[50%] lg:opacity-100 lg:[mask-image:linear-gradient(to_right,transparent,#000_25%,#000_75%,transparent)]" />
-    <Leaves side="left" class="top-2" />
-    <Leaves side="right" class="top-2" />
-    <div class="container-k relative flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
-      <div>
-        <h2 class="text-4xl font-bold text-white">Still Have Questions?</h2>
-        <p class="mt-3 max-w-lg text-white/85">Our team is always happy to help. Reach out and let's make your next adventure even more meaningful.</p>
+  <section class="stage relative flex flex-col overflow-hidden bg-forest-900" style="--stage-h:152">
+    <picture class="contents">
+      <source media="(min-width: 64rem)" srcset="/media/s-contact-band.webp" />
+      <img src="/media/band-contact.webp" alt="" loading="lazy" class="stage-bg absolute inset-0 size-full object-cover opacity-40" />
+    </picture>
+    <div class="flow container-k relative flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
+      <div class="flow">
+        <h2 class="at fs nowrap text-4xl font-bold text-white" style={pos(105, 27, { fs: 36.5, lh: 40 })}>Still Have Questions?</h2>
+        <p class="at sw fs mt-3 max-w-lg text-white/85" style={pos(105, 78, { w: 500, fs: 14, lh: 21 })}>Our team is always happy to help. Reach out and let's make your next adventure even more meaningful.</p>
       </div>
-      <a href="#contact-form" class="btn-gold lg:mr-[12%]">Contact Our Team <ArrowRight class="size-4" /></a>
+      <a href="#contact-form" class="btn-gold at sw sh fs" style={pos(975, 63, { w: 213, h: 48, fs: 14.5, lh: 20 })}>Contact Our Team <ArrowRight class="size-4" /></a>
     </div>
   </section>
 </BaseLayout>

@@ -1,6 +1,7 @@
 ---
-import { ArrowRight, LayoutGrid, ChartColumn, Users, Sparkles, Heart } from '@lucide/astro';
+import { ArrowRight, LayoutGrid, ChartColumn, Users, Sparkles, Heart, Compass, Map, CalendarDays, UserPlus, Camera, HandHeart, Sprout } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { pos } from '../lib/stage.ts';
 import PageHero from '../components/PageHero.astro';
 import StoreButtons from '../components/StoreButtons.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -10,23 +11,23 @@ import Leaves from '../components/Leaves.astro';
 import CtaBand from '../components/CtaBand.astro';
 
 const all = [
-  { id: 'destinations', title: 'Discover Destinations', text: 'Explore breathtaking places with detailed guides, photos and local insights.', image: '/media/ft-hiker-valley.webp', href: '/trips-events' },
-  { id: 'communities', title: 'Join Communities', text: 'Connect with like-minded people, join communities and share experiences.', image: '/media/ft-forest-group.webp', href: '/communities' },
-  { id: 'trip-planner', title: 'Plan Your Trips', text: 'Create personalised itineraries, save favourite places and get AI recommendations.', image: '/media/ft-phone-map.webp', href: '/download?from=trip-planner' },
-  { id: 'events', title: 'Attend Events', text: 'Find and join local meetups, trips and nature events worldwide.', image: '/media/ft-campfire-event.webp', href: '/trips-events' },
-  { id: 'people', title: 'Meet New People', text: 'Connect with fellow travellers, creators and local communities.', image: '/media/ft-hikers-group.webp', href: '/download?from=people' },
-  { id: 'share', title: 'Share Your Journey', text: 'Post photos, stories and travel tips to inspire others.', image: '/media/ft-phone-waterfall.webp', href: '/download?from=share' },
-  { id: 'local', title: 'Support Local Communities', text: 'Discover and support local cultures, businesses and grassroots initiatives.', image: '/media/ft-local-market.webp', href: '/communities?category=Local%20Communities' },
-  { id: 'impact', title: 'Make a Positive Impact', text: 'Be part of a movement that protects nature and creates brighter futures.', image: '/media/ft-seedling-hands.webp', href: '/about#mission' },
+  { id: 'destinations', icon: Compass, title: 'Discover Destinations', text: 'Explore breathtaking places with detailed guides, photos and local insights.', image: '/media/ft-hiker-valley.webp', href: '/trips-events' },
+  { id: 'communities', icon: Users, title: 'Join Communities', text: 'Connect with like-minded people, join communities and share experiences.', image: '/media/ft-forest-group.webp', href: '/communities' },
+  { id: 'trip-planner', icon: Map, title: 'Plan Your Trips', text: 'Create personalised itineraries, save favourite places and get AI recommendations.', image: '/media/ft-phone-map.webp', href: '/download?from=trip-planner' },
+  { id: 'events', icon: CalendarDays, title: 'Attend Events', text: 'Find and join local meetups, trips and nature events worldwide.', image: '/media/ft-campfire-event.webp', href: '/trips-events' },
+  { id: 'people', icon: UserPlus, title: 'Meet New People', text: 'Connect with fellow travellers, creators and local communities.', image: '/media/ft-hikers-group.webp', href: '/download?from=people' },
+  { id: 'share', icon: Camera, title: 'Share Your Journey', text: 'Post photos, stories and travel tips to inspire others.', image: '/media/ft-phone-waterfall.webp', href: '/download?from=share' },
+  { id: 'local', icon: HandHeart, title: 'Support Local Communities', text: 'Discover and support local cultures, businesses and grassroots initiatives.', image: '/media/ft-local-market.webp', href: '/communities?category=Local%20Communities' },
+  { id: 'impact', icon: Sprout, title: 'Make a Positive Impact', text: 'Be part of a movement that protects nature and creates brighter futures.', image: '/media/ft-seedling-hands.webp', href: '/about#mission' },
 ];
 ---
 <BaseLayout title="Features" description="Powerful features for travellers, nature lovers, local communities and creators.">
-  <PageHero eyebrow="App Features" image="/media/hero-features-visual.webp" imageAlt="Kaieteur app screens" variant="phones" height="lg:min-h-[650px]">
+  <PageHero eyebrow="App Features" art="s-feat-hero" image="/media/hero-features-visual.webp" imageAlt="Kaieteur app screens" variant="phones" h={654} at={{ eyebrow: [106,71,16], title: [105,105,61,66], text: [104,317,604,18.4,27] }}>
     <Fragment slot="title">Powerful Features<br />for a More Connected<br />World</Fragment>
     <Fragment slot="text">
       Kaieteur is more than a travel app. It's a complete platform that brings together travellers, nature lovers, local communities and creators, with powerful features designed to make travel more meaningful, social and impact-driven.
     </Fragment>
-    <StoreButtons />
+    <StoreButtons class="at" style={pos(104, 446, { w: 204, h: 65, fs: 18, gap: 18 })} />
   </PageHero>
 
   <section class="relative border-y border-line bg-cream-50 py-12">
@@ -42,21 +43,21 @@ const all = [
     </div>
   </section>
 
-  <section class="relative overflow-hidden bg-forest-900 py-20 text-white" id="ai-analytics">
-    <div class="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(ellipse_at_80%_20%,#1d5a47,transparent_60%)]"></div>
-    <img src="/media/ai-analytics-visual.webp" alt="" aria-hidden="true" loading="lazy" class="absolute bottom-0 right-0 hidden h-full w-auto max-w-[58%] object-cover object-left-top [mask-image:linear-gradient(to_right,transparent,#000_14%)] lg:block" />
-    <Leaves side="left" class="top-4" />
-    <div class="container-k relative grid items-center gap-12 lg:min-h-[620px] lg:grid-cols-[1fr_1.15fr]">
-      <div>
-        <p class="eyebrow text-gold-400">Feature highlight</p>
-        <h2 class="mt-3 text-4xl leading-tight sm:text-5xl">AI Automation Tool for Influencers</h2>
-        <p class="mt-4 text-lg font-medium">Smarter Insights. Bigger Opportunities.</p>
-        <p class="mt-4 max-w-lg leading-7 text-white/75">Our AI automation tool helps influencers track their performance, understand their audience and discover growth opportunities, all in one place.</p>
-        <div class="mt-6">
+  <section class="stage relative overflow-hidden bg-forest-900 py-20 text-white" id="ai-analytics" style="--stage-h:704">
+    <div class="stage-hide pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(ellipse_at_80%_20%,#1d5a47,transparent_60%)]"></div>
+    <img src="/media/s-feat-ai.webp" alt="" aria-hidden="true" loading="lazy" class="stage-bg hidden lg:block" />
+    <p class="sr-only">AI Analytics dashboard preview. Free for the first 2 months.</p>
+    <div class="flow container-k relative grid items-center gap-12">
+      <div class="flow">
+        <p class="eyebrow at fs nowrap text-gold-400" style={pos(79, 34, { fs: 14, lh: 18 })}>Feature highlight</p>
+        <h2 class="at fs nowrap mt-3 text-4xl leading-tight sm:text-5xl" style={pos(79, 71, { fs: 56, lh: 58 })}>AI Automation Tool <br class="hidden lg:block" />for Influencers</h2>
+        <p class="at fs nowrap mt-4 text-lg font-medium" style={pos(79, 201, { fs: 24, lh: 30 })}>Smarter Insights. Bigger Opportunities.</p>
+        <p class="at sw fs mt-4 max-w-lg leading-7 text-white/75" style={pos(79, 244, { w: 560, fs: 17, lh: 27 })}>Our AI automation tool helps influencers track their performance, understand their audience and discover growth opportunities, all in one place.</p>
+        <div class="at sw fs mt-6" style={pos(79, 348, { w: 500, fs: 19, lh: 26 })}>
           <CheckList tone="dark" items={['Real-time analytics & statistics', 'Audience interests and demographics', 'Content performance tracking', 'Engagement insights and trends', 'Personalised growth recommendations', 'Brand collaboration opportunities']} />
         </div>
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="/download?from=ai-analytics" class="btn bg-[#6ee7a8] text-forest-900 hover:bg-[#8df0bc]">Explore AI Analytics <ArrowRight class="size-4" /></a>
+        <div class="flow mt-8 flex flex-wrap items-center gap-4">
+          <a href="/download?from=ai-analytics" style={pos(79, 601, { w: 308, h: 62, fs: 18, lh: 22 })} class="at sw sh fs btn bg-[#6ee7a8] text-forest-900 hover:bg-[#8df0bc]">Explore AI Analytics <ArrowRight class="size-4" /></a>
         </div>
       </div>
       <img src="/media/ai-analytics-visual.webp" alt="AI analytics dashboard showing follower growth, engagement rate and audience interests. Free for the first 2 months." loading="lazy" class="w-full rounded-3xl lg:hidden" />
@@ -64,16 +65,19 @@ const all = [
   </section>
 
   <section class="relative py-20" id="all">
-    <Leaves side="left" class="top-0" />
-    <Leaves side="right" class="top-10" />
+    <Leaves side="left" corner class="top-0" />
+    <Leaves side="right" corner class="top-0" />
     <div class="container-k">
     <SectionHeading eyebrow="What makes Kaieteur unique" title="Explore All Features" text="A complete set of features designed for travellers, influencers and local communities." />
     <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {all.map(({ id, title, text, image, href }) => (
+      {all.map(({ id, title, text, image, href, icon: Icon }) => (
         <li id={id} class="scroll-mt-28">
           <a href={href} class="card card-hover group flex h-full flex-col overflow-hidden p-2">
-            <span class="block aspect-[245/131] overflow-hidden rounded-[var(--radius-card)]"><img src={image} alt="" loading="lazy" class="size-full object-cover object-left-bottom" /></span>
-            <span class="flex flex-1 flex-col px-3 pb-3 pt-4">
+            <span class="@container relative block">
+              <span class="block aspect-[245/131] overflow-hidden rounded-[var(--radius-card)]"><img src={image} alt="" loading="lazy" class="size-full object-cover object-left-bottom" /></span>
+              <span class="absolute bottom-[-6.5cqw] left-[3cqw] grid size-[23cqw] place-items-center rounded-full bg-sand-200 text-forest-900 ring-4 ring-white"><Icon class="size-[11cqw]" stroke-width={1.5} /></span>
+            </span>
+            <span class="flex flex-1 flex-col px-3 pb-3 pt-8">
               <span class="text-lg font-semibold text-ink-900">{title}</span>
               <span class="mt-2 text-sm leading-6 text-ink-500">{text}</span>
               <span class="mt-4 flex items-center gap-1 text-sm font-medium text-forest-700 opacity-0 transition group-hover:opacity-100">Learn more <ArrowRight class="size-4" /></span>
@@ -87,7 +91,7 @@ const all = [
 
   <CtaBand eyebrow="Ready to explore?" title="Download Kaieteur Today"
     text="Join thousands of travellers, influencers and nature lovers and be part of a more connected, sustainable world."
-    image="/media/band-features.webp">
-    <StoreButtons tone="black" />
+    image="/media/band-features.webp" art="s-feat-band" h={326} at={{ eyebrow: [100,41,15], title: [99,72,44,50], text: [100,134,490,16,24] }}>
+    <StoreButtons tone="black" class="at" style={pos(99, 210, { w: 208, h: 70, fs: 19, gap: 15 })} />
   </CtaBand>
 </BaseLayout>

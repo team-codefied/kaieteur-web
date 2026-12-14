@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Compass, Users, Map, CalendarDays, Sparkles, Sprout, Globe, Camera, MapPin, Star } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { pos } from '../lib/stage.ts';
 import PageHero from '../components/PageHero.astro';
 import StoreButtons from '../components/StoreButtons.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -24,31 +25,31 @@ const features = [
 ];
 ---
 <BaseLayout>
-  <PageHero eyebrow="A Global Nature Community" image="/media/hero-landing-visual.webp" imageAlt="The Kaieteur app on two phones in front of Kaieteur Falls" variant="phones" height="lg:min-h-[780px]">
+  <PageHero eyebrow="A Global Nature Community" art="s-home-hero" image="/media/hero-landing-visual.webp" imageAlt="The Kaieteur app on two phones in front of Kaieteur Falls" variant="phones" h={876} at={{ eyebrow: [126,122,15.3], title: [124,157,73,80], text: [126,334,462,19.5,27] }}>
     <Fragment slot="title">Connect<br />Beyond Borders</Fragment>
     <Fragment slot="text">
       Discover breathtaking destinations, meet like-minded people and be part of a global community that values nature, travel, culture and meaningful experiences.
     </Fragment>
-    <StoreButtons />
-    <dl class="mt-10 grid max-w-xl grid-cols-2 gap-y-5 sm:grid-cols-4 sm:divide-x sm:divide-ink-900/15">
+    <StoreButtons class="at" style={pos(126, 463, { w: 224, h: 69, fs: 20, gap: 17 })} />
+    <dl class="at sw fs mt-10 grid max-w-xl grid-cols-2 gap-y-5 sm:grid-cols-4 sm:divide-x sm:divide-ink-900/15 lg:flex lg:justify-between" style={pos(126, 582, { w: 496, fs: 16, lh: 20 })}>
       {[
         [`${compact(stats.members)}+`, 'Nature Lovers'],
         [`${stats.countries}+`, 'Countries'],
         [`${compact(stats.moments)}+`, 'Moments Shared'],
         [String(stats.appRating), 'App Rating'],
       ].map(([v, l], i) => (
-        <div class="flex flex-col-reverse px-4 first:pl-0">
-          <dt class="mt-1 text-[0.82rem] text-ink-700">{l}</dt>
-          <dd class="flex items-center gap-1.5 text-[1.9rem] font-semibold leading-none text-forest-950">{v}{i === 3 && <Star class="size-5 fill-gold-500 text-gold-500" />}</dd>
+        <div class="flex flex-col-reverse px-[1em] first:pl-0">
+          <dt class="mt-[0.4em] whitespace-nowrap text-[0.92em] text-ink-700">{l}</dt>
+          <dd class="flex items-center gap-1.5 text-[1.85em] font-semibold leading-none text-forest-950">{v}{i === 3 && <Star class="size-[0.7em] fill-gold-500 text-gold-500" />}</dd>
         </div>
       ))}
     </dl>
   </PageHero>
 
   <section class="relative py-20">
-    <Leaves side="right" class="top-24" />
+    <Leaves side="right" class="top-0" />
     <div class="container-k">
-      <SectionHeading eyebrow="More than a travel app" title="A Community for a Brighter Tomorrow"
+      <SectionHeading wide eyebrow="More than a travel app" title="A Community for a Brighter Tomorrow"
         text="Kaieteur brings together travellers, nature enthusiasts and local communities to share experiences, discover hidden gems and help protect the natural world." />
       <Pillars class="mt-12" items={[
         { icon: Compass, title: 'Explore Destinations', href: '/trips-events' },
@@ -63,7 +64,7 @@ const features = [
 
   <section class="relative pb-24">
     <Leaves side="left" class="bottom-2" />
-    <div class="container-k grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
+    <div class="container-k grid items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-8">
       <button type="button" data-video="" data-video-title="Explore. Connect. Protect." aria-label="Play video: Explore. Connect. Protect."
         class="group @container relative block aspect-[426/291] overflow-hidden rounded-3xl text-center shadow-[var(--shadow-lift)]">
         <img src="/media/video-home.webp" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.02]" />
@@ -74,7 +75,7 @@ const features = [
       </button>
       <div>
         <p class="eyebrow-gold">Explore the world</p>
-        <h2 class="mt-3 text-4xl font-bold leading-tight text-forest-900 sm:text-5xl">Real People<br />Extraordinary Places</h2>
+        <h2 class="mt-3 text-4xl font-bold leading-tight text-forest-900 sm:text-[3.3rem]">Real People<br />Extraordinary Places</h2>
         <p class="mt-5 max-w-lg leading-7 text-ink-700">From iconic landmarks to hidden gems, Kaieteur helps you discover and share authentic travel experiences with a community that truly understands.</p>
         <div class="mt-6"><CheckList items={['Discover breathtaking destinations', 'Get inspiration from real travellers', 'Share your own experiences and stories', 'Find off the beaten path locations']} /></div>
         <a href="/trips-events" class="btn-primary mt-8">Explore Destinations <ArrowRight class="size-4" /></a>
@@ -135,27 +136,26 @@ const features = [
     </div>
   </section>
 
-  <section class="relative flex flex-col overflow-hidden bg-cream-50 lg:min-h-[400px] lg:justify-center">
-    <img src="/media/band-home.webp" alt="" loading="lazy" class="absolute inset-y-0 right-0 hidden h-full w-[72%] object-cover lg:block lg:[mask-image:linear-gradient(to_right,transparent,#000_35%)]" />
-    <Leaves side="left" class="top-4" />
-    <div class="container-k relative grid gap-10 py-16 lg:grid-cols-[1fr_auto] lg:items-center">
-      <div class="max-w-lg min-[1440px]:pl-4">
-        <p class="eyebrow-gold">Be part of the movement</p>
-        <h2 class="mt-3 text-4xl font-bold leading-tight text-forest-900 sm:text-5xl">A More Connected,<br />Sustainable World</h2>
-        <p class="mt-4 leading-7 text-ink-700">Join thousands of people who believe in the power of nature, travel and community to create a brighter tomorrow.</p>
-        <StoreButtons class="mt-7" />
+  <section class="stage relative flex flex-col overflow-hidden bg-cream-50" style="--stage-h:353">
+    <img src="/media/s-home-band.webp" alt="" loading="lazy" class="stage-bg hidden lg:block" />
+    <div class="flow container-k relative grid gap-10 py-16">
+      <div class="flow max-w-lg">
+        <p class="eyebrow-gold at fs nowrap" style={pos(94, 49, { fs: 14, lh: 17 })}>Be part of the movement</p>
+        <h2 class="at fs nowrap mt-3 text-4xl font-bold leading-tight text-forest-900 sm:text-5xl" style={pos(94, 79, { fs: 45, lh: 52 })}>A More Connected,<br />Sustainable World</h2>
+        <p class="at sw fs mt-4 leading-7 text-ink-700" style={pos(94, 193, { w: 505, fs: 14.7, lh: 22 })}>Join thousands of people who believe in the power of nature, travel and community to create a brighter tomorrow.</p>
+        <StoreButtons class="at mt-7" style={pos(94, 258, { w: 209, h: 64, fs: 18.7, gap: 17 })} />
       </div>
-      <dl class="grid grid-cols-2 gap-4">
+      <dl class="flow grid grid-cols-2 gap-4">
         {[
-          [Users, `${compact(stats.members)}+`, 'Active Members'],
-          [Globe, `${stats.countries}+`, 'Countries'],
-          [Camera, `${compact(stats.moments)}+`, 'Shared Moments'],
-          [MapPin, `${compact(stats.destinations)}+`, 'Destinations'],
-        ].map(([Icon, v, l]) => (
-          <div class="flex min-w-0 flex-col items-center rounded-2xl bg-white/80 px-5 py-6 text-center shadow-[var(--shadow-card)] backdrop-blur sm:min-w-[180px]">
-            <Icon class="size-11 text-forest-900" stroke-width={1.3} />
-            <dd class="mt-3 text-[1.9rem] font-semibold leading-none text-forest-950">{v as string}</dd>
-            <dt class="mt-2 text-[0.85rem] text-ink-700">{l as string}</dt>
+          [Users, `${compact(stats.members)}+`, 'Active Members', 1003, 33],
+          [Globe, `${stats.countries}+`, 'Countries', 1184, 33],
+          [Camera, `${compact(stats.moments)}+`, 'Shared Moments', 1003, 185],
+          [MapPin, `${compact(stats.destinations)}+`, 'Destinations', 1184, 185],
+        ].map(([Icon, v, l, x, y]: any[]) => (
+          <div class="at sw sh fs bare flex min-w-0 flex-col items-center justify-center rounded-2xl bg-white/80 px-5 py-6 text-center shadow-[var(--shadow-card)] backdrop-blur" style={pos(x as number, y as number, { w: 171, h: 146, fs: 16, lh: 20 })}>
+            <Icon class="size-[2.75em] text-forest-900" stroke-width={1.3} />
+            <dd class="mt-[0.5em] text-[1.75em] font-semibold leading-none text-forest-950">{v as string}</dd>
+            <dt class="mt-[0.45em] text-[0.85em] text-ink-700">{l as string}</dt>
           </div>
         ))}
       </dl>
