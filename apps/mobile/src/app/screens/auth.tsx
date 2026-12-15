@@ -224,8 +224,8 @@ export function Welcome() {
   ];
   return (
     <div class="auth-screen flex flex-col">
-      {/* Design height is 123vw; on shorter phones the photo gives up sky so the whole screen fits. */}
-      <Hero src="/media/welcome-hero.webp" class="h-[clamp(78vw,calc(100dvh_-_95vw),123.2vw)]">
+      {/* Design height is 123vw. Short phones trim it a little but never below 116vw, so the logo stays on the sky and the page scrolls instead. */}
+      <Hero src="/media/welcome-hero.webp" class="h-[clamp(116vw,calc(100dvh_-_95vw),123.2vw)]">
         <div class="absolute left-[10.5vw] top-[max(12.3vw,calc(env(safe-area-inset-top)+0.25rem))] w-[48vw] max-w-[15rem]">
           <Logo variant="stack" emblem={73} />
         </div>
@@ -238,7 +238,7 @@ export function Welcome() {
         <ul class="-mx-[4vw] mt-[5.6vw] grid grid-cols-4 text-center">
           <For each={items}>
             {(it) => (
-              <li class="flex flex-col items-center whitespace-pre-line text-[clamp(0.68rem,3.05vw,0.85rem)] leading-[1.25] text-forest-900">
+              <li class="flex flex-col items-center whitespace-pre text-[clamp(0.6rem,3vw,0.85rem)] leading-[1.25] text-forest-900">
                 <span class="grid size-[clamp(2.75rem,12.3vw,3.5rem)] place-items-center rounded-full bg-[#e7ebe6] text-forest-700"><it.icon class="size-[52%]" stroke-width={1.75} /></span>
                 <span class="mt-[2vw]">{it.label}</span>
               </li>
@@ -467,7 +467,7 @@ export function Interests() {
               <li>
                 <button type="button" aria-pressed={on() ? 'true' : 'false'} onClick={() => toggle(it.id)}
                   class={`press relative block aspect-[0.92] w-full overflow-hidden rounded-2xl ${on() ? 'ring-[3px] ring-forest-700' : ''}`}>
-                  <img src={it.image} alt="" class="absolute inset-0 size-full object-cover" />
+                  <img src={it.image} alt="" class="absolute inset-0 size-full object-cover" style={it.id === 'Wellness' ? { 'object-position': '88% 30%', transform: 'scale(1.6)', 'transform-origin': '85% 25%' } : undefined} />
                   <span class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                   <span class={`absolute right-2 top-2 grid size-6 place-items-center rounded-full border-2 ${on() ? 'border-forest-700 bg-forest-700' : 'border-white'}`}>{on() ? <Check size={14} class="text-white" /> : null}</span>
                   <span class="absolute inset-x-2 bottom-2 flex flex-col items-start gap-1 text-left text-sm font-medium leading-tight text-white">{INTEREST_ICONS[it.id]()}{it.id}</span>

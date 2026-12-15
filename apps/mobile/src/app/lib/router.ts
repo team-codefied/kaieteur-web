@@ -87,6 +87,11 @@ export function navigate(to: string, opts: { replace?: boolean } = {}) {
   }
 }
 
+/** After signing out: forget how deep the in-app history is, so Back can't walk into signed-in screens. */
+export function resetHistory() {
+  depth = 0;
+}
+
 export function canGoBack() {
   return depth > 0;
 }

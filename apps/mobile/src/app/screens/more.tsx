@@ -54,6 +54,14 @@ function SubHeader(props: { title: string; backTo: string }) {
   );
 }
 
+/** Asks, signs out, and says so if the server couldn't be reached (you stay signed in unless you choose to leave this device only). */
+async function confirmSignOut(confirm: ReturnType<typeof useConfirm>) {
+  if (!(await confirm.ask('Sign out?', 'You can sign back in at any time.', 'Sign out'))) return;
+  if ((await signOut()) !== 'failed') return;
+  if (await confirm.ask("Couldn't reach the server", 'Your session could not be ended online. Sign out on this device only? It stays active on the server until it expires.', 'Sign out here')) await signOut(false);
+  else toast("You're still signed in. Check your connection and try again.", 'error');
+}
+
 const Soon = () => <span class="rounded-full bg-[#eceeea] px-2 py-0.5 text-[0.68rem] text-ink-500">Soon</span>;
 
 export function More() {
@@ -63,7 +71,7 @@ export function More() {
   const mine = useData(() => api().me.communities());
   const soon = (what: string) => toast(`${what} is coming after the beta.`, 'info');
   async function logout() {
-    if (await confirm.ask('Sign out?', 'You can sign back in at any time.', 'Sign out')) await signOut();
+    await confirmSignOut(confirm);
   }
   const sections: { title: string; rows: { icon: any; title: string; text: string; to?: string; ext?: string; soon?: string }[] }[] = [
     { title: 'Planning', rows: [
@@ -146,7 +154,7 @@ export function SettingsScreen() {
     try { updateMe(await api().me.settings(patch)); } catch (e) { updateMe(prev); toast(errorMessage(e), 'error'); }
   }
   async function logout() {
-    if (await confirm.ask('Sign out?', 'You can sign back in at any time.', 'Sign out')) await signOut();
+    await confirmSignOut(confirm);
   }
   return (
     <div class="pb-6">

@@ -6,9 +6,9 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import Compass from '@lucide/solid/icons/compass';
 import { isNative } from './lib/config.ts';
 import { back, canGoBack, navigate, route, ROUTES, isPublic } from './lib/router.ts';
-import { me, refreshCounts, restoreSession, whenSignedOut } from './lib/session.ts';
+import { me, refreshCounts, restoreSession, sessionEnding, signingOut, whenSignedOut } from './lib/session.ts';
 import { BottomNav } from './components/chrome.tsx';
-import { Empty, PhotoSourceSheet, Toasts } from './components/ui.tsx';
+import { Empty, PhotoSourceSheet, Spinner, Toasts } from './components/ui.tsx';
 import { FindPeople, Forgot, Interests, SignIn, SignUp, Splash, Welcome } from './screens/auth.tsx';
 import { Feed, Notifications, PostDetail, StoryViewer } from './screens/home.tsx';
 import { DestinationScreen, Explore, Search } from './screens/explore.tsx';
@@ -116,9 +116,9 @@ export default function App() {
 
   return (
     <>
-      <Show when={phase() === 'ready'} fallback={phase() === 'offline' && route().name === 'settings-server' ? <ServerSettings /> : <Splash offline={phase() === 'offline'} onRetry={boot} />}>
+      <Show when={phase() === 'ready' && !sessionEnding()} fallback={phase() === 'ready' ? null : phase() === 'offline' && route().name === 'settings-server' ? <ServerSettings /> : <Splash offline={phase() === 'offline'} onRetry={boot} />}>
         <div class="mx-auto flex min-h-dvh max-w-[34rem] flex-col bg-paper">
-          <main class="flex-1">
+          <main class={`flex-1 ${def()?.chrome === 'nav' ? '' : 'pb-safe'}`}>
             <Show when={key()} keyed>
               {(_k: string) => {
                 const Screen = SCREENS[untrack(route).name] ?? NotFound;
@@ -130,6 +130,11 @@ export default function App() {
           <Show when={def()?.chrome === 'nav' && me()}>
             <div class="sticky bottom-0 z-40"><BottomNav /></div>
           </Show>
+        </div>
+      </Show>
+      <Show when={signingOut() || sessionEnding()}>
+        <div class="fixed inset-0 z-[300] grid place-items-center bg-paper/90 backdrop-blur-sm" role="alert" aria-live="assertive">
+          <div class="flex flex-col items-center gap-3 text-ink-700"><Spinner size={30} /><span>Signing out…</span></div>
         </div>
       </Show>
       <PhotoSourceSheet />

@@ -151,20 +151,20 @@ export function BottomNav() {
     return (
       <a
         href={`#${t.href}`} aria-current={on() ? 'page' : undefined}
-        class={`press flex min-w-0 flex-1 flex-col items-center gap-[0.2rem] pt-[0.7rem] leading-none ${nav().items.length > 5 ? 'text-[0.64rem]' : nav().items.length > 4 ? 'text-[0.72rem]' : 'text-[0.82rem]'} ${on() ? 'font-medium text-forest-800' : 'text-ink-500'}`}
+        class={`press flex min-w-0 flex-1 flex-col items-center gap-[0.2rem] pt-[0.7rem] leading-[1.3] ${nav().items.length > 5 ? 'text-[0.64rem]' : nav().items.length > 4 ? 'text-[0.72rem]' : 'text-[0.82rem]'} ${on() ? 'font-medium text-forest-800' : 'text-ink-500'}`}
         onClick={(e) => { e.preventDefault(); tap(); if (route().path !== t.href) navigate(t.href); }}
       >
         <span class="relative grid h-[1.7rem] place-items-center">
           {t.icon(on())}
           <Show when={dot() > 0}><span class={`absolute -right-1 top-0 size-[0.55rem] rounded-full ${id === 'notifications' ? 'bg-emerald-600' : 'bg-red-500'}`} aria-label={`${dot()} new`} /></Show>
         </span>
-        <span class="max-w-full truncate">{t.label}</span>
+        <span class="max-w-full truncate pb-[0.1rem]">{t.label}</span>
       </a>
     );
   };
   return (
     <>
-      <nav class="relative z-40 flex items-start rounded-t-[1.9rem] bg-white/95 px-1 pb-safe shadow-[0_-10px_28px_-14px_rgb(6_36_26/0.28)] backdrop-blur" aria-label="Main">
+      <nav class="relative z-40 flex items-start rounded-t-[1.9rem] bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),0.4rem)] shadow-[0_-10px_28px_-14px_rgb(6_36_26/0.28)] backdrop-blur" aria-label="Main">
         <For each={nav().items.slice(0, 2)}>{(id) => item(id)}</For>
         <div class="flex flex-1 justify-center">
           <button type="button" class="press -mt-[1.55rem] grid size-[3.5rem] place-items-center rounded-full bg-forest-800 text-white shadow-[0_8px_18px_-8px_rgb(13_67_53/0.8)] ring-[3px] ring-white" aria-label="Create" onClick={() => { tap(); setCreating(true); }}>

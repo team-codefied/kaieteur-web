@@ -313,7 +313,7 @@ function AdPreview(props: { v: AdInput; platform: string }) {
           <img src={mediaUrl(props.v.media![0])} alt="" class="aspect-[4/5] w-full object-cover" />
         </Show>
         <div class="flex items-center gap-2 bg-[#f1f2ee] p-2">
-          <div class="min-w-0 flex-1"><p class="text-[0.6rem] uppercase text-ink-500">kaieteur.com</p><p class="truncate text-[0.78rem] font-semibold leading-tight">{props.v.headline || 'Your headline'}</p></div>
+          <div class="min-w-0 flex-1"><p class="truncate text-[0.6rem] uppercase text-ink-500">kaieteur.com</p><p class="truncate text-[0.78rem] font-semibold leading-tight">{props.v.headline || 'Your headline'}</p></div>
           <span class="shrink-0 rounded-[0.4rem] bg-[#dfe2dc] px-2 py-1 text-[0.72rem] font-medium">Learn more</span>
         </div>
       </div>
@@ -324,7 +324,7 @@ function AdPreview(props: { v: AdInput; platform: string }) {
 export function AdNew() {
   const [step, setStep] = createSignal(1);
   let values: AdInput & { audience: Required<NonNullable<AdInput['audience']>>; budget: Required<NonNullable<AdInput['budget']>> } = {
-    goal: 'community-growth', format: 'image', media: [], primaryText: '', headline: '', description: '',
+    goal: 'app-installs', format: 'image', media: [], primaryText: '', headline: '', description: '',
     audience: { locations: ['Guyana'], interests: [], ageMin: 18, ageMax: 65 }, budget: { daily: 10, days: 7 },
   };
   const [v, setV] = createSignal(values);
