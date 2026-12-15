@@ -40,6 +40,13 @@ const FILTERS = [
   { id: 'Events', label: 'Events' },
 ];
 
+/** The design lists Sophie, Liam and Amara first. */
+const STORY_ORDER = ['sophie', 'liam', 'amara', 'noah'];
+const ordered = (groups: StoryGroup[]) => {
+  const rank = (g: StoryGroup) => { const i = STORY_ORDER.indexOf(g.author.name.split(' ')[0].toLowerCase()); return i < 0 ? 99 : i; };
+  return [...groups].sort((a, b) => rank(a) - rank(b));
+};
+
 function StoriesRow() {
   const stories = useData(() => api().stories.list());
   const [busy, setBusy] = createSignal(false);
@@ -58,13 +65,13 @@ function StoriesRow() {
     <div class="flex gap-[0.95rem] overflow-x-auto px-[1.15rem] pb-3 pt-1 scrollbar-none">
       <button type="button" class="flex w-[4.3rem] shrink-0 flex-col items-center gap-1" onClick={addStory} aria-label="Add to your story">
         <span class="relative">
-          <span class="block rounded-full border-2 border-forest-800 p-[2px]"><Avatar src="/media/emblem-192.webp" name="Kaieteur" size={50} /></span>
+          <span class="block rounded-full border-2 border-forest-800 p-[2px]"><Avatar src="/media/splash-falls.webp" name="Add story" size={50} /></span>
           <span class="absolute -bottom-0.5 -right-1 grid size-[1.35rem] place-items-center rounded-full border-2 border-white bg-forest-800 text-white">{busy() ? <Spinner size={10} class="text-white" /> : <Plus size={12} />}</span>
         </span>
         <span class="text-[0.82rem] text-ink-900">Add Story</span>
       </button>
       <Show when={!stories.loading()} fallback={<For each={[1, 2, 3, 4]}>{() => <span class="skeleton size-[66px] shrink-0 rounded-full" />}</For>}>
-        <For each={(stories.data() ?? []).filter((g) => g.author.id !== me()?.id || g.stories.length)}>
+        <For each={ordered(stories.data() ?? []).filter((g) => g.author.id !== me()?.id || g.stories.length)}>
           {(g: StoryGroup) => (
             <button type="button" class="flex w-[4.3rem] shrink-0 flex-col items-center gap-1" onClick={() => navigate(`/stories/${g.author.id}`)} aria-label={`${g.author.name}'s story${g.seen ? '' : ', new'}`}>
               <span class={`block rounded-full border-2 p-[2px] ${g.seen ? 'border-ink-500/30' : 'border-forest-800'}`}>

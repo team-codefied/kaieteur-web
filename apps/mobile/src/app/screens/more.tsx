@@ -171,6 +171,9 @@ export function SettingsScreen() {
           <span class="min-w-0 flex-1"><span class="block truncate text-[1.02rem] font-semibold">{me()?.name}</span><span class="block truncate text-[0.8rem] text-ink-500">{me()?.email}</span><span class="block truncate text-[0.78rem] text-ink-500">{me()?.bio || `@${me()?.username}`}</span></span>
           <button type="button" class="press flex shrink-0 items-center gap-1 rounded-full bg-[#e6ebe7] px-3 py-2 text-[0.82rem] font-medium" onClick={() => navigate('/profile/edit')}>Edit Profile <ChevronRight size={13} /></button>
         </div>
+        <Group title="Promote">
+          <Row icon={<Megaphone size={18} />} title="Create Ad" text="Promote your page, trips or events" onClick={() => navigate('/ads/new')} />
+        </Group>
         <Group title="Account">
           <Row icon={<User size={18} />} title="Personal Information" text="Update your name, email and contact details" onClick={() => navigate('/profile/edit')} />
           <Row icon={<Lock size={18} />} title="Password & Security" text="Manage your password and security settings" onClick={() => navigate('/settings/password')} />

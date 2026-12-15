@@ -340,7 +340,6 @@ export function SignUp() {
             </Show>
           </button>
         </div>
-        <SocialButtons />
         <p class="mt-[7vw] text-center auth-small">Already have an account? <a href="#/signin" class="font-semibold text-forest-800">Sign In</a></p>
       </form>
     </div>

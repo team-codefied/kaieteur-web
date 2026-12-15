@@ -23,6 +23,12 @@ import ArrowRight from '@lucide/solid/icons/arrow-right';
 import ChevronRight from '@lucide/solid/icons/chevron-right';
 import CircleHelp from '@lucide/solid/icons/circle-question-mark';
 import MousePointer2 from '@lucide/solid/icons/mouse-pointer-2';
+import Pencil from '@lucide/solid/icons/pencil';
+import Globe from '@lucide/solid/icons/globe';
+import Ellipsis from '@lucide/solid/icons/ellipsis';
+import ThumbsUp from '@lucide/solid/icons/thumbs-up';
+import MessageCircle from '@lucide/solid/icons/message-circle';
+import ImageIcon from '@lucide/solid/icons/image';
 import {
   APP_LIMITS, INTERESTS, formatDateRange, isValid, validateAd, validateTripRequest,
   type Ad, type AdInput, type Destination, type Experience, type Trip, type TripDay, type TripRequest,
@@ -295,26 +301,46 @@ const GOALS = [
   { id: 'event-signups', label: 'Boost Event Signups', text: 'Get more people to join', icon: <CalendarDays size={17} /> },
   { id: 'community-growth', label: 'Grow Community', text: 'Increase community members', icon: <Users size={17} /> },
 ];
+const SAMPLE_AD_IMAGE = '/media/splash-falls.webp';
 const STEPS = ['Ad Setup', 'Audience', 'Budget', 'Review'];
 const LOCATIONS = ['Guyana', 'United Kingdom', 'United States', 'Canada', 'Brazil', 'Caribbean', 'Europe'];
 
 function AdPreview(props: { v: AdInput; platform: string }) {
+  const install = () => props.v.goal === 'app-installs';
+  const img = () => props.v.media?.[0];
   return (
-    <div class="rounded-[1rem] border border-[#eeece6] bg-white">
+    <div class="rounded-[1rem] border border-[#eeece6] bg-white pb-2">
       <p class="px-3 pt-3 text-[1.05rem] font-semibold">Ad Preview</p>
-      <p class="mx-3 mt-1.5 rounded-[0.6rem] border border-[#e3e1db] px-2.5 py-1.5 text-[0.78rem] text-ink-700">{props.platform}</p>
-      <div class="m-2 rounded-[0.8rem] border border-[#eeece6]">
-        <div class="flex items-center gap-2 p-2">
-          <img src="/media/emblem-192.webp" alt="" class="size-8 rounded-full" />
-          <p class="min-w-0 flex-1 text-[0.82rem] font-semibold leading-tight">Kaieteur<span class="block text-[0.68rem] font-normal text-ink-500">Sponsored</span></p>
+      <p class="mx-3 mt-2 flex items-center gap-1.5 rounded-[0.6rem] border border-[#e3e1db] px-2 py-1.5 text-[0.74rem] text-ink-900">
+        <svg viewBox="0 0 36 20" class="h-3 w-5 shrink-0" fill="none" stroke="#0866ff" stroke-width="4.2" stroke-linecap="round" aria-hidden="true"><path d="M18 10C14 3 8 2 5 4c-3 2-3 10 0 12s9 1 13-6zm0 0c4 7 10 8 13 6 3-2 3-10 0-12s-9-1-13 6z" /></svg>
+        <span class="min-w-0 flex-1 truncate">{props.platform}</span><ChevronDown size={13} />
+      </p>
+      <div class="mx-2 mt-2 rounded-[0.7rem] border border-[#eeece6]">
+        <div class="flex items-center gap-1.5 p-2">
+          <img src="/media/emblem-192.webp" alt="" class="size-7 rounded-full" />
+          <p class="min-w-0 flex-1 text-[0.78rem] font-semibold leading-tight">Kaieteur<span class="flex items-center gap-1 text-[0.62rem] font-normal text-ink-500">Sponsored · <Globe size={9} /></span></p>
+          <Ellipsis size={14} class="text-ink-500" />
         </div>
-        <p class="line-clamp-4 px-2 pb-2 text-[0.72rem] leading-snug text-ink-700">{props.v.primaryText || 'Your primary text appears here.'}</p>
-        <Show when={props.v.media?.[0]} fallback={<div class="grid aspect-[4/5] place-items-center bg-[#eceeea] text-ink-500"><ImagePlus size={22} /></div>}>
-          <img src={mediaUrl(props.v.media![0])} alt="" class="aspect-[4/5] w-full object-cover" />
+        <p class="line-clamp-4 px-2 pb-2 text-[0.68rem] leading-snug text-ink-700">{props.v.primaryText || 'Your primary text appears here.'}</p>
+        <Show when={img()} fallback={<div class="grid aspect-[4/5] place-items-center bg-[#eceeea] text-ink-500"><ImagePlus size={22} /></div>}>
+          <div class="relative aspect-[4/5] overflow-hidden">
+            <img src={mediaUrl(img()!)} alt="" class="size-full object-cover" />
+            <Show when={img() === SAMPLE_AD_IMAGE}>
+              <p class="absolute left-2.5 top-[42%] font-script text-[1.35rem] leading-[1.05] text-white drop-shadow-[0_1px_4px_rgb(0_0_0/0.6)]">Plan<br />Explore<br />Belong</p>
+              <img src="/media/emblem-192.webp" alt="" class="absolute bottom-2 left-2 size-9 rounded-full" />
+            </Show>
+          </div>
         </Show>
         <div class="flex items-center gap-2 bg-[#f1f2ee] p-2">
-          <div class="min-w-0 flex-1"><p class="truncate text-[0.6rem] uppercase text-ink-500">kaieteur.com</p><p class="truncate text-[0.78rem] font-semibold leading-tight">{props.v.headline || 'Your headline'}</p></div>
-          <span class="shrink-0 rounded-[0.4rem] bg-[#dfe2dc] px-2 py-1 text-[0.72rem] font-medium">Learn more</span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-[0.55rem] uppercase text-ink-500">{install() ? 'App Store' : 'kaieteur.com'}</p>
+            <p class="truncate text-[0.74rem] font-semibold leading-tight">{install() ? 'Kaieteur – Travel & Explore' : props.v.headline || 'Your headline'}</p>
+            <Show when={install()}><p class="truncate text-[0.58rem] text-ink-500">Plan your next adventure</p></Show>
+          </div>
+          <span class="shrink-0 rounded-[0.4rem] bg-[#dfe2dc] px-2 py-1 text-[0.7rem] font-semibold">{install() ? 'Install' : 'Learn more'}</span>
+        </div>
+        <div class="flex justify-between px-3 py-1.5 text-[0.62rem] text-ink-700">
+          <span class="flex items-center gap-1"><ThumbsUp size={11} />Like</span><span class="flex items-center gap-1"><MessageCircle size={11} />Comment</span><span class="flex items-center gap-1"><Share2 size={11} />Share</span>
         </div>
       </div>
     </div>
@@ -324,7 +350,9 @@ function AdPreview(props: { v: AdInput; platform: string }) {
 export function AdNew() {
   const [step, setStep] = createSignal(1);
   let values: AdInput & { audience: Required<NonNullable<AdInput['audience']>>; budget: Required<NonNullable<AdInput['budget']>> } = {
-    goal: 'app-installs', format: 'image', media: [], primaryText: '', headline: '', description: '',
+    goal: 'app-installs', format: 'image', media: [SAMPLE_AD_IMAGE],
+    primaryText: 'Discover breathtaking destinations, plan your next adventure and connect with a global community of explorers 🌎✨',
+    headline: 'Plan. Explore. Belong.', description: 'Join Kaieteur and turn travel dreams into unforgettable experiences.',
     audience: { locations: ['Guyana'], interests: [], ageMin: 18, ageMax: 65 }, budget: { daily: 10, days: 7 },
   };
   const [v, setV] = createSignal(values);
@@ -344,7 +372,7 @@ export function AdNew() {
     setUploading(true);
     try {
       const urls = await pickAndUpload({ source: 'gallery' });
-      if (urls.length) set({ media: [...(values.media ?? []), ...urls].slice(0, 5) });
+      if (urls.length) { const next = [...(values.media ?? []), ...urls]; set({ media: values.format === 'carousel' ? next.slice(0, 5) : next.slice(-1) }); }
     } catch (e) { if (!String((e as Error)?.message).toLowerCase().includes('cancel')) toast(errorMessage(e), 'error'); } finally { setUploading(false); }
   }
   async function nextStep() {
@@ -417,17 +445,18 @@ export function AdNew() {
                 <div class="mt-2 grid grid-cols-2 gap-1.5">
                   <For each={v().media}>{(m, i) => (
                     <div class="relative aspect-[4/3] overflow-hidden rounded-[0.7rem]"><img src={mediaUrl(m)} alt="" class="size-full object-cover" />
-                      <button type="button" class="absolute bottom-1 right-1 flex items-center gap-1 rounded-full bg-white px-1.5 py-0.5 text-[0.62rem]" aria-label="Remove image" onClick={() => set({ media: v().media!.filter((_, j) => j !== i()) })}><X size={9} /> Remove</button>
+                      <button type="button" class="press absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-full bg-white px-2 py-1 text-[0.66rem] font-medium shadow" aria-label="Replace image" onClick={addImage}><Pencil size={10} /> Edit</button>
+                      <button type="button" class="press absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-black/45 text-white" aria-label="Remove image" onClick={() => set({ media: v().media!.filter((_, j) => j !== i()) })}><X size={11} /></button>
                     </div>
                   )}</For>
-                  <Show when={(v().media?.length ?? 0) < (v().format === 'carousel' ? 5 : 1)}>
+                  <Show when={v().format !== 'carousel' || (v().media?.length ?? 0) < 5}>
                     <button type="button" class="press grid aspect-[4/3] place-items-center rounded-[0.7rem] border border-dashed border-[#c9c7c0] text-center text-[0.68rem] text-ink-900" onClick={addImage}>{uploading() ? <Spinner /> : <span><Plus size={16} class="mx-auto" />Add More Media</span>}</button>
                   </Show>
                 </div>
                 <Show when={errors().media}><p class="field-error">{errors().media}</p></Show>
 
                 <label class="mt-2.5 block text-[0.78rem] font-medium">Primary Text
-                  <textarea class={`${box} mt-1 block h-[4.2rem] resize-none font-normal`} maxlength={125} value={v().primaryText} placeholder="What do you want people to know?" aria-invalid={errors().primaryText ? 'true' : 'false'} onInput={(e) => set({ primaryText: e.currentTarget.value })} />
+                  <textarea class={`${box} mt-1 block h-[6.4rem] resize-none font-normal`} maxlength={125} value={v().primaryText} placeholder="What do you want people to know?" aria-invalid={errors().primaryText ? 'true' : 'false'} onInput={(e) => set({ primaryText: e.currentTarget.value })} />
                 </label>{count(v().primaryText, 125)}
                 <Show when={errors().primaryText}><p class="field-error">{errors().primaryText}</p></Show>
                 <label class="block text-[0.78rem] font-medium">Headline
@@ -435,7 +464,7 @@ export function AdNew() {
                 </label>{count(v().headline, 40)}
                 <Show when={errors().headline}><p class="field-error">{errors().headline}</p></Show>
                 <label class="block text-[0.78rem] font-medium">Description <span class="font-normal text-ink-500">(Optional)</span>
-                  <textarea class={`${box} mt-1 block h-[3.2rem] resize-none font-normal`} maxlength={72} value={v().description} onInput={(e) => set({ description: e.currentTarget.value })} />
+                  <textarea class={`${box} mt-1 block h-[4.4rem] resize-none font-normal`} maxlength={72} value={v().description} onInput={(e) => set({ description: e.currentTarget.value })} />
                 </label>{count(v().description, 72)}
               </div>
               <div class="min-w-0">

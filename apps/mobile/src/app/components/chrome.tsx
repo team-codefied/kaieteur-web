@@ -107,6 +107,17 @@ function CompassSolid() {
   );
 }
 
+/** Active Events tab: a solid calendar with the date grid cut out, as in the design. */
+function CalendarSolid() {
+  return (
+    <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M7.5 2a1 1 0 0 1 1 1v1h7V3a1 1 0 1 1 2 0v1H18a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h.5V3a1 1 0 0 1 1-1zM5 10v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8H5z" />
+      <rect x="7" y="12" width="2" height="2" rx=".5" /><rect x="11" y="12" width="2" height="2" rx=".5" /><rect x="15" y="12" width="2" height="2" rx=".5" />
+      <rect x="7" y="15.5" width="2" height="2" rx=".5" /><rect x="11" y="15.5" width="2" height="2" rx=".5" />
+    </svg>
+  );
+}
+
 type NavId = 'home' | 'explore' | 'messages' | 'profile' | 'notifications' | 'communities' | 'events' | 'trips' | 'ads' | 'settings' | 'more';
 
 const NAV_ITEMS: Record<NavId, { label: string; href: string; icon: (a: boolean) => JSX.Element }> = {
@@ -116,7 +127,7 @@ const NAV_ITEMS: Record<NavId, { label: string; href: string; icon: (a: boolean)
   profile: { label: 'Profile', href: '/profile', icon: (a) => <User size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
   notifications: { label: 'Notifications', href: '/notifications', icon: (a) => <Bell size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
   communities: { label: 'Communities', href: '/communities', icon: (a) => <Users size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
-  events: { label: 'Events', href: '/events', icon: (a) => <CalendarDays size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
+  events: { label: 'Events', href: '/events', icon: (a) => (a ? <CalendarSolid /> : <CalendarDays size={23} stroke-width={1.7} />) },
   trips: { label: 'Trip Planner', href: '/trips', icon: (a) => <Map size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
   ads: { label: 'Ads', href: '/ads/new', icon: (a) => <Megaphone size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
   settings: { label: 'Settings', href: '/settings', icon: (a) => <Settings size={23} stroke-width={a ? 2.3 : 1.7} /> },
