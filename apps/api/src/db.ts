@@ -3,13 +3,14 @@
 // a production backend would replace this with a relational schema.
 
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, unlinkSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 export type Doc = { id: string };
 
 export class Store {
   private db: DatabaseSync;
+  private depth = 0;
 
   constructor(file: string) {
     if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
@@ -23,6 +24,10 @@ export class Store {
         PRIMARY KEY (collection, id)
       );
       CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      -- Migrations that have run, so each runs once (see src/migrations).
+      CREATE TABLE IF NOT EXISTS migrations (id TEXT PRIMARY KEY, applied_at TEXT NOT NULL);
+      -- Seed documents that were inserted once, so seeding never overwrites or resurrects anything.
+      CREATE TABLE IF NOT EXISTS seeded (collection TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (collection, id));
     `);
   }
 
@@ -59,15 +64,73 @@ export class Store {
     return this.db.prepare('DELETE FROM docs WHERE collection = ? AND id = ?').run(col, id).changes > 0;
   }
 
-  putMany<T extends Doc>(col: string, docs: T[]) {
+  /** Runs fn in one transaction. Nested calls join the outer one. Rolls everything back if fn throws. */
+  transaction<R>(fn: () => R): R {
+    if (this.depth > 0) return fn();
     this.db.exec('BEGIN');
+    this.depth++;
     try {
-      for (const d of docs) this.put(col, d);
+      const r = fn();
       this.db.exec('COMMIT');
+      return r;
     } catch (e) {
       this.db.exec('ROLLBACK');
       throw e;
+    } finally {
+      this.depth--;
     }
+  }
+
+  /** Same as transaction() for work that awaits. Nothing else may write to this store meanwhile. */
+  async transactionAsync<R>(fn: () => Promise<R>): Promise<R> {
+    if (this.depth > 0) return fn();
+    this.db.exec('BEGIN');
+    this.depth++;
+    try {
+      const r = await fn();
+      this.db.exec('COMMIT');
+      return r;
+    } catch (e) {
+      this.db.exec('ROLLBACK');
+      throw e;
+    } finally {
+      this.depth--;
+    }
+  }
+
+  putMany<T extends Doc>(col: string, docs: T[]) {
+    this.transaction(() => { for (const d of docs) this.put(col, d); });
+  }
+
+  /** Inserts the document only when that id does not exist yet. Returns whether it was inserted. */
+  insertIfMissing<T extends Doc>(col: string, doc: T): boolean {
+    return this.db.prepare('INSERT OR IGNORE INTO docs (collection, id, data) VALUES (?, ?, ?)').run(col, doc.id, JSON.stringify(doc)).changes > 0;
+  }
+
+  /** "collection:id" of every seed document that was inserted before. */
+  seededKeys(): Set<string> {
+    const rows = this.db.prepare('SELECT collection, id FROM seeded').all() as { collection: string; id: string }[];
+    return new Set(rows.map((r) => r.collection + ':' + r.id));
+  }
+
+  markSeeded(col: string, id: string) {
+    this.db.prepare('INSERT OR IGNORE INTO seeded (collection, id) VALUES (?, ?)').run(col, id);
+  }
+
+  appliedMigrations(): Set<string> {
+    const rows = this.db.prepare('SELECT id FROM migrations').all() as { id: string }[];
+    return new Set(rows.map((r) => r.id));
+  }
+
+  recordMigration(id: string, at = new Date()) {
+    this.db.prepare('INSERT OR IGNORE INTO migrations (id, applied_at) VALUES (?, ?)').run(id, at.toISOString());
+  }
+
+  /** Writes a consistent copy of the whole database to a new file (SQLite VACUUM INTO). */
+  backup(file: string) {
+    mkdirSync(dirname(file), { recursive: true });
+    if (existsSync(file)) unlinkSync(file);
+    this.db.exec(`VACUUM INTO '${file.replaceAll("'", "''")}'`);
   }
 
   getMeta(key: string): string | null {
@@ -80,7 +143,7 @@ export class Store {
   }
 
   wipe() {
-    this.db.exec('DELETE FROM docs; DELETE FROM meta;');
+    this.db.exec('DELETE FROM docs; DELETE FROM meta; DELETE FROM seeded;');
   }
 
   close() {

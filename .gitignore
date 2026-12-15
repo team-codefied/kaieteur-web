@@ -13,3 +13,12 @@ Mobile Application Screens/
 Dashboard Screens/
 test-results/
 playwright-report/
+
+# Runtime data lives on the server, never in git: databases, backups and uploaded files
+data/
+uploads/
+backups/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite

@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { cors } from 'hono/cors';
+import { corsOrigin } from './cors.ts';
 import {
   COMMUNITY_CATEGORIES, ARTICLE_CATEGORIES, countBy, filterArticles, filterCommunities, filterEvents, newId, paginate,
   popularArticles, slugify, validateContact, validateLogin, validateNewsletter, validateRegister, isValid,
@@ -20,7 +21,7 @@ export interface AppOptions { corsOrigins?: string[]; simulateLatencyMs?: number
 export function createApp(store: Store, opts: AppOptions = {}) {
   const app = new Hono<Env>();
 
-  app.use('/api/*', cors({ origin: opts.corsOrigins?.length ? opts.corsOrigins : '*', allowHeaders: ['Content-Type', 'Authorization'] }));
+  app.use('/api/*', cors({ origin: corsOrigin(opts.corsOrigins), allowHeaders: ['Content-Type', 'Authorization'] }));
 
   if (opts.simulateLatencyMs) {
     app.use('/api/*', async (_c, next) => {

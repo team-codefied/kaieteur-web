@@ -13,7 +13,8 @@
     "dev:admin": "pnpm --filter @kaieteur/admin dev",
     "build": "pnpm --filter @kaieteur/web build && pnpm --filter @kaieteur/mobile build && pnpm --filter @kaieteur/admin build",
     "check": "tsc -p packages/shared --noEmit && tsc -p apps/api --noEmit && pnpm --filter @kaieteur/web check && pnpm --filter @kaieteur/mobile check && pnpm --filter @kaieteur/admin check",
-    "test": "pnpm --filter @kaieteur/shared test && pnpm --filter @kaieteur/api test"
+    "test": "pnpm --filter @kaieteur/shared test && pnpm --filter @kaieteur/api test",
+    "migrate": "pnpm --filter @kaieteur/api migrate"
   },
   "packageManager": "pnpm@12.23.0",
   "devDependencies": {
