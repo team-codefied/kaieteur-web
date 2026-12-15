@@ -40,12 +40,18 @@ const FILTERS = [
   { id: 'Events', label: 'Events' },
 ];
 
-/** The design lists Sophie, Liam and Amara first. */
-const STORY_ORDER = ['sophie', 'liam', 'amara', 'noah'];
+/** The design lists Sophie, Liam, Amara, Noah, then the Kaieteur account as "Explore". */
+const STORY_ORDER = ['sophie', 'liam', 'amara', 'noah', 'kaieteur'];
 const ordered = (groups: StoryGroup[]) => {
   const rank = (g: StoryGroup) => { const i = STORY_ORDER.indexOf(g.author.name.split(' ')[0].toLowerCase()); return i < 0 ? 99 : i; };
   return [...groups].sort((a, b) => rank(a) - rank(b));
 };
+const isOfficial = (g: StoryGroup) => g.author.name.split(' ')[0].toLowerCase() === 'kaieteur';
+
+// Story circle: 2px forest ring, 2px gap, 48px photo (56px in total), so about six fit across a phone.
+const RING = 'block rounded-full border-2 p-[2px]';
+const ITEM = 'flex w-[56px] shrink-0 flex-col items-center gap-[6px]';
+const LABEL = 'whitespace-nowrap text-center text-[13px] leading-none text-ink-900';
 
 function StoriesRow() {
   const stories = useData(() => api().stories.list());
@@ -62,22 +68,22 @@ function StoriesRow() {
     } catch (e) { toast(errorMessage(e), 'error'); } finally { setBusy(false); }
   }
   return (
-    <div class="flex gap-[0.95rem] overflow-x-auto px-[1.15rem] pb-3 pt-1 scrollbar-none">
-      <button type="button" class="flex w-[4.3rem] shrink-0 flex-col items-center gap-1" onClick={addStory} aria-label="Add to your story">
+    <div class="flex gap-[7px] overflow-x-auto px-[16px] pb-3 pt-1 scrollbar-none">
+      <button type="button" class={ITEM} onClick={addStory} aria-label="Add to your story">
         <span class="relative">
-          <span class="block rounded-full border-2 border-forest-800 p-[2px]"><Avatar src="/media/splash-falls.webp" name="Add story" size={50} /></span>
-          <span class="absolute -bottom-0.5 -right-1 grid size-[1.35rem] place-items-center rounded-full border-2 border-white bg-forest-800 text-white">{busy() ? <Spinner size={10} class="text-white" /> : <Plus size={12} />}</span>
+          <span class={`${RING} border-forest-800`}><Avatar src="/media/splash-falls.webp" name="Add story" size={48} /></span>
+          <span class="absolute -bottom-0.5 -right-1 grid size-[22px] place-items-center rounded-full border-2 border-white bg-forest-800 text-white">{busy() ? <Spinner size={10} class="text-white" /> : <Plus size={13} />}</span>
         </span>
-        <span class="text-[0.82rem] text-ink-900">Add Story</span>
+        <span class={LABEL}>Add Story</span>
       </button>
-      <Show when={!stories.loading()} fallback={<For each={[1, 2, 3, 4]}>{() => <span class="skeleton size-[66px] shrink-0 rounded-full" />}</For>}>
+      <Show when={!stories.loading()} fallback={<For each={[1, 2, 3, 4]}>{() => <span class="skeleton size-[56px] shrink-0 rounded-full" />}</For>}>
         <For each={ordered(stories.data() ?? []).filter((g) => g.author.id !== me()?.id || g.stories.length)}>
           {(g: StoryGroup) => (
-            <button type="button" class="flex w-[4.3rem] shrink-0 flex-col items-center gap-1" onClick={() => navigate(`/stories/${g.author.id}`)} aria-label={`${g.author.name}'s story${g.seen ? '' : ', new'}`}>
-              <span class={`block rounded-full border-2 p-[2px] ${g.seen ? 'border-ink-500/30' : 'border-forest-800'}`}>
-                <Avatar src={g.author.avatar} name={g.author.name} size={50} />
+            <button type="button" class={ITEM} onClick={() => navigate(`/stories/${g.author.id}`)} aria-label={`${g.author.name}'s story${g.seen ? '' : ', new'}`}>
+              <span class={`${RING} ${g.seen ? 'border-ink-500/30' : 'border-forest-800'}`}>
+                <Avatar src={isOfficial(g) ? '/media/av-explore.webp' : g.author.avatar} name={g.author.name} size={48} />
               </span>
-              <span class="w-full truncate text-center text-[0.82rem] text-ink-900">{g.author.id === me()?.id ? 'You' : g.author.name.split(' ')[0]}</span>
+              <span class={LABEL}>{g.author.id === me()?.id ? 'You' : isOfficial(g) ? 'Explore' : g.author.name.split(' ')[0]}</span>
             </button>
           )}
         </For>
