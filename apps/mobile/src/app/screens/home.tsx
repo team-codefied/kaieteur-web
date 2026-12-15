@@ -49,7 +49,7 @@ const ordered = (groups: StoryGroup[]) => {
 const isOfficial = (g: StoryGroup) => g.author.name.split(' ')[0].toLowerCase() === 'kaieteur';
 
 // Story circle: 2px forest ring with the photo filling it edge to edge, no gap (59px in total), so about six fit across a phone.
-const RING = 'block rounded-full border-2';
+const RING = 'flex overflow-hidden rounded-full border-2 leading-none';
 const ITEM = 'flex w-[60px] shrink-0 flex-col items-center gap-[6px]';
 const LABEL = 'whitespace-nowrap text-center text-[13px] leading-none text-ink-900';
 
