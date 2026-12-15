@@ -113,7 +113,7 @@ function ServerNotice() {
 function Hero(props: { src: string; class: string; children?: JSX.Element }) {
   return (
     <div class={`relative w-full shrink-0 overflow-hidden ${props.class}`}>
-      <img src={props.src} alt="" class="absolute inset-0 size-full object-cover object-bottom" />
+      <img src={props.src} alt="" class="absolute inset-0 size-full object-cover object-[50%_40%]" />
       {props.children}
     </div>
   );
@@ -166,52 +166,6 @@ function IconField(props: { icon: JSX.Element; error?: string; children: JSX.Ele
 }
 
 const ICON = 'size-[clamp(1.1rem,4.6vw,1.35rem)]';
-
-/* Brand marks for the sign-in buttons (official colours). */
-const GoogleIcon = () => (
-  <svg viewBox="0 0 48 48" class={ICON} aria-hidden="true">
-    <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z" />
-    <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
-    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
-    <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z" />
-  </svg>
-);
-const AppleIcon = () => (
-  <svg viewBox="0 0 24 24" class={ICON} aria-hidden="true">
-    <path fill="#000" d="M12.15 6.9c-.95 0-2.42-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.2 3.09 3.79 3.04 1.52-.07 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.63-3.32 1.66-3.41-.04-.02-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.68 1.09-4.62 1.09zM15.53 3.83c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.8-3.53 1.82-.78.9-1.45 2.34-1.27 3.71 1.34.1 2.71-.69 3.55-1.7z" />
-  </svg>
-);
-const FacebookIcon = () => (
-  <svg viewBox="0 0 24 24" class={ICON} aria-hidden="true">
-    <circle cx="12" cy="12" r="12" fill="#0866FF" />
-    <path fill="#fff" d="M16.67 15.47 17.2 12h-3.33V9.75c0-.95.47-1.87 1.95-1.87h1.51V4.92s-1.37-.23-2.69-.23c-2.74 0-4.53 1.66-4.53 4.66V12H7.07v3.47h3.04V24a12 12 0 0 0 3.76 0v-8.53h2.8z" />
-  </svg>
-);
-
-/**
- * Social sign-in. The demo API has no Google, Apple or Facebook integration yet, so these say so
- * instead of pretending to sign anyone in.
- */
-function SocialButtons() {
-  const providers = [
-    { name: 'Google', icon: <GoogleIcon /> },
-    { name: 'Apple', icon: <AppleIcon /> },
-    { name: 'Facebook', icon: <FacebookIcon /> },
-  ];
-  const notYet = (p: string) => toast(`${p} sign-in isn't available in the beta yet. Please use your email address.`, 'info');
-  return (
-    <>
-      <div class="mt-[4.5vw] flex items-center justify-center gap-[3vw] auth-small">
-        <span class="h-px w-[13.7vw] bg-ink-500/35" />Or continue with<span class="h-px w-[13.7vw] bg-ink-500/35" />
-      </div>
-      <div class="mt-[4vw] grid grid-cols-3 gap-[2.6vw]">
-        <For each={providers}>
-          {(p) => <button type="button" class="auth-social" aria-label={`Continue with ${p.name}`} onClick={() => notYet(p.name)}>{p.icon}<span class="truncate">{p.name}</span></button>}
-        </For>
-      </div>
-    </>
-  );
-}
 
 /* ---------- Welcome ---------- */
 
@@ -410,7 +364,6 @@ export function SignIn() {
           <p>daniel@kaieteur.demo · Kaieteur2026!</p>
           <button type="button" class="mt-1 font-medium text-forest-700" onClick={() => { setEmail('daniel@kaieteur.demo'); setPassword('Kaieteur2026!'); }}>Fill in demo details</button>
         </div>
-        <SocialButtons />
         <p class="mt-[7vw] text-center auth-small">New to Kaieteur? <a href="#/signup" class="font-semibold text-forest-800">Create an account</a></p>
       </form>
     </div>
@@ -466,10 +419,10 @@ export function Interests() {
               <li>
                 <button type="button" aria-pressed={on() ? 'true' : 'false'} onClick={() => toggle(it.id)}
                   class={`press relative block aspect-[0.92] w-full overflow-hidden rounded-2xl ${on() ? 'ring-[3px] ring-forest-700' : ''}`}>
-                  <img src={it.image} alt="" class="absolute inset-0 size-full object-cover" style={it.id === 'Wellness' ? { 'object-position': '88% 30%', transform: 'scale(1.6)', 'transform-origin': '85% 25%' } : undefined} />
-                  <span class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                  <span class={`absolute right-2 top-2 grid size-6 place-items-center rounded-full border-2 ${on() ? 'border-forest-700 bg-forest-700' : 'border-white'}`}>{on() ? <Check size={14} class="text-white" /> : null}</span>
-                  <span class="absolute inset-x-2 bottom-2 flex flex-col items-start gap-1 text-left text-sm font-medium leading-tight text-white">{INTEREST_ICONS[it.id]()}{it.id}</span>
+                  <img src={it.image} alt="" class="absolute inset-0 size-full object-cover" />
+                  <span class="absolute inset-0 bg-[linear-gradient(to_top,rgb(6_40_28/0.97)_0%,rgb(6_40_28/0.9)_30%,rgb(6_40_28/0.35)_46%,transparent_58%)]" />
+                  <span class={`absolute right-[5%] top-[4%] grid size-[1.7rem] place-items-center rounded-full border-2 ${on() ? 'border-forest-700 bg-forest-700' : 'border-white bg-black/30'}`}>{on() ? <Check size={14} class="text-white" /> : null}</span>
+                  <span class="absolute inset-x-2.5 bottom-2.5 flex items-center gap-2 text-left text-[0.82rem] font-medium leading-tight text-white">{INTEREST_ICONS[it.id]()}{it.id}</span>
                 </button>
               </li>
             );
@@ -485,6 +438,13 @@ export function Interests() {
     </div>
   );
 }
+
+/** The design lists Sophie, Liam, Amara, Noah, Isabella and Lucas, without the official account. */
+const PEOPLE_ORDER = ['sophie', 'liam', 'amara', 'noah', 'isabella', 'lucas'];
+const suggestedOrder = (list: PersonView[]) => {
+  const rank = (p: PersonView) => { const i = PEOPLE_ORDER.indexOf(p.name.split(' ')[0].toLowerCase()); return i < 0 ? 99 : i; };
+  return list.filter((p) => p.username !== 'kaieteur').sort((a, b) => rank(a) - rank(b));
+};
 
 export function FindPeople() {
   const [q, setQ] = createSignal('');
@@ -508,20 +468,24 @@ export function FindPeople() {
         <h1 class="mt-6 text-[clamp(1.5rem,7vw,2.4rem)] leading-tight text-forest-900">Find Your People</h1>
         <p class="mt-1 text-ink-500">Follow people to see their stories, photos and experiences in your feed.</p>
         <div class="mt-4"><SearchField value={q()} onInput={setQ} placeholder="Search people, interests or places" /></div>
-        <h2 class="mt-5 font-sans text-lg font-semibold text-ink-900">{q() ? 'Results' : 'Suggested for you'}</h2>
+        <div class="mt-5 flex items-baseline justify-between"><h2 class="font-sans text-lg font-semibold text-ink-900">{q() ? 'Results' : 'Suggested for you'}</h2><a href="#/search" class="text-[0.9rem] font-medium text-forest-800">See All</a></div>
       </div>
-      <div class="flex-1 divide-y divide-line px-4">
+      <div class="flex-1 divide-y divide-line px-4 pb-4">
         <Async data={people.data()} loading={people.loading()} error={people.error()} retry={() => people.reload()} skeleton={<SkeletonRows count={6} />}>
           {(list: PersonView[]) => (
             <Show when={list.length} fallback={<p class="py-10 text-center text-sm text-ink-500"><Search size={20} class="mx-auto mb-2" />No one matches “{q()}”.</p>}>
-              <For each={list}>{(p) => <PersonRow person={p} />}</For>
+              <For each={suggestedOrder(list)}>{(p) => <PersonRow person={p} />}</For>
             </Show>
           )}
         </Async>
       </div>
-      <div class="sticky bottom-0 bg-gradient-to-t from-cream-100 via-cream-100 to-transparent px-4 pb-6 pt-6">
+      <div class="sticky bottom-0 overflow-hidden px-[10%] pb-[max(env(safe-area-inset-bottom),0.6rem)] pt-4">
+        <img src="/media/splash-falls.webp" alt="" class="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[50%_40%]" />
+        <span class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-cream-100 via-cream-100/70 to-transparent" />
+        <img src="/media/leaf-corner-right.webp" alt="" class="pointer-events-none absolute -bottom-2 -right-6 -z-10 w-[34%] opacity-95" />
         <button type="button" class="btn-primary w-full py-4" disabled={busy()} onClick={finish}>Continue <ArrowRight size={18} /></button>
-        <button type="button" class="btn-ghost mt-1 w-full" onClick={finish}>Skip for now</button>
+        <button type="button" class="mt-2 w-full py-2 text-center text-[0.95rem] text-ink-900" onClick={finish}>Skip for now</button>
+        <div class="h-6" />
       </div>
     </div>
   );

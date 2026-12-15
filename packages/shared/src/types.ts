@@ -455,18 +455,18 @@ export interface ApiError {
 
 // ── App (Phase 2) view models ────────────────────────────────────────────
 export const INTERESTS = [
-  { id: 'Travel', image: '/media/f-hiker-valley.webp' },
-  { id: 'Nature', image: '/media/b-jungle-waterfall.webp' },
-  { id: 'Culture', image: '/media/e-culture-dinner.webp' },
-  { id: 'Food', image: '/media/e-food-market.webp' },
-  { id: 'Lifestyle', image: '/media/b-van-sunset.webp' },
-  { id: 'Photography', image: '/media/e-photo-workshop.webp' },
-  { id: 'People', image: '/media/band-group-four.webp' },
-  { id: 'Wellness', image: '/media/mission-sunrise.webp' },
-  { id: 'Sustainability', image: '/media/f-seedling-hands.webp' },
-  { id: 'Wildlife', image: '/media/c-sea-turtle.webp' },
-  { id: 'Adventure', image: '/media/c-adventure-mountains.webp' },
-  { id: 'Social Impact', image: '/media/e-volunteer-planting.webp' },
+  { id: 'Travel', image: '/media/int-travel.webp' },
+  { id: 'Nature', image: '/media/int-nature.webp' },
+  { id: 'Culture', image: '/media/int-culture.webp' },
+  { id: 'Food', image: '/media/int-food.webp' },
+  { id: 'Lifestyle', image: '/media/int-lifestyle.webp' },
+  { id: 'Photography', image: '/media/int-photography.webp' },
+  { id: 'People', image: '/media/int-people.webp' },
+  { id: 'Wellness', image: '/media/int-wellness.webp' },
+  { id: 'Sustainability', image: '/media/int-sustainability.webp' },
+  { id: 'Wildlife', image: '/media/int-wildlife.webp' },
+  { id: 'Adventure', image: '/media/int-adventure.webp' },
+  { id: 'Social Impact', image: '/media/int-social-impact.webp' },
 ] as const;
 
 export interface UserSettings {
