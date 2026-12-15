@@ -48,9 +48,9 @@ const ordered = (groups: StoryGroup[]) => {
 };
 const isOfficial = (g: StoryGroup) => g.author.name.split(' ')[0].toLowerCase() === 'kaieteur';
 
-// Story circle: 2px forest ring, 2px gap, 48px photo (56px in total), so about six fit across a phone.
-const RING = 'block rounded-full border-2 p-[2px]';
-const ITEM = 'flex w-[56px] shrink-0 flex-col items-center gap-[6px]';
+// Story circle: 1.5px forest ring, 2px gap, 52px photo (59px in total), so about six fit across a phone.
+const RING = 'block rounded-full border-[1.5px] p-[2px]';
+const ITEM = 'flex w-[60px] shrink-0 flex-col items-center gap-[6px]';
 const LABEL = 'whitespace-nowrap text-center text-[13px] leading-none text-ink-900';
 
 function StoriesRow() {
@@ -71,17 +71,17 @@ function StoriesRow() {
     <div class="flex gap-[7px] overflow-x-auto px-[16px] pb-3 pt-1 scrollbar-none">
       <button type="button" class={ITEM} onClick={addStory} aria-label="Add to your story">
         <span class="relative">
-          <span class={`${RING} border-forest-800`}><Avatar src="/media/splash-falls.webp" name="Add story" size={48} /></span>
-          <span class="absolute -bottom-0.5 -right-1 grid size-[22px] place-items-center rounded-full border-2 border-white bg-forest-800 text-white">{busy() ? <Spinner size={10} class="text-white" /> : <Plus size={13} />}</span>
+          <span class={`${RING} border-forest-600`}><Avatar src="/media/splash-falls.webp" name="Add story" size={52} /></span>
+          <span class="absolute -bottom-0.5 -right-1 grid size-[24px] place-items-center rounded-full border-2 border-white bg-forest-700 text-white">{busy() ? <Spinner size={10} class="text-white" /> : <Plus size={13} />}</span>
         </span>
         <span class={LABEL}>Add Story</span>
       </button>
-      <Show when={!stories.loading()} fallback={<For each={[1, 2, 3, 4]}>{() => <span class="skeleton size-[56px] shrink-0 rounded-full" />}</For>}>
+      <Show when={!stories.loading()} fallback={<For each={[1, 2, 3, 4]}>{() => <span class="skeleton size-[59px] shrink-0 rounded-full" />}</For>}>
         <For each={ordered(stories.data() ?? []).filter((g) => g.author.id !== me()?.id || g.stories.length)}>
           {(g: StoryGroup) => (
             <button type="button" class={ITEM} onClick={() => navigate(`/stories/${g.author.id}`)} aria-label={`${g.author.name}'s story${g.seen ? '' : ', new'}`}>
-              <span class={`${RING} ${g.seen ? 'border-ink-500/30' : 'border-forest-800'}`}>
-                <Avatar src={isOfficial(g) ? '/media/av-explore.webp' : g.author.avatar} name={g.author.name} size={48} />
+              <span class={`${RING} ${g.seen ? 'border-ink-500/30' : 'border-forest-600'}`}>
+                <Avatar src={isOfficial(g) ? '/media/av-explore.webp' : g.author.avatar} name={g.author.name} size={52} />
               </span>
               <span class={LABEL}>{g.author.id === me()?.id ? 'You' : isOfficial(g) ? 'Explore' : g.author.name.split(' ')[0]}</span>
             </button>
