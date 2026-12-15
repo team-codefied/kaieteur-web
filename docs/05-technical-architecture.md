@@ -19,9 +19,9 @@
 | `@fontsource/dm-serif-display`, `@fontsource/poppins`, `@fontsource-variable/inter` | 5.3.1 | **Use**: self-hosted fonts that work offline inside the app. |
 | `hono` + `@hono/node-server` | 5.0.1 / 2.1.11 | **Use only if backend Option B is chosen** (see §5). |
 
-## 2. Repository structure (npm workspaces monorepo)
+## 2. Repository structure (pnpm workspaces monorepo)
 
-A monorepo is justified here: three apps must share types, services, validation, seed data and design tokens. npm workspaces are built in, so no Turborepo or Nx.
+A monorepo is justified here: three apps must share types, services, validation, seed data and design tokens. pnpm workspaces are built in, so no Turborepo or Nx.
 
 ```
 kaieteur/

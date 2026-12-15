@@ -7,11 +7,11 @@ A native-packaged app built with Astro (static output), Solid 2, Tailwind 4 and 
 From the repository root, start the API, then the app:
 
 ```powershell
-npm run dev:api
+pnpm dev:api
 ```
 
 ```powershell
-npm run dev:mobile
+pnpm dev:mobile
 ```
 
 Open http://localhost:4322 and use your browser's device toolbar at phone size (about 375 × 812). Sign in with the demo member:
@@ -27,7 +27,7 @@ The sign-in screen has a "Fill in demo details" button. You can also create a ne
 Requirements: JDK 21, the Android SDK (platform 37 and build tools), and `local.properties` in `apps/mobile/android` pointing at the SDK (`sdk.dir=...`). Android Studio creates that file for you.
 
 ```powershell
-npm run android:apk -w @kaieteur/mobile
+pnpm --filter @kaieteur/mobile android:apk
 ```
 
 This builds the web assets, copies them into the Android project (`cap sync`) and runs `gradlew assembleDebug`. The debug APK is written to `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
@@ -43,7 +43,7 @@ Debug builds allow WebView debugging: with the app open, visit `chrome://inspect
 To open the project in Android Studio instead:
 
 ```powershell
-npm run android:open -w @kaieteur/mobile
+pnpm --filter @kaieteur/mobile android:open
 ```
 
 ### Which API does the app use?
@@ -60,7 +60,7 @@ The beta API is plain HTTP, so the Android app currently allows cleartext traffi
 
 ## iOS
 
-The iOS platform has **not** been added, built or tested. It needs a Mac with Xcode: `npx cap add ios`, then `npx cap open ios`. The code avoids Android-only APIs, but nothing has been verified on iOS.
+The iOS platform has **not** been added, built or tested. It needs a Mac with Xcode: `pnpm exec cap add ios`, then `pnpm exec cap open ios`. The code avoids Android-only APIs, but nothing has been verified on iOS.
 
 ## What is real and what is simulated in the app
 

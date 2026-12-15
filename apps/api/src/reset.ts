@@ -1,4 +1,4 @@
-// Wipes the demo database and reseeds it: `npm run reset -w @kaieteur/api`
+// Wipes the demo database and reseeds it: `pnpm --filter @kaieteur/api reset`
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { Store } from './db.ts';

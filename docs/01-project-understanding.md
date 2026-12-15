@@ -11,7 +11,7 @@ _Discovery date: 2026-12-11_
 | `Dashboard Screens/` | 12 PNG screens (1536×1024) | Overview (2 variants), Users, Posts & Content, Communities, Events, Marketplace, Reports & Analytics, Monetization, Moderation, Notifications, Settings |
 | Figma file `Kaieteur - MOCKUPS` | 1 page ("Page 1") | Opened without signing in. **Every frame is a flat raster image**: the same PNGs as the local folder, plus text labels ("Landing Page Website", "Dashboard Screens", etc.) and an unnamed `Group 1`, which looks like it holds the mobile screens. There are **no components, styles, variables, auto-layout or Dev Mode specs**. |
 | Existing project | Only the three screenshot folders | No code, no `package.json`, no git repo, no CMS, no backend, no API, no auth provider. |
-| Local toolchain | Node 24.16, npm 11.13, OpenJDK 21, Android SDK (platforms 34/35/37, build-tools 34–36) | An Android APK build is possible on this machine. iOS cannot be built here (needs macOS + Xcode). |
+| Local toolchain | Node 24.16, pnpm 12.23, OpenJDK 21, Android SDK (platforms 34/35/37, build-tools 34–36) | An Android APK build is possible on this machine. iOS cannot be built here (needs macOS + Xcode). |
 
 **Consequence:** the screenshots are the whole design spec. Colors, type and spacing have to be read off the images and turned into our own design tokens. Figma offers nothing beyond the images.
 

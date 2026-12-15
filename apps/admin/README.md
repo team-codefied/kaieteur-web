@@ -7,13 +7,13 @@ The staff dashboard for Kaieteur El Dorado. It is a static Astro site with one S
 Start the API first (from the repository root):
 
 ```powershell
-npm run dev:api
+pnpm dev:api
 ```
 
 Then, in a second terminal:
 
 ```powershell
-npm run dev:admin
+pnpm dev:admin
 ```
 
 Open http://localhost:4323 and sign in with a staff account. Both use the password `Kaieteur2026!`:
@@ -29,9 +29,9 @@ Other commands (from the repository root):
 
 | Command | What it does |
 | --- | --- |
-| `npm run check -w @kaieteur/admin` | Type-checks the dashboard (`astro check`) |
-| `npm run build -w @kaieteur/admin` | Builds a static site into `apps/admin/dist`; serve it from any static host |
-| `npm test -w @kaieteur/api` | Includes `test/admin.test.ts`: roles, moderation, bans, approvals, settings and the demo reset |
+| `pnpm --filter @kaieteur/admin check` | Type-checks the dashboard (`astro check`) |
+| `pnpm --filter @kaieteur/admin build` | Builds a static site into `apps/admin/dist`; serve it from any static host |
+| `pnpm --filter @kaieteur/api test` | Includes `test/admin.test.ts`: roles, moderation, bans, approvals, settings and the demo reset |
 
 ## Environment variables
 

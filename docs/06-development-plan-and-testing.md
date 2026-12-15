@@ -1,7 +1,7 @@
 # 06 — Development Phases and Testing Strategy
 
 ## Phase 0: Foundation (short, done before Phase 1)
-- Initialise git and the npm workspaces monorepo; add a `tsconfig.base`, `packages/shared` (types, validation, services, seed) and `packages/ui` (tokens plus primitives).
+- Initialise git and the pnpm workspaces monorepo; add a `tsconfig.base`, `packages/shared` (types, validation, services, seed) and `packages/ui` (tokens plus primitives).
 - **Asset extraction:** crop hero and card photography plus the logo out of the supplied mockups into optimised WebP (`packages/ui/assets`).
 - Backend per the decision in `05 §5` (Option B: `apps/api` skeleton with auth, contact and newsletter first).
 
@@ -34,6 +34,6 @@ Cross-app checks from `04-user-journeys.md`, then the final docs: README, archit
 | E2E | **Playwright** (Chromium + mobile viewport 390×844) | Website: every route, nav, forms, filters, pagination, 0 console errors. Mobile web build: core member journey. Admin: moderation/approval journeys. |
 | Responsive | Playwright screenshots at 375 / 768 / 1280 / 1536 | Overflow checks (`scrollWidth > clientWidth` assertion) |
 | Manual | Built-in browser walkthrough + Android emulator | Visual fidelity against mockups, native permissions, back button |
-| Build | `npm run build --workspaces`, `gradlew assembleDebug` | Must pass before a phase is declared complete |
+| Build | `pnpm -r build`, `gradlew assembleDebug` | Must pass before a phase is declared complete |
 
 A phase is "done" only when the build passes, type checks are clean, unit and E2E tests pass, and a manual walkthrough of its journeys shows no dead buttons or console errors.

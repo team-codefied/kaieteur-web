@@ -14,36 +14,36 @@ Planning documents are in [`docs/`](docs/).
 ## Requirements
 
 - Node.js **24+** (the API uses the built-in `node:sqlite` and runs TypeScript natively)
-- npm 11+
+- pnpm 12+ (`corepack enable` or `npm i -g pnpm`)
 
 ## Run it locally
 
 ```powershell
-npm install
+pnpm install
 ```
 
 Start the API on http://localhost:8787. It creates and seeds `apps/api/data/kaieteur.db` on first run.
 
 ```powershell
-npm run dev:api
+pnpm dev:api
 ```
 
 In a second terminal, start the website on http://localhost:4321:
 
 ```powershell
-npm run dev:web
+pnpm dev:web
 ```
 
 Or start the mobile app in a browser on http://localhost:4322 (use a phone-sized window):
 
 ```powershell
-npm run dev:mobile
+pnpm dev:mobile
 ```
 
 Or start the admin dashboard on http://localhost:4323 (staff accounts only):
 
 ```powershell
-npm run dev:admin
+pnpm dev:admin
 ```
 
 To build the Android app, see [`apps/mobile/README.md`](apps/mobile/README.md). For the dashboard's screens and roles, see [`apps/admin/README.md`](apps/admin/README.md).
@@ -52,12 +52,12 @@ Other commands:
 
 | Command | What it does |
 | --- | --- |
-| `npm run check` | Type-checks `packages/shared`, `apps/api`, the website, the mobile app and the dashboard |
-| `npm test` | Unit tests for validation, filtering, and the website, app and admin APIs (Node's built-in test runner) |
-| `npm run build` | Production builds of the website (`apps/web/dist`), the app (`apps/mobile/dist`) and the dashboard (`apps/admin/dist`) |
-| `npm run android:apk -w @kaieteur/mobile` | Builds the Android debug APK |
-| `npm run start -w @kaieteur/web` | Serves the production build (Node standalone) |
-| `npm run reset -w @kaieteur/api` | Wipes and reseeds the demo database |
+| `pnpm check` | Type-checks `packages/shared`, `apps/api`, the website, the mobile app and the dashboard |
+| `pnpm test` | Unit tests for validation, filtering, and the website, app and admin APIs (Node's built-in test runner) |
+| `pnpm build` | Production builds of the website (`apps/web/dist`), the app (`apps/mobile/dist`) and the dashboard (`apps/admin/dist`) |
+| `pnpm --filter @kaieteur/mobile android:apk` | Builds the Android debug APK |
+| `pnpm --filter @kaieteur/web start` | Serves the production build (Node standalone) |
+| `pnpm --filter @kaieteur/api reset` | Wipes and reseeds the demo database |
 
 If the API is not running, the website still renders by falling back to the bundled seed data. Forms then show a "couldn't reach Kaieteur" error with a retry.
 

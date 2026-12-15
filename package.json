@@ -2,20 +2,22 @@
   "name": "kaieteur",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "engines": {
-    "node": ">=24"
+    "node": ">=24",
+    "pnpm": ">=12"
   },
   "scripts": {
-    "dev:api": "npm run dev -w @kaieteur/api",
-    "dev:web": "npm run dev -w @kaieteur/web",
-    "dev:mobile": "npm run dev -w @kaieteur/mobile",
-    "dev:admin": "npm run dev -w @kaieteur/admin",
-    "build": "npm run build -w @kaieteur/web && npm run build -w @kaieteur/mobile && npm run build -w @kaieteur/admin",
-    "check": "tsc -p packages/shared --noEmit && tsc -p apps/api --noEmit && npm run check -w @kaieteur/web && npm run check -w @kaieteur/mobile && npm run check -w @kaieteur/admin",
-    "test": "npm test -w @kaieteur/shared && npm test -w @kaieteur/api"
+    "dev:api": "pnpm --filter @kaieteur/api dev",
+    "dev:web": "pnpm --filter @kaieteur/web dev",
+    "dev:mobile": "pnpm --filter @kaieteur/mobile dev",
+    "dev:admin": "pnpm --filter @kaieteur/admin dev",
+    "build": "pnpm --filter @kaieteur/web build && pnpm --filter @kaieteur/mobile build && pnpm --filter @kaieteur/admin build",
+    "check": "tsc -p packages/shared --noEmit && tsc -p apps/api --noEmit && pnpm --filter @kaieteur/web check && pnpm --filter @kaieteur/mobile check && pnpm --filter @kaieteur/admin check",
+    "test": "pnpm --filter @kaieteur/shared test && pnpm --filter @kaieteur/api test"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }

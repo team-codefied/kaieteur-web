@@ -12,8 +12,8 @@ const run = (cmd, args, cwd = root) => {
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 
-run('npx', ['astro', 'build']);
-run('npx', ['cap', 'sync', 'android']);
+run('pnpm', ['exec', 'astro', 'build']);
+run('pnpm', ['exec', 'cap', 'sync', 'android']);
 const android = join(root, 'android');
 run(win ? `"${join(android, 'gradlew.bat')}"` : './gradlew', ['assembleDebug'], android);
 console.log('\nAPK: ' + join(android, 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk'));

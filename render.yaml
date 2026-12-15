@@ -5,8 +5,8 @@ services:
     name: kaieteur-api
     runtime: node
     plan: free
-    buildCommand: npm install
-    startCommand: npm start -w @kaieteur/api
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --filter @kaieteur/api...
+    startCommand: pnpm --filter @kaieteur/api start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
