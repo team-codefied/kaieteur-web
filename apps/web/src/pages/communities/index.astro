@@ -149,13 +149,13 @@ const catHref = (c: string) => (c ? `/communities?category=${encodeURIComponent(
     <div class="flow container-k relative flex flex-1 flex-col py-12">
       <div class="flow max-w-xl">
         <p class="eyebrow at fs nowrap text-gold-400" style={pos(78, 23, { fs: 12, lh: 17 })}>Be part of something bigger</p>
-        <h2 class="at fs nowrap mt-3 text-4xl font-bold leading-tight text-white sm:text-5xl" style={pos(77, 49, { fs: 45, lh: 48 })}>Build Connections<br />That Matter</h2>
-        <p class="at sw fs mt-4 max-w-lg leading-7 text-white/85" style={pos(78, 161, { w: 505, fs: 16.3, lh: 23 })}>Join communities, share your journey, learn from others and make a positive impact on the places we all love.</p>
+        <h2 class="at fs nowrap mt-3 text-4xl font-normal leading-tight text-white sm:text-5xl" style={pos(77, 49, { fs: 45, lh: 48 })}>Build Connections<br />That Matter</h2>
+        <p class="at sw fs mt-4 max-w-lg font-medium leading-7 text-white" style={pos(78, 161, { w: 492, fs: 16.3, lh: 23 })}>Join communities, share your journey, learn from others and make a positive impact on the places we all love.</p>
         <a href="/download?from=communities" class="btn-gold at sw sh fs mt-7" style={pos(77, 224, { w: 261, h: 57, fs: 16.5, lh: 20 })}>Join Kaieteur Today <ArrowRight class="size-4" /></a>
       </div>
-      <ul class="at sw sh fs mt-10 grid grid-cols-2 rounded-2xl bg-forest-900/90 py-2 sm:grid-cols-5 sm:divide-x sm:divide-white/15 lg:rounded-b-none lg:bg-forest-900/55 lg:py-0" style={pos(622, 214, { w: 752, h: 94, fs: 13.5, lh: 18 })}>
-        {[[Users, 'Share Experiences'], [Lightbulb, 'Get Travel Tips'], [UsersRound, 'Meet New People'], [CalendarDays, 'Attend Events'], [HandHeart, 'Support Local Communities']].map(([Icon, t]) => (
-          <li class="flex flex-col items-center justify-center gap-[0.5em] px-3 py-4 text-center text-[0.82rem] leading-5 text-white lg:py-0 lg:text-[1em] lg:leading-[1.25]"><Icon class="size-[2.4em]" stroke-width={1.3} />{t as string}</li>
+      <ul class="at sw sh fs mt-10 grid grid-cols-2 rounded-2xl bg-forest-900/90 py-2 sm:grid-cols-5 sm:divide-x sm:divide-white/15 lg:grid-cols-[1fr_1fr_1fr_1fr_1.2fr] lg:rounded-b-none lg:rounded-t-[1.7em] lg:bg-[linear-gradient(180deg,#1d4027,#16351f)] lg:py-0" style={pos(607, 209, { w: 726, h: 101, fs: 13.5, lh: 17.5 })}>
+        {[[Users, 'Share<br />Experiences'], [Lightbulb, 'Get Travel<br />Tips'], [UsersRound, 'Meet<br />New People'], [CalendarDays, 'Attend<br />Events'], [HandHeart, 'Support<br />Local Communities']].map(([Icon, t]) => (
+          <li class="flex flex-col items-center justify-center gap-[0.55em] px-3 py-4 text-center text-[0.82rem] font-medium leading-5 text-white lg:py-0 lg:text-[1em] lg:leading-[1.3]"><Icon class="size-[2.4em]" stroke-width={1.2} /><span set:html={t as string} /></li>
         ))}
       </ul>
     </div>

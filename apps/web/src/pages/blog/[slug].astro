@@ -37,7 +37,7 @@ const html = a.body
       </div>
     </header>
     <div class="container-k mt-10 max-w-5xl">
-      <img src={a.image} alt="" class="aspect-[16/8] w-full rounded-3xl object-cover shadow-[var(--shadow-lift)]" />
+      <img src={a.image} alt={a.title} decoding="async" fetchpriority="high" class="block h-auto max-h-[34rem] w-full rounded-3xl object-cover shadow-[var(--shadow-lift)]" />
     </div>
     <div class="prose-k container-k max-w-3xl py-10 text-[1.05rem]" set:html={html} />
   </article>
