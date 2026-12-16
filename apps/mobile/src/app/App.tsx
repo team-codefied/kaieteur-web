@@ -74,7 +74,7 @@ export default function App() {
     const started = Date.now();
     try {
       await restoreSession();
-      await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started)))); // let the splash breathe
+      await new Promise((r) => setTimeout(r, Math.max(0, 2200 - (Date.now() - started)))); // show the splash until its loading bar is full
       guard();
       setPhase('ready');
     } catch {

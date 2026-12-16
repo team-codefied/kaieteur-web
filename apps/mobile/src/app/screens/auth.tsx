@@ -36,30 +36,26 @@ import { Async, Logo, SearchField, SkeletonRows, Spinner } from '../components/u
 import { PersonRow } from '../components/cards.tsx';
 
 export function Splash(props: { offline?: boolean; onRetry?: () => void }) {
+  // The design frame is 852 × 1846. The box keeps that shape and covers the screen, so the loading bar
+  // stays exactly where the design puts it on every phone size.
   return (
-    <div class="relative flex h-dvh flex-col items-center justify-between overflow-hidden bg-forest-900 text-white">
-      <img src="/media/splash-falls.webp" alt="" class="absolute inset-x-0 bottom-0 h-[62%] w-full object-cover object-top" />
-      <span class="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#f4ead8] via-[#f6efe2] to-transparent" />
-      <span class="absolute inset-x-0 top-[38%] h-[14%] bg-gradient-to-b from-[#f6efe2] to-transparent" />
-      <div class="relative mt-[max(24vw,calc(env(safe-area-inset-top)+3rem))] w-[73vw] max-w-sm">
-        <Logo variant="stack" emblem={73} />
-      </div>
-      <div class="relative mb-[8vh] flex w-full flex-col items-center px-10">
-        <Show
-          when={!props.offline}
-          fallback={
-            <div class="w-full rounded-2xl bg-white/95 p-5 text-center text-ink-900 shadow-xl">
-              <p class="font-medium">Can't reach Kaieteur</p>
-              <p class="mt-1 text-sm text-ink-500">Check your connection. If you're testing the beta, make sure the demo API is running.</p>
-              <button type="button" class="btn-primary btn-sm mt-4" onClick={() => props.onRetry?.()}>Try again</button>
-              <button type="button" class="btn-ghost btn-sm mt-1" onClick={() => navigate('/settings/server')}>Server address</button>
-            </div>
-          }
-        >
-          <div class="h-1 w-40 overflow-hidden rounded-full bg-white/25"><div class="h-full rounded-full bg-gold-400" style={{ animation: 'progress 1.4s ease-out forwards' }} /></div>
-          <p class="mt-6 text-xs tracking-[0.4em] text-white/90">PEOPLE · PLACES · POSSIBILITIES</p>
+    <div class="relative h-dvh overflow-hidden bg-forest-900">
+      <div class="absolute left-1/2 top-1/2 aspect-[852/1846] w-[max(100vw,calc(100dvh*852/1846))] -translate-x-1/2 -translate-y-1/2">
+        <img src="/media/splash-screen.webp" alt="Kaieteur El Dorado. Nature inspires a brighter tomorrow. People, places, possibilities." class="size-full" />
+        <Show when={!props.offline}>
+          <div class="absolute left-[35.56%] top-[83.1%] h-[0.82%] w-[28.75%] overflow-hidden rounded-full bg-white/25" role="progressbar" aria-label="Loading">
+            <div class="h-full rounded-full bg-gradient-to-r from-[#d9b25a] to-[#f6df9a]" style={{ animation: 'progress 2.2s ease-in-out forwards' }} />
+          </div>
         </Show>
       </div>
+      <Show when={props.offline}>
+        <div class="absolute inset-x-8 bottom-[8vh] rounded-2xl bg-white/95 p-5 text-center text-ink-900 shadow-xl">
+          <p class="font-medium">Can't reach Kaieteur</p>
+          <p class="mt-1 text-sm text-ink-500">Check your connection. If you're testing the beta, make sure the demo API is running.</p>
+          <button type="button" class="btn-primary btn-sm mt-4" onClick={() => props.onRetry?.()}>Try again</button>
+          <button type="button" class="btn-ghost btn-sm mt-1" onClick={() => navigate('/settings/server')}>Server address</button>
+        </div>
+      </Show>
     </div>
   );
 }
