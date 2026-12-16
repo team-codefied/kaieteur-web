@@ -1,3 +1,4 @@
+import { deleteAccount } from './delete-account.ts';
 import type { Hono } from 'hono';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -158,11 +159,9 @@ export function registerSocial(app: Hono<Env>, store: Store, opts: AppOptions) {
     const b = await readBody(c);
     const cred = store.get<Credential>('credentials', me.id);
     if (!cred || !(await verifyPassword(String(b.password ?? ''), cred.hash))) return bad(c, { password: 'Password is incorrect.' });
-    // Beta: deactivates the account, removes sign-in and hides content. Hard deletion is an admin job (Phase 3).
-    store.patch<User>('users', me.id, { status: 'inactive' });
-    store.remove('credentials', me.id);
-    for (const s of store.filter<{ id: string; userId: string }>('sessions', (s) => s.userId === me.id)) store.remove('sessions', s.id);
-    for (const p of store.filter<Post>('posts', (p) => p.authorId === me.id)) store.patch<Post>('posts', p.id, { status: 'hidden' });
+    // The dashboard needs its owner; that account is removed by handing ownership to someone else first.
+    if (me.role === 'owner') return c.json({ error: 'The platform owner account cannot be deleted. Give another person the owner role first.' }, 403);
+    deleteAccount(store, me, opts.uploadsDir);
     return c.json({ ok: true });
   });
 

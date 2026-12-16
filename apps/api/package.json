@@ -8,6 +8,7 @@
     "start": "node --env-file-if-exists=.env src/server.ts",
     "reset": "node src/reset.ts",
     "test": "node --test \"test/**/*.test.ts\"",
+    "delete-account": "node --env-file-if-exists=.env src/delete-account-cli.ts",
     "go-live": "node --env-file-if-exists=.env src/go-live.ts",
     "migrate": "node --env-file-if-exists=.env src/migrate-cli.ts"
   },

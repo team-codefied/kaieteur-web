@@ -336,7 +336,7 @@ export function DeleteAccount() {
     setBusy(true);
     try {
       await api().me.remove(pw);
-      toast('Your account has been deactivated.', 'info');
+      toast('Your account and data have been deleted.', 'info');
       await signOut(false);
     } catch (er) { setError(fieldErrors(er).password ?? errorMessage(er)); } finally { setBusy(false); }
   }
@@ -348,13 +348,13 @@ export function DeleteAccount() {
           <p class="font-medium">This will:</p>
           <ul class="mt-1 list-disc space-y-0.5 pl-5">
             <li>sign you out on all devices</li>
-            <li>hide your profile and posts</li>
-            <li>stop you signing in with this account</li>
+            <li>permanently delete your profile, posts, comments and likes</li>
+            <li>delete your messages, photos, events, listings and trips</li>
           </ul>
-          <p class="mt-2 text-xs">Beta: accounts are deactivated straight away. Permanent data deletion is handled by our team on request.</p>
+          <p class="mt-2 text-xs">It happens straight away and cannot be reversed. Records of any orders are kept without your name.</p>
         </div>
         <Field label="Password" error={error()}><input name="password" class="field" type="password" autocomplete="current-password" aria-invalid={error() ? 'true' : 'false'} onInput={() => setError('')} /></Field>
-        <label class="flex items-start gap-3 text-sm text-ink-700"><input type="checkbox" class="mt-0.5 size-5 accent-red-600" checked={ack()} onChange={(e) => setAck(e.currentTarget.checked)} /> I understand this can't be undone from the app.</label>
+        <label class="flex items-start gap-3 text-sm text-ink-700"><input type="checkbox" class="mt-0.5 size-5 accent-red-600" checked={ack()} onChange={(e) => setAck(e.currentTarget.checked)} /> I understand this can't be undone.</label>
         <button type="submit" class="btn w-full bg-red-600 py-4 text-white" disabled={busy() || !ack()}>{busy() ? <Spinner size={18} class="text-white" /> : 'Delete my account'}</button>
       </form>
     </div>

@@ -38,6 +38,7 @@ export const nav = [
 ] as const;
 
 export const helpLinks = [
+  { href: '/delete-account', label: 'Delete your account' },
   { href: '/faq', label: 'FAQs' },
   { href: '/privacy', label: 'Privacy Policy' },
   { href: '/terms', label: 'Terms & Conditions' },
