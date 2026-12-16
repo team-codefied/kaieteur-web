@@ -11,9 +11,9 @@ export const site = {
   appStoreUrl: (env.PUBLIC_APP_STORE_URL as string | undefined) || '',
   playStoreUrl: (env.PUBLIC_PLAY_STORE_URL as string | undefined) || '',
   contact: {
-    email: (env.PUBLIC_CONTACT_EMAIL as string | undefined) || 'hello@kaieteur.com',
+    email: (env.PUBLIC_CONTACT_EMAIL as string | undefined) || 'info@kaieteur.uk',
     phone: (env.PUBLIC_CONTACT_PHONE as string | undefined) || '+44 20 7946 0958',
-    partnerships: (env.PUBLIC_PARTNERSHIPS_EMAIL as string | undefined) || 'partnerships@kaieteur.com',
+    partnerships: (env.PUBLIC_PARTNERSHIPS_EMAIL as string | undefined) || 'info@kaieteur.uk',
     address: '123 Explorer Lane, London, UK, SW1A 1AA',
     hours: 'Available 9AM – 9PM (GMT)',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=London+SW1A+1AA',

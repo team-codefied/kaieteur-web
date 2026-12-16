@@ -26,7 +26,7 @@ import Check from '@lucide/solid/icons/check';
 import Search from '@lucide/solid/icons/search';
 import LifeBuoy from '@lucide/solid/icons/life-buoy';
 import WifiOff from '@lucide/solid/icons/wifi-off';
-import { ApiRequestError, INTERESTS, isValid, validateLogin, validateRegister, type PersonView } from '@kaieteur/shared';
+import { ApiRequestError, INTERESTS, isValid, validateLogin, validateRegister, type PersonView, CONTACT_EMAIL } from '@kaieteur/shared';
 import { back, navigate } from '../lib/router.ts';
 import { api, me, signedIn, updateMe } from '../lib/session.ts';
 import { errorMessage, fieldErrors, useData } from '../lib/data.ts';
@@ -373,7 +373,7 @@ export function Forgot() {
       <div class="mt-10 flex flex-col items-center text-center screen-enter">
         <span class="grid size-20 place-items-center rounded-full bg-forest-100 text-forest-700"><LifeBuoy size={36} /></span>
         <h1 class="mt-5 text-4xl text-forest-900">Reset your password</h1>
-        <p class="mt-3 max-w-xs text-ink-500">Password reset emails aren't connected in the beta yet. Contact our support team and we'll help you get back in.</p>
+        <p class="mt-3 max-w-xs text-ink-500">Password reset emails aren't connected in the beta yet. Email <a href={`mailto:${CONTACT_EMAIL}`} class="font-medium text-forest-700 underline">{CONTACT_EMAIL}</a> from your account address and we'll help you get back in.</p>
         <button type="button" class="btn-primary mt-8 w-full" onClick={() => openExternal(`${SITE_URL}/contact?subject=Support#contact-form`)}>Contact Support</button>
         <button type="button" class="btn-ghost mt-2" onClick={() => back('/signin')}>Back to sign in</button>
       </div>

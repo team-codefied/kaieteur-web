@@ -29,7 +29,7 @@ import FileText from '@lucide/solid/icons/file-text';
 import Headset from '@lucide/solid/icons/headset';
 import Trash from '@lucide/solid/icons/trash';
 import MailCheck from '@lucide/solid/icons/mail';
-import { validatePasswordChange, validatePlatformSettings, validateProfile, isValid, type PlatformSettings } from '@kaieteur/shared';
+import { validatePasswordChange, validatePlatformSettings, validateProfile, isValid, type PlatformSettings, CONTACT_EMAIL } from '@kaieteur/shared';
 import { api, me, signOut, updateMe } from '../lib/session.ts';
 import { errorMessage, fieldErrors, useData } from '../lib/data.ts';
 import { confirm, toast } from '../lib/ui.ts';
@@ -138,6 +138,7 @@ export default function SettingsScreen() {
           </Show>
           <Panel title="Need Help?">
             <p class="text-[0.84rem] text-ink-700">Check our documentation or contact support for assistance with settings.</p>
+            <p class="mt-1 text-[0.84rem]"><a href={`mailto:${CONTACT_EMAIL}`} class="font-medium text-forest-700 underline">{CONTACT_EMAIL}</a></p>
             <div class="mt-3 flex flex-wrap gap-2">
               <a href="#/help" class="btn-outline flex-1"><FileText size={15} /> View Documentation</a>
               <a href={`${SITE_URL}/contact`} target="_blank" rel="noopener" class="btn-primary flex-1"><Headset size={15} /> Contact Support</a>

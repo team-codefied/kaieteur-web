@@ -16,7 +16,8 @@ import { helpLinks, nav, site } from '../lib/config.ts';
       <p class="mt-5 max-w-sm text-sm leading-7 text-white/75">
         A global community of travellers, nature enthusiasts and local communities, connecting people and places for a more sustainable future.
       </p>
-      <ul class="mt-6 flex gap-3" aria-label="Social media">
+      <a href={`mailto:${site.contact.email}`} class="mt-4 inline-block text-sm text-white/85 underline-offset-4 transition hover:text-gold-300 hover:underline">{site.contact.email}</a>
+      <ul class="mt-5 flex gap-3" aria-label="Social media">
         {site.social.map((s) => (
           <li>
             <a href={s.href} target="_blank" rel="noopener" aria-label={s.label}

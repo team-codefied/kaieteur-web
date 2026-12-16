@@ -36,7 +36,7 @@ import Wrench from '@lucide/solid/icons/wrench';
 import Link2 from '@lucide/solid/icons/link-horizontal';
 import Moon from '@lucide/solid/icons/moon';
 import Download from '@lucide/solid/icons/download';
-import { isValid, validatePasswordChange, type UserSettings } from '@kaieteur/shared';
+import { isValid, validatePasswordChange, type UserSettings, CONTACT_EMAIL } from '@kaieteur/shared';
 import { APP_VERSION, SITE_URL, apiUrl, hasApiOverride, platform, setApiUrlOverride } from '../lib/config.ts';
 import { back, navigate } from '../lib/router.ts';
 import { api, counts, me, signOut, updateMe } from '../lib/session.ts';
@@ -193,7 +193,7 @@ export function SettingsScreen() {
         </Group>
         <Group title="Support">
           <Row icon={<CircleHelp size={18} />} title="Help Center" text="Find answers to common questions" onClick={() => openExternal(`${SITE_URL}/support`)} />
-          <Row icon={<MessageCircle size={18} />} title="Contact Support" text="Get in touch with our team" onClick={() => openExternal(`${SITE_URL}/support`)} />
+          <Row icon={<MessageCircle size={18} />} title="Contact Support" text={CONTACT_EMAIL} onClick={() => openExternal(`${SITE_URL}/support`)} />
           <Row icon={<FileText size={18} />} title="Terms & Conditions" onClick={() => openExternal(`${SITE_URL}/terms`)} />
           <Row icon={<Shield size={18} />} title="Privacy Policy" onClick={() => openExternal(`${SITE_URL}/privacy`)} />
         </Group>
@@ -236,7 +236,7 @@ export function SettingsScreen() {
       </Sheet>
       <Sheet open={sheet() === 'data'} onClose={() => setSheet('')} title="Data & Download">
         <div class="px-5 pb-6 text-sm text-ink-700">
-          <p>Self-service data export isn't available in the beta. To receive a copy of your data, contact support from your account email.</p>
+          <p>Self-service data export isn't available in the beta. To receive a copy of your data, email <a href={`mailto:${CONTACT_EMAIL}`} class="font-medium text-forest-700 underline">{CONTACT_EMAIL}</a> from your account address.</p>
           <button type="button" class="btn-primary mt-5 w-full" onClick={() => { setSheet(''); openExternal(`${SITE_URL}/support`); }}>Contact support</button>
         </div>
       </Sheet>
