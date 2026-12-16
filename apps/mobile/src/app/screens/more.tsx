@@ -198,7 +198,7 @@ export function SettingsScreen() {
           <Row icon={<Shield size={18} />} title="Privacy Policy" onClick={() => openExternal(`${SITE_URL}/privacy`)} />
         </Group>
         <Group title="App">
-          <Row icon={<Server size={18} />} title="Server address" text={apiUrl()} onClick={() => navigate('/settings/server')} />
+          <Show when={import.meta.env.DEV}><Row icon={<Server size={18} />} title="Server address" text={apiUrl()} onClick={() => navigate('/settings/server')} /></Show>
         </Group>
         <button type="button" class="press mt-4 flex h-[2.7rem] w-full items-center justify-center gap-2 rounded-[0.9rem] bg-[#e4ece6] text-[0.95rem] font-medium" onClick={logout}><LogOut size={16} /> Log Out</button>
         <p class="mt-3 text-center text-[0.7rem] leading-snug text-ink-500">Version {APP_VERSION}<br />Explore More. Live Better.</p>

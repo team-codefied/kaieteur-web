@@ -106,3 +106,11 @@
 .pop { animation: pop 300ms ease-out; }
 .skeleton { background: linear-gradient(90deg, #ece6d9 25%, #f5f0e6 50%, #ece6d9 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
 .story-ring { background: conic-gradient(from 180deg, #c9a15a, #0d4335, #e3c48d, #c9a15a); }
+
+/* Shown until the app has started, so no blank or logo-only screen appears first. */
+html.booting { background: #f3ead8 url(/media/splash-screen.webp) center / cover no-repeat; }
+html.booting body { background: transparent; }
+
+/* A frame around a profile picture is exactly as big as the picture, so it stays a true circle. */
+.rounded-full:has(> .avatar) { display: flex; width: fit-content; height: fit-content; flex-shrink: 0; line-height: 0; }
+.avatar { line-height: 1.2; }

@@ -186,7 +186,7 @@ export default function Notifications() {
               <For each={PREFS}>
                 {([Icon, title, sub, info]) => (
                   <li><button type="button" class="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-cream-50" onClick={() => setDialog(info)}>
-                    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-sand-200/80 text-forest-800"><Icon size={15} /></span>
+                    <span class="grid size-8 shrink-0 place-items-center rounded-full icon-circle"><Icon size={15} /></span>
                     <span class="min-w-0 flex-1"><span class="block text-[0.8rem] font-medium">{title}</span><span class="block text-[0.7rem] text-ink-500">{sub}</span></span>
                     <ChevronRight size={14} />
                   </button></li>

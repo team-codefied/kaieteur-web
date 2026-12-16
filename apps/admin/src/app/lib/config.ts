@@ -5,7 +5,7 @@ export function apiUrl(): string {
 }
 
 export const SITE_URL = (import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321').replace(/\/$/, '');
-export const ADMIN_VERSION = '0.1.0 (beta)';
+export const ADMIN_VERSION = '1.0.0';
 
 /** Seed images are served with the dashboard; uploaded images live on the API server. */
 export function mediaUrl(path?: string | null): string {

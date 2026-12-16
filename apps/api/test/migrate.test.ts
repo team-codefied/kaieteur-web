@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { Store } from '../src/db.ts';
-import { ensureSeeded } from '../src/seed.ts';
+import { ensureSeeded, goLive } from '../src/seed.ts';
 import { prepareDatabase, runMigrations } from '../src/migrate.ts';
 import type { Migration } from '../src/migrations/types.ts';
 
@@ -99,4 +99,17 @@ test('backup writes a readable copy of the database', async () => {
   assert.equal(restored.all('users').length, store.all('users').length);
   restored.close();
   store.close();
+});
+
+test('go-live removes demo data, keeps one owner, and demo data never comes back', async () => {
+  const store = new Store(':memory:');
+  await ensureSeeded(store);
+  await assert.rejects(goLive(store, { email: 'owner@example.com', password: 'short' }));
+  assert.ok(store.all('posts').length > 0, 'a rejected run changes nothing');
+  await goLive(store, { email: 'Owner@Example.com', password: 'A-long-passw0rd!' });
+  await prepareDatabase(store);
+  assert.deepEqual(store.all<{ id: string; role: string }>('users').map((u) => u.role), ['owner']);
+  assert.equal(store.all<{ id: string; email: string }>('credentials')[0].email, 'owner@example.com');
+  for (const col of ['posts', 'comments', 'likes', 'events', 'communities', 'orders', 'notifications', 'demo_metrics']) assert.equal(store.all(col).length, 0, col);
+  assert.ok(store.all('articles').length > 0);
 });

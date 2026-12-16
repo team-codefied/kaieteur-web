@@ -10,7 +10,8 @@
     "check": "astro check",
     "cap:sync": "astro build && cap sync",
     "android:open": "cap open android",
-    "android:apk": "node scripts/android-apk.mjs"
+    "android:apk": "node scripts/android-apk.mjs",
+    "android:release": "node scripts/android-release.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

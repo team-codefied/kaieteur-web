@@ -11,7 +11,7 @@ import { BottomNav } from './components/chrome.tsx';
 import { Empty, PhotoSourceSheet, Spinner, Toasts } from './components/ui.tsx';
 import { FindPeople, Forgot, Interests, SignIn, SignUp, Splash, Welcome } from './screens/auth.tsx';
 import { Feed, Notifications, PostDetail, StoryViewer } from './screens/home.tsx';
-import { DestinationScreen, Explore, Search } from './screens/explore.tsx';
+import { DestinationScreen, ExperienceScreen, Explore, Search } from './screens/explore.tsx';
 import { Communities, CommunityDetail, EventDetail, EventNew, Events } from './screens/community.tsx';
 import { CreatePost, Posted } from './screens/create.tsx';
 import { Messages, Thread } from './screens/messages.tsx';
@@ -22,7 +22,7 @@ import { DeleteAccount, More, NotificationSettings, PasswordSettings, ServerSett
 const SCREENS: Record<string, () => JSX.Element> = {
   welcome: Welcome, signup: SignUp, signin: SignIn, forgot: Forgot, interests: Interests, people: FindPeople,
   home: Feed, post: PostDetail, stories: StoryViewer, create: CreatePost, posted: Posted, notifications: Notifications,
-  explore: Explore, search: Search, destination: DestinationScreen,
+  explore: Explore, search: Search, destination: DestinationScreen, experience: ExperienceScreen,
   communities: Communities, community: CommunityDetail, events: Events, event: EventDetail, 'event-new': EventNew,
   messages: Messages, thread: Thread,
   profile: MyProfile, 'profile-edit': ProfileEdit, user: UserProfile, saved: Saved,
@@ -80,6 +80,7 @@ export default function App() {
     } catch {
       setPhase('offline');
     }
+    document.documentElement.classList.remove('booting');
     if (isNative) void SplashScreen.hide().catch(() => {});
   }
 

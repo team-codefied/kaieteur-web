@@ -6,7 +6,7 @@ export const isNative = Capacitor.isNativePlatform();
 export const platform = Capacitor.getPlatform(); // 'android' | 'ios' | 'web'
 
 export const SITE_URL = (import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321').replace(/\/$/, '');
-export const APP_VERSION = '0.1.6 (beta)';
+export const APP_VERSION = '1.1.0';
 
 function autoApiUrl() {
   if (platform === 'android') return 'http://10.0.2.2:8787'; // Android emulator → host machine

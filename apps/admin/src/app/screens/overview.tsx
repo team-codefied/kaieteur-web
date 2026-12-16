@@ -29,7 +29,7 @@ export const ACTIVITY_ICON: Record<ActivityItem['kind'], () => JSX.Element> = {
   community: () => <UsersRound size={17} />, event: () => <CalendarDays size={17} />, listing: () => <ShoppingBag size={17} />, order: () => <Receipt size={17} />, contact: () => <Mail size={17} />,
 };
 const ACTIVITY_TONE: Record<ActivityItem['kind'], string> = {
-  user: 'bg-sand-200 text-gold-600', post: 'bg-sky-50 text-sky-700', report: 'bg-red-50 text-red-600', stream: 'bg-orange-50 text-orange-600',
+  user: 'icon-circle', post: 'bg-sky-50 text-sky-700', report: 'bg-red-50 text-red-600', stream: 'bg-orange-50 text-orange-600',
   community: 'bg-indigo-50 text-indigo-600', event: 'bg-blue-50 text-blue-600', listing: 'bg-emerald-50 text-emerald-700', order: 'bg-violet-50 text-violet-600', contact: 'bg-cream-200 text-ink-700',
 };
 
@@ -132,7 +132,7 @@ export default function Overview() {
             {(d) => (
               <ul class="divide-y divide-line/70">
                 <For each={[
-                  { label: 'Text Posts', key: 'text' as const, icon: <FileText size={18} />, tone: 'bg-forest-100/70 text-forest-800', to: '/content?type=text' },
+                  { label: 'Text Posts', key: 'text' as const, icon: <FileText size={18} />, tone: 'icon-circle', to: '/content?type=text' },
                   { label: 'Images', key: 'images' as const, icon: <Image size={18} />, tone: 'bg-red-50 text-red-600', to: '/content?type=image' },
                   { label: 'Videos', key: 'videos' as const, icon: <Video size={18} />, tone: 'bg-orange-50 text-orange-600', to: '/content?type=video' },
                   { label: 'Live Streams', key: 'streams' as const, icon: <Radio size={18} />, tone: 'bg-rose-100/70 text-rose-600', to: '/content?type=live' },
@@ -173,8 +173,8 @@ export default function Overview() {
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             <For each={actions()}>
               {(a) => (
-                <Show when={a.to} fallback={<button type="button" class={action} onClick={() => setAds(true)}><span class="text-forest-800">{a.icon}</span>{a.label}</button>}>
-                  <a href={`#${a.to}`} class={action}><span class="text-forest-800">{a.icon}</span>{a.label}</a>
+                <Show when={a.to} fallback={<button type="button" class={action} onClick={() => setAds(true)}><span class="text-[var(--icon-green)]">{a.icon}</span>{a.label}</button>}>
+                  <a href={`#${a.to}`} class={action}><span class="text-[var(--icon-green)]">{a.icon}</span>{a.label}</a>
                 </Show>
               )}
             </For>

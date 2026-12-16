@@ -246,7 +246,7 @@ function CommunityDetail(props: { id: string; analytics?: { memberGrowth: number
               <p class="mt-2 text-[0.8rem] leading-relaxed text-ink-700">{x().community.description}</p>
               <div class="mt-3 grid grid-cols-3 divide-x divide-line text-[0.74rem]">
                 <For each={[[UsersIcon, short(x().stats.members), 'Members'], [FileText, short(x().stats.posts), 'Posts'], [TrendingUp, num(x().stats.postsToday), 'Today']] as const}>
-                  {([Icon, v, l]) => <div class="flex items-center justify-center gap-1.5"><span class="grid size-7 place-items-center rounded-full bg-sand-200/80 text-forest-800"><Icon size={14} /></span><span><b class="block text-[0.9rem]">{v}</b><span class="text-ink-500">{l}</span></span></div>}
+                  {([Icon, v, l]) => <div class="flex items-center justify-center gap-1.5"><span class="grid size-7 place-items-center rounded-full icon-circle"><Icon size={14} /></span><span><b class="block text-[0.9rem]">{v}</b><span class="text-ink-500">{l}</span></span></div>}
                 </For>
               </div>
             </Panel>

@@ -9,7 +9,7 @@ const config: CapacitorConfig = {
   server: { androidScheme: 'https', iosScheme: 'capacitor' },
   android: { allowMixedContent: true },
   plugins: {
-    SplashScreen: { launchShowDuration: 600, backgroundColor: '#06241a', showSpinner: false, launchAutoHide: true },
+    SplashScreen: { launchShowDuration: 0, backgroundColor: '#f3ead8', showSpinner: false, launchAutoHide: true },
     StatusBar: { style: 'LIGHT', overlaysWebView: true },
     Keyboard: { resize: 'body' },
   },

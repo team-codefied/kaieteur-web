@@ -96,7 +96,7 @@ export function Kpi(props: { icon: JSX.Element; label: string; value: number | s
   const label = () => <p class="text-[0.8rem] leading-snug text-ink-700">{props.label}</p>;
   return (
     <div class="panel flex min-w-0 items-start gap-2.5 p-3 2xl:gap-3.5 2xl:p-4">
-      <span class={`hidden size-11 shrink-0 place-items-center rounded-full sm:grid 2xl:size-14 ${props.tone === 'red' ? 'bg-red-100/70 text-red-700' : 'bg-sand-200/80 text-forest-800'}`}>{props.icon}</span>
+      <span class={`hidden size-11 shrink-0 place-items-center rounded-full sm:grid 2xl:size-14 ${props.tone === 'red' ? 'bg-red-100/70 text-red-700' : 'icon-circle'}`}>{props.icon}</span>
       <div class="min-w-0 flex-1">
         <Show when={props.valueFirst} fallback={<>{label()}{value()}</>}>{value()}{label()}</Show>
         <Show when={props.change != null}>

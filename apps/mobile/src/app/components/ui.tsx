@@ -41,7 +41,7 @@ export function Avatar(props: { src?: string; name?: string; size?: number; ring
   const s = () => props.size ?? 44;
   const initials = () => (props.name ?? '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <span class={`relative inline-block shrink-0 ${props.class ?? ''}`} style={{ width: `${s()}px`, height: `${s()}px` }}>
+    <span class={`avatar relative inline-block shrink-0 ${props.class ?? ''}`} style={{ width: `${s()}px`, height: `${s()}px` }}>
       <Show
         when={props.src}
         fallback={<span class="grid size-full place-items-center rounded-full bg-forest-100 text-sm font-semibold text-forest-800">{initials()}</span>}

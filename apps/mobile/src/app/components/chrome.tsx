@@ -118,12 +118,32 @@ function CalendarSolid() {
   );
 }
 
+/** Selected Home tab: a solid house with the doorway cut out, as in the design. */
+function HouseSolid() {
+  return (
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <path d="M9.6 21.9v-6.400a1.500 1.500 0 0 1 1.500-1.500h1.800a1.500 1.500 0 0 1 1.500 1.500v6.400z" fill="#fff" stroke="none" />
+    </svg>
+  );
+}
+
+/** Selected Messages tab: the speech bubble itself is filled, with a white dash. Nothing sits behind it. */
+function MessagesSolid() {
+  return (
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+      <path d="M8 12h8" stroke="#fff" stroke-width="2" />
+    </svg>
+  );
+}
+
 type NavId = 'home' | 'explore' | 'messages' | 'profile' | 'notifications' | 'communities' | 'events' | 'trips' | 'ads' | 'settings' | 'more';
 
 const NAV_ITEMS: Record<NavId, { label: string; href: string; icon: (a: boolean) => JSX.Element }> = {
-  home: { label: 'Home', href: '/', icon: (a) => <House size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
+  home: { label: 'Home', href: '/', icon: (a) => (a ? <HouseSolid /> : <House size={23} stroke-width={1.7} />) },
   explore: { label: 'Explore', href: '/explore', icon: (a) => (a ? <CompassSolid /> : <Compass size={23} stroke-width={1.7} />) },
-  messages: { label: 'Messages', href: '/messages', icon: (a) => (a ? <span class="grid size-[1.65rem] place-items-center rounded-full bg-forest-800 text-white"><MessageCircleMinus size={16} stroke-width={2} /></span> : <MessageCircleMinus size={23} stroke-width={1.7} />) },
+  messages: { label: 'Messages', href: '/messages', icon: (a) => (a ? <MessagesSolid /> : <MessageCircleMinus size={23} stroke-width={1.7} />) },
   profile: { label: 'Profile', href: '/profile', icon: (a) => <User size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
   notifications: { label: 'Notifications', href: '/notifications', icon: (a) => <Bell size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },
   communities: { label: 'Communities', href: '/communities', icon: (a) => <Users size={23} fill={a ? 'currentColor' : 'none'} stroke-width={1.7} /> },

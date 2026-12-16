@@ -9,10 +9,6 @@ import { navigate, here } from '../lib/router.ts';
 import { ErrorBox, Logo } from '../components/ui.tsx';
 import { loadPlatformPrefs, refreshUnread } from '../components/shell.tsx';
 
-export const DEMO_ACCOUNTS = [
-  { email: 'derrick@kaieteur.demo', role: 'Owner (everything)' },
-  { email: 'moderator@kaieteur.demo', role: 'Moderator (content and moderation)' },
-];
 
 export default function Login(props: { notice?: string }) {
   const [errors, setErrors] = createSignal<Record<string, string>>({});
@@ -43,11 +39,6 @@ export default function Login(props: { notice?: string }) {
     }
   }
 
-  const fill = (email: string) => {
-    emailEl.value = email;
-    passEl.value = 'Kaieteur2026!';
-    setErrors({});
-  };
 
   return (
     <div class="grid min-h-full lg:grid-cols-[1.1fr_1fr]">
@@ -82,19 +73,7 @@ export default function Login(props: { notice?: string }) {
             </label>
             <button type="submit" class="btn-primary w-full py-2.5 text-[0.92rem]" disabled={busy()}>{busy() ? 'Signing in…' : 'Sign in'}</button>
           </form>
-          <div class="mt-6 rounded-xl border border-dashed border-gold-500/50 bg-sand-200/40 p-4 text-[0.82rem]">
-            <p class="font-semibold text-ink-900">Beta demo accounts</p>
-            <p class="mt-0.5 text-ink-700">Password for both: Kaieteur2026!</p>
-            <ul class="mt-2 space-y-1">
-              {DEMO_ACCOUNTS.map((a) => (
-                <li class="flex items-center justify-between gap-2">
-                  <span><span class="font-medium">{a.email}</span><br /><span class="text-xs text-ink-500">{a.role}</span></span>
-                  <button type="button" class="btn-outline btn-sm" onClick={() => fill(a.email)}>Fill in</button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p class="mt-6 text-xs text-ink-500">Forgotten your password? Ask the platform owner to reset it from Users. Password-reset email isn't connected in the beta.</p>
+          <p class="mt-6 text-xs text-ink-500">Forgotten your password? Ask the platform owner to reset it from Users. Password-reset email isn't connected yet.</p>
         </div>
       </div>
     </div>

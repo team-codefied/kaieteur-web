@@ -96,7 +96,7 @@ export default function Moderation() {
 
   const kpi = (icon: any, label: string, k: { value: number; change: number | null }, red?: boolean, invert?: boolean) => (
     <div class="panel flex items-start gap-3 p-4">
-      <span class="hidden size-12 shrink-0 place-items-center rounded-full bg-sand-200/80 text-forest-800 sm:grid">{icon}</span>
+      <span class="hidden size-12 shrink-0 place-items-center rounded-full icon-circle sm:grid">{icon}</span>
       <div>
         <p class="text-[1.4rem] font-semibold leading-tight">{num(k.value)}</p>
         <p class="text-[0.82rem] text-ink-700">{label}</p>

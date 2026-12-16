@@ -407,7 +407,7 @@ export function DestinationCard(props: { d: Destination & { saved?: boolean }; w
       <span class="absolute inset-x-0 bottom-0 p-2.5 text-white">
         <span class="block text-[0.85rem] font-semibold leading-tight">{props.d.name}</span>
         <span class="block text-[0.72rem] text-white/80">{props.d.country}</span>
-        <span class="mt-1 flex items-center gap-1 text-[0.7rem]"><MapPin size={10} /> {props.d.rating.toFixed(1)} ({compact(props.d.reviews)})</span>
+        <Show when={props.d.reviews > 0}><span class="mt-1 flex items-center gap-1 text-[0.7rem]"><MapPin size={10} /> {props.d.rating.toFixed(1)} ({compact(props.d.reviews)})</span></Show>
       </span>
     </div>
   );
@@ -415,13 +415,14 @@ export function DestinationCard(props: { d: Destination & { saved?: boolean }; w
 
 export function ExperienceCard(props: { x: Experience & { saved?: boolean } }) {
   return (
-    <div class="relative h-[11.7rem] w-[7.7rem] shrink-0 overflow-hidden rounded-2xl">
+    <div class="press relative h-[11.7rem] w-[7.7rem] shrink-0 cursor-pointer overflow-hidden rounded-2xl" role="link" tabindex="0"
+      onClick={() => navigate(`/experience/${props.x.slug}`)} onKeyDown={(e) => e.key === 'Enter' && navigate(`/experience/${props.x.slug}`)}>
       <img src={mediaUrl(props.x.image)} alt="" loading="lazy" class="absolute inset-0 size-full object-cover" />
       <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
       <SaveHeart kind="experience" id={props.x.id} saved={!!props.x.saved} class="absolute right-2 top-2" />
       <span class="absolute inset-x-0 bottom-0 p-2.5 text-white">
         <span class="block text-[0.85rem] font-semibold leading-tight">{props.x.title}</span>
-        <span class="mt-1 flex items-center gap-1 text-[0.7rem] text-white/85"><Users size={10} /> {compact(props.x.interested)} interested</span>
+        <Show when={props.x.interested > 0}><span class="mt-1 flex items-center gap-1 text-[0.7rem] text-white/85"><Users size={10} /> {compact(props.x.interested)} interested</span></Show>
       </span>
     </div>
   );

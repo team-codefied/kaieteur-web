@@ -84,17 +84,17 @@ export function Explore() {
               <SectionHead title="Popular Experiences" href="/search" />
               <div class="flex gap-[0.6rem] overflow-x-auto px-[1.15rem] scrollbar-none"><For each={d.experiences}>{(x) => <ExperienceCard x={x} />}</For></div>
             </Show>
-            <Show when={show('events')}>
+            <Show when={show('events') && (events.data()?.length ?? 0) > 0}>
               <SectionHead title="Upcoming Events" href="/events" />
               <div class="divide-y divide-[#eceae4] px-[1.15rem]"><For each={(events.data() ?? []).slice(0, chip() === 'events' ? 6 : 2)}>{(e) => <EventRow event={e} />}</For></div>
             </Show>
-            <Show when={show('people')}>
+            <Show when={show('people') && d.people.length > 0}>
               <SectionHead title="Meet Amazing People" href="/search" />
               <div class="flex gap-3.5 overflow-x-auto px-[1.15rem] scrollbar-none">
                 <For each={d.people.slice(0, 8)}>
                   {(p) => (
                     <button type="button" class="flex w-[4.6rem] shrink-0 flex-col items-center" onClick={() => navigate(p.isMe ? '/profile' : `/u/${p.username}`)}>
-                      <span class="rounded-full border-2 border-forest-800 p-[2px]"><Avatar src={p.avatar} name={p.name} size={48} /></span>
+                      <span class="flex overflow-hidden rounded-full border-2 border-forest-800 leading-none"><Avatar src={p.avatar} name={p.name} size={55} /></span>
                       <span class="mt-1 w-full truncate text-center text-[0.85rem] font-medium text-ink-900">{p.name.split(' ')[0]}</span>
                       <span class="w-full truncate text-center text-[0.66rem] text-ink-500">@{p.username}</span>
                     </button>
@@ -179,7 +179,7 @@ export function DestinationScreen() {
               <div class="absolute inset-x-0 bottom-0 p-5 text-white">
                 <h1 class="text-[2.6rem] leading-none">{d.destination.name}</h1>
                 <p class="mt-2 flex items-center gap-1.5 text-sm text-white/85"><MapPin size={15} /> {d.destination.region}, {d.destination.country}</p>
-                <p class="mt-1 flex items-center gap-1.5 text-sm"><Star size={14} class="fill-gold-400 text-gold-400" /> {d.destination.rating.toFixed(1)} · {compact(d.destination.reviews)} reviews</p>
+                <Show when={d.destination.reviews > 0}><p class="mt-1 flex items-center gap-1.5 text-sm"><Star size={14} class="fill-gold-400 text-gold-400" /> {d.destination.rating.toFixed(1)} · {compact(d.destination.reviews)} reviews</p></Show>
               </div>
             </div>
             <div class="px-4 pt-5">
@@ -199,6 +199,55 @@ export function DestinationScreen() {
             <Show when={d.posts.length} fallback={<p class="px-4 text-sm text-ink-500">No posts about {d.destination.name} yet.</p>}>
               <div class="space-y-4"><For each={d.posts}>{(p: FeedPost) => <PostCard post={p} />}</For></div>
             </Show>
+          </>
+        )}
+      </Async>
+    </div>
+  );
+}
+
+/** One experience, laid out like a destination. Built from the public lists, so it needs no extra endpoint. */
+export function ExperienceScreen() {
+  const slug = here().params.slug;
+  const data = useData(async () => {
+    const [experiences, destinations, saved] = await Promise.all([api().destinations.experiences(), api().destinations.list(), api().explore()]);
+    const experience = experiences.find((x) => x.slug === slug);
+    if (!experience) throw new Error('That experience is no longer available.');
+    return {
+      experience: { ...experience, saved: !!saved.experiences.find((x) => x.id === experience.id)?.saved },
+      destination: destinations.find((d) => d.id === experience.destinationId),
+    };
+  });
+  return (
+    <div class="min-h-dvh pb-10">
+      <Async data={data.data()} loading={data.loading()} error={data.error()} retry={() => data.reload()}>
+        {(d: { experience: Experience & { saved?: boolean }; destination?: Destination }) => (
+          <>
+            <div class="relative h-[44dvh]">
+              <img src={mediaUrl(d.experience.image)} alt="" class="absolute inset-0 size-full object-cover" />
+              <span class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
+              <div class="absolute inset-x-0 top-0 flex items-center justify-between px-4 pt-safe">
+                <button type="button" class="mt-2 grid size-11 place-items-center rounded-full bg-white/85 text-forest-900 shadow" aria-label="Back" onClick={() => back('/explore')}><ChevronLeft size={22} /></button>
+                <SaveHeart kind="experience" id={d.experience.id} saved={!!d.experience.saved} class="mt-2 size-11" />
+              </div>
+              <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+                <h1 class="text-[2.2rem] leading-none">{d.experience.title}</h1>
+                <Show when={d.destination}>{(p) => <p class="mt-2 flex items-center gap-1.5 text-sm text-white/85"><MapPin size={15} /> {p().name}, {p().country}</p>}</Show>
+                <Show when={d.experience.rating > 0}><p class="mt-1 flex items-center gap-1.5 text-sm"><Star size={14} class="fill-gold-400 text-gold-400" /> {d.experience.rating.toFixed(1)}<Show when={d.experience.interested > 0}> · {compact(d.experience.interested)} interested</Show></p></Show>
+              </div>
+            </div>
+            <div class="px-4 pt-5">
+              <p class="selectable leading-relaxed text-ink-700">{d.experience.description}</p>
+              <div class="mt-3 flex flex-wrap gap-2"><For each={d.experience.tags}>{(t) => <span class="rounded-full bg-forest-100 px-3 py-1 text-xs text-forest-800">{t}</span>}</For></div>
+              <Show when={d.destination}>
+                {(p) => (
+                  <>
+                    <button type="button" class="btn-primary mt-5 w-full" onClick={() => navigate(`/trips?destination=${encodeURIComponent(p().name)}`)}><CalendarDays size={18} /> Plan a trip here</button>
+                    <button type="button" class="btn-ghost mt-2 w-full" onClick={() => navigate(`/destination/${p().slug}`)}><MapPin size={18} /> About {p().name}</button>
+                  </>
+                )}
+              </Show>
+            </div>
           </>
         )}
       </Async>

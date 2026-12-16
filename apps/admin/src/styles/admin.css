@@ -108,3 +108,8 @@
 main { isolation: isolate; }
 .chip-privacy { display: inline-flex; align-items: center; gap: 0.25rem; }
 .tool svg { flex-shrink: 0; }
+
+/* Icon colour from the design: a clear forest green on a soft neutral circle. */
+:root { --icon-green: #1b5e3b; --icon-circle: #ebebdf; }
+.icon-circle { background: var(--icon-circle); color: var(--icon-green); }
+.tool:not(.tool-danger) svg { color: var(--icon-green); }

@@ -262,7 +262,7 @@ function EventDetail(props: { id: string; onEdit: (e: AdminEvent) => void; onCha
               <p class="mt-2 line-clamp-4 text-[0.78rem] text-ink-700">{x().event.description}</p>
               <div class="mt-3 grid grid-cols-3 divide-x divide-line text-[0.72rem]">
                 <For each={[[UsersIcon, x().event.goingCount, 'Attendees'], [Heart, x().event.interestedCount, 'Interested'], [Share, x().event.shares ?? 0, 'Shares']] as const}>
-                  {([Icon, v, l]) => <div class="flex items-center justify-center gap-1.5"><span class="grid size-7 place-items-center rounded-full bg-sand-200/80 text-forest-800"><Icon size={14} /></span><span><b class="block text-[0.9rem]">{short(v)}</b><span class="text-ink-500">{l}</span></span></div>}
+                  {([Icon, v, l]) => <div class="flex items-center justify-center gap-1.5"><span class="grid size-7 place-items-center rounded-full icon-circle"><Icon size={14} /></span><span><b class="block text-[0.9rem]">{short(v)}</b><span class="text-ink-500">{l}</span></span></div>}
                 </For>
               </div>
               <div class="mt-3 grid grid-cols-2 gap-2">

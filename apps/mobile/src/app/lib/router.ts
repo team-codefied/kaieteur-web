@@ -27,6 +27,7 @@ export const ROUTES: Def[] = [
   { name: 'explore', pattern: '/explore', tab: 'explore', chrome: 'nav' },
   { name: 'search', pattern: '/search', tab: 'explore', chrome: 'none' },
   { name: 'destination', pattern: '/destination/:slug', tab: 'explore', chrome: 'none' },
+  { name: 'experience', pattern: '/experience/:slug', tab: 'explore', chrome: 'none' },
   { name: 'communities', pattern: '/communities', tab: 'communities', chrome: 'nav' },
   { name: 'community', pattern: '/communities/:slug', tab: 'communities', chrome: 'none' },
   { name: 'events', pattern: '/events', tab: 'more', chrome: 'nav' },

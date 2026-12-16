@@ -133,7 +133,7 @@ export default function SettingsScreen() {
             <section class="rounded-2xl border border-red-200 bg-red-50/60 p-5">
               <h2 class="font-sans text-[1.02rem] font-semibold text-red-700">Danger Zone</h2>
               <DeletePlatform />
-              <ResetDemo />
+              
             </section>
           </Show>
           <Panel title="Need Help?">
@@ -553,26 +553,3 @@ function DeletePlatform() {
   );
 }
 
-function ResetDemo() {
-  const [busy, setBusy] = createSignal(false);
-  async function reset() {
-    if (!(await confirm({ title: 'Reset all demo data?', body: 'Every user, post, community, event, order and report goes back to the original demo data. Anything created since is deleted and everyone is signed out, including you.', confirm: 'Reset demo data', danger: true, typeToConfirm: 'RESET' }))) return;
-    setBusy(true);
-    try {
-      await api.admin.reset('RESET');
-      toast('Demo data reset. Please sign in again.');
-      await signOut(false, 'Demo data was reset. Please sign in again.');
-    } catch (e) {
-      toast(errorMessage(e), 'error');
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <button type="button" class="mt-3 flex w-full items-center gap-3 rounded-xl border border-red-200 bg-white px-4 py-3 text-left hover:bg-red-50" disabled={busy()} onClick={() => void reset()}>
-      <RotateCcw size={18} class="text-red-600" />
-      <span class="flex-1"><span class="block text-[0.88rem] font-semibold text-red-700">Reset demo data</span><span class="block text-xs text-red-600/80">Restores the beta's sample data. This can't be undone.</span></span>
-      <ChevronRight size={16} class="text-red-600" />
-    </button>
-  );
-}

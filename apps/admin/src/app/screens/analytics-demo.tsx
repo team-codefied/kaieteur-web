@@ -145,7 +145,7 @@ export function DemoReport(props: { demo: any }) {
         <Panel title="Quick Insights" class="!p-4">
           <ul class="space-y-3">
             <For each={d.insights}>
-              {(s: any) => <li class="flex gap-2.5"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-sand-200/80 text-forest-800"><Lightbulb size={15} /></span><span class="text-[0.78rem]"><b class="block">{s.title}</b><span class="text-ink-500">{s.body}</span></span></li>}
+              {(s: any) => <li class="flex gap-2.5"><span class="grid size-8 shrink-0 place-items-center rounded-full icon-circle"><Lightbulb size={15} /></span><span class="text-[0.78rem]"><b class="block">{s.title}</b><span class="text-ink-500">{s.body}</span></span></li>}
             </For>
           </ul>
         </Panel>

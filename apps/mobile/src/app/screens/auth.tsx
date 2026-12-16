@@ -51,9 +51,9 @@ export function Splash(props: { offline?: boolean; onRetry?: () => void }) {
       <Show when={props.offline}>
         <div class="absolute inset-x-8 bottom-[8vh] rounded-2xl bg-white/95 p-5 text-center text-ink-900 shadow-xl">
           <p class="font-medium">Can't reach Kaieteur</p>
-          <p class="mt-1 text-sm text-ink-500">Check your connection. If you're testing the beta, make sure the demo API is running.</p>
+          <p class="mt-1 text-sm text-ink-500">Check your internet connection and try again.</p>
           <button type="button" class="btn-primary btn-sm mt-4" onClick={() => props.onRetry?.()}>Try again</button>
-          <button type="button" class="btn-ghost btn-sm mt-1" onClick={() => navigate('/settings/server')}>Server address</button>
+          <Show when={import.meta.env.DEV}><button type="button" class="btn-ghost btn-sm mt-1" onClick={() => navigate('/settings/server')}>Server address</button></Show>
         </div>
       </Show>
     </div>
@@ -88,14 +88,15 @@ function ServerNotice() {
     <Show when={serverDown()}>
       <div role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
         <p class="flex items-center gap-2 font-medium"><WifiOff size={16} />Can't reach the Kaieteur server</p>
-        <p class="mt-1 text-red-700">
+        <p class="mt-1 text-red-700">Check your internet connection and try again.</p>
+        <Show when={import.meta.env.DEV}><p class="mt-1 text-xs text-red-700">
           The app is using <span class="break-all font-medium">{apiUrl()}</span>.{' '}
           {emulatorOnly()
             ? 'That address only works in the Android emulator. On a phone, enter the address of the computer running the demo API.'
             : 'Check that the demo API is running and that this device is on the same network.'}
-        </p>
+        </p></Show>
         <div class="mt-2 flex gap-4">
-          <button type="button" class="font-medium text-forest-800 underline" onClick={() => navigate('/settings/server')}>Change server address</button>
+          <Show when={import.meta.env.DEV}><button type="button" class="font-medium text-forest-800 underline" onClick={() => navigate('/settings/server')}>Change server address</button></Show>
           <button type="button" class="font-medium text-forest-800 underline" onClick={() => void checkServer()}>Try again</button>
         </div>
       </div>
@@ -197,10 +198,10 @@ export function Welcome() {
         </ul>
         <div class="mt-auto pt-[7vw]">
           <button type="button" class="auth-btn h-[clamp(3rem,11.2vw,3.6rem)] gap-[5vw]" onClick={() => navigate('/signup')}>Create an Account <ArrowRight class="size-[clamp(1.1rem,5vw,1.4rem)]" /></button>
-          <p class="mt-[5.5vw] flex items-center justify-center gap-[3vw] auth-small">
-            <span class="h-px w-[6.8vw] bg-ink-500/40" />
+          <p class="mt-[5.5vw] flex items-center justify-center gap-[2.5vw] whitespace-nowrap auth-small">
+            <span class="h-px w-[6.8vw] min-w-0 shrink bg-ink-500/40" />
             <span>Already have an account? <a href="#/signin" class="font-semibold text-forest-800">Sign In</a></span>
-            <span class="h-px w-[6.8vw] bg-ink-500/40" />
+            <span class="h-px w-[6.8vw] min-w-0 shrink bg-ink-500/40" />
           </p>
         </div>
       </div>
@@ -354,11 +355,6 @@ export function SignIn() {
               Sign In <ArrowRight class="absolute right-[6.5vw] size-[clamp(1.1rem,5vw,1.4rem)]" />
             </Show>
           </button>
-        </div>
-        <div class="mt-4 rounded-2xl border border-dashed border-gold-500/60 bg-sand-200/50 px-4 py-3 text-xs text-ink-700">
-          <p class="font-medium text-forest-900">Beta demo account</p>
-          <p>daniel@kaieteur.demo · Kaieteur2026!</p>
-          <button type="button" class="mt-1 font-medium text-forest-700" onClick={() => { setEmail('daniel@kaieteur.demo'); setPassword('Kaieteur2026!'); }}>Fill in demo details</button>
         </div>
         <p class="mt-[7vw] text-center auth-small">New to Kaieteur? <a href="#/signup" class="font-semibold text-forest-800">Create an account</a></p>
       </form>

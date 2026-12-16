@@ -17,7 +17,7 @@ import { DEFAULT_SETTINGS } from '@kaieteur/shared/seed';
 import type { Store } from './db.ts';
 import { can, hashPassword, type Credential } from './auth.ts';
 import { bad, fail, nowIso, num, readBody, type Env } from './util.ts';
-import { ensureSeeded } from './seed.ts';
+import { ensureSeeded, isLive } from './seed.ts';
 import { demoFigures } from './demo.ts';
 
 const D = 864e5;
@@ -1256,6 +1256,7 @@ export function registerAdmin(app: Hono<Env>, store: Store) {
   /** Owner only: wipes the database and reseeds the demo data. Everyone is signed out. */
   app.post('/api/admin/reset', async (c) => {
     need(c, 'owner');
+    if (isLive(store)) return c.json({ error: 'This is a live database. Demo data cannot be loaded into it.' }, 403);
     if ((await readBody(c)).confirm !== 'RESET') return bad(c, { confirm: 'Type RESET to confirm.' });
     store.wipe();
     await ensureSeeded(store);
