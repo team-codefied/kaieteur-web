@@ -31,6 +31,7 @@ import { Async, Avatar, Empty, Sheet, Spinner, Verified, useConfirm } from './ui
 export function PostCard(props: { post: FeedPost; onRemoved?: (id: string) => void; flat?: boolean }) {
   const [liked, setLiked] = createSignal(props.post.liked);
   const [likes, setLikes] = createSignal(props.post.likes);
+  const [shares, setShares] = createSignal(props.post.shares);
   const [saved, setSaved] = createSignal(props.post.saved);
   const [comments, setComments] = createSignal(props.post.comments);
   const [slide, setSlide] = createSignal(0);
@@ -70,7 +71,9 @@ export function PostCard(props: { post: FeedPost; onRemoved?: (id: string) => vo
   }
 
   async function share() {
-    if (await shareLink('Kaieteur', '/download', `${p().author.name} on Kaieteur: ${p().text.slice(0, 100)}`)) void api().posts.share(p().id).catch(() => {});
+    if (!(await shareLink('Kaieteur', '/download', `${p().author.name} on Kaieteur: ${p().text.slice(0, 100)}`))) return;
+    setShares(shares() + 1);
+    try { setShares((await api().posts.share(p().id)).shares); } catch { setShares(shares() - 1); }
   }
 
   async function report() {
@@ -141,7 +144,7 @@ export function PostCard(props: { post: FeedPost; onRemoved?: (id: string) => vo
           <MessageCircle size={20} /><span class="text-[0.9rem]">{compact(comments())}</span>
         </button>
         <button type="button" class="press flex items-center gap-1.5" aria-label="Share" onClick={share}>
-          <Send size={19} /><span class="text-[0.9rem]">{compact(p().shares)}</span>
+          <Send size={19} /><span class="text-[0.9rem]">{compact(shares())}</span>
         </button>
         <button type="button" class="press ml-auto" aria-pressed={saved() ? 'true' : 'false'} aria-label={saved() ? 'Remove from saved' : 'Save'} onClick={toggleSave}>
           <Bookmark size={20} class={saved() ? 'fill-forest-700 text-forest-700' : ''} />
